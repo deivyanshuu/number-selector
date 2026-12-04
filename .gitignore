@@ -1,0 +1,14 @@
+# big inputs, kept on this computer only
+*.zip
+NumerologyNotes2PairCombo/
+Divine Names/sources/
+Divine Names/work/
+Divine Names/all_spellings.csv
+
+# test pages, backups, local settings
+Test1Fail.html
+Test1Fail_files/
+backup/
+.claude/
+__pycache__/
+*.pyc

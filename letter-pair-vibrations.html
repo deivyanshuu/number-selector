@@ -1,0 +1,1270 @@
+<title>Letter Pair Vibrations</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a working sheet. Toolbar of ratings on top, the 26×26 pair grid and the longer-sounds list as the instrument, notes and name checker beside them. */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --fg: #1f1d2b;
+  --muted: #6a6676;
+  --line: #dddae3;
+  --accent: #4a3aa8;
+  --vp2: #1f7a4d; --vp2-fg: #ffffff;
+  --vp1: #bfe5cc; --vp1-fg: #14432b;
+  --v0:  #e6e3ea; --v0-fg: #3d3948;
+  --vn1: #f6c9c1; --vn1-fg: #6b1f14;
+  --vn2: #b8321f; --vn2-fg: #ffffff;
+  --empty: #ffffff; --empty-fg: #a7a3b0;
+  --hl: #f0a400;
+  --display: "Fraunces", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141c; --surface: #1e1c27; --fg: #ece9f3; --muted: #9b97a8; --line: #33303f; --accent: #a99cff;
+    --vp2: #2fa36a; --vp2-fg: #08150e; --vp1: #24533a; --vp1-fg: #c9f0d8;
+    --v0: #3a3746; --v0-fg: #d6d2e0; --vn1: #5e2a23; --vn1-fg: #ffd6cf;
+    --vn2: #e0553f; --vn2-fg: #1a0705; --empty: #1e1c27; --empty-fg: #5b5768; --hl: #ffbf3c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141c; --surface: #1e1c27; --fg: #ece9f3; --muted: #9b97a8; --line: #33303f; --accent: #a99cff;
+  --vp2: #2fa36a; --vp2-fg: #08150e; --vp1: #24533a; --vp1-fg: #c9f0d8;
+  --v0: #3a3746; --v0-fg: #d6d2e0; --vn1: #5e2a23; --vn1-fg: #ffd6cf;
+  --vn2: #e0553f; --vn2-fg: #1a0705; --empty: #1e1c27; --empty-fg: #5b5768; --hl: #ffbf3c;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4vw, 36px); margin: 0; line-height: 1.1; text-wrap: balance; }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 62ch; }
+.savebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.status[data-s="saved"] .dot { background: var(--vp2); }
+.status[data-s="saving"] .dot { background: var(--hl); }
+.status[data-s="error"] .dot { background: var(--vn2); }
+.lockbtn { font: 600 14px var(--body); padding: 9px 14px; border-radius: 8px; cursor: pointer; border: 2px solid var(--accent); background: var(--accent); color: var(--bg); display: inline-flex; align-items: center; gap: 8px; }
+.lockbtn[aria-pressed="true"] { background: var(--surface); color: var(--accent); }
+.lockbtn svg { width: 16px; height: 16px; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.label { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-right: 4px; }
+.brush { font: 500 14px var(--body); border: 2px solid transparent; border-radius: 8px; padding: 7px 12px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.brush .n { font-family: var(--mono); font-size: 12px; opacity: .8; }
+.brush[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 0 0 2px var(--bg) inset; }
+.brush:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.b-p2 { background: var(--vp2); color: var(--vp2-fg); }
+.b-p1 { background: var(--vp1); color: var(--vp1-fg); }
+.b-0  { background: var(--v0);  color: var(--v0-fg); }
+.b-n1 { background: var(--vn1); color: var(--vn1-fg); }
+.b-n2 { background: var(--vn2); color: var(--vn2-fg); }
+.b-x  { background: var(--surface); color: var(--muted); border: 2px dashed var(--line); }
+.b-x[aria-pressed="true"] { border-style: solid; border-color: var(--fg); }
+.b-s { background: var(--surface); color: var(--accent); border: 2px solid var(--line); }
+.b-s[aria-pressed="true"] { border-color: var(--accent); }
+.lockmsg { font-size: 13px; color: var(--accent); font-weight: 500; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 980px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.leftcol { display: grid; gap: 20px; min-width: 0; }
+.leftcol > * { min-width: 0; }
+.main > aside { min-width: 0; }
+
+.gridbox { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; padding: 10px; }
+table.g { border-collapse: separate; border-spacing: 2px; user-select: none; -webkit-user-select: none; }
+.g th { font: 600 12px var(--mono); color: var(--muted); width: 30px; height: 26px; text-align: center; }
+.g th.row { text-align: right; padding-right: 4px; }
+.g th.hot { color: var(--accent); }
+.g td { padding: 0; }
+.cell { position: relative; width: 32px; height: 28px; display: grid; place-items: center; font: 500 11px var(--mono); border-radius: 4px; cursor: pointer; border: 0; background: var(--empty); color: var(--empty-fg); box-shadow: inset 0 0 0 1px var(--line); padding: 0; touch-action: manipulation; }
+.cell:hover { box-shadow: inset 0 0 0 2px var(--fg); }
+[data-v="2"].cell, [data-v="2"].chip, [data-v="2"].rb  { background: var(--vp2); color: var(--vp2-fg); box-shadow: none; }
+[data-v="1"].cell, [data-v="1"].chip, [data-v="1"].rb  { background: var(--vp1); color: var(--vp1-fg); box-shadow: none; }
+[data-v="0"].cell, [data-v="0"].chip, [data-v="0"].rb  { background: var(--v0);  color: var(--v0-fg);  box-shadow: none; }
+[data-v="-1"].cell, [data-v="-1"].chip, [data-v="-1"].rb { background: var(--vn1); color: var(--vn1-fg); box-shadow: none; }
+[data-v="-2"].cell, [data-v="-2"].chip, [data-v="-2"].rb { background: var(--vn2); color: var(--vn2-fg); box-shadow: none; }
+.cell:hover[data-v] { box-shadow: inset 0 0 0 2px var(--fg); }
+.locked .cell[data-v] { cursor: not-allowed; }
+.locked .cell[data-v]:hover { box-shadow: none; }
+.cell.in-name { outline: 3px solid var(--hl); outline-offset: -1px; }
+.cell.has-note::after { content: ""; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--surface); }
+.cell.sel { outline: 3px solid var(--accent); outline-offset: 1px; z-index: 1; }
+.hint { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
+
+/* longer sounds */
+.longbox { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.longhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px; }
+.longhead h2 { font-family: var(--display); font-weight: 600; font-size: 21px; margin: 0; }
+.filter { display: flex; gap: 6px; flex-wrap: wrap; }
+.fbtn { font: 500 13px var(--body); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.fbtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.longlist { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lrow { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; }
+.lrow:hover { border-color: var(--muted); }
+.lrow.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.lrow.in-name { background: color-mix(in srgb, var(--hl) 14%, transparent); border-color: var(--hl); }
+.lkey { font: 600 15px var(--mono); display: flex; align-items: center; gap: 6px; }
+.lkey .nd { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.lmeta { min-width: 0; display: grid; gap: 2px; }
+.lmeta .m { font-size: 13px; }
+.lmeta .src { font-size: 12px; color: var(--muted); }
+.lmeta .np { font-size: 12px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rbs { display: flex; gap: 3px; flex-wrap: wrap; justify-content: end; }
+.rb { width: 30px; height: 26px; border-radius: 5px; border: 0; cursor: pointer; font: 600 11px var(--mono); background: var(--empty); color: var(--empty-fg); box-shadow: inset 0 0 0 1px var(--line); padding: 0; }
+.rb.on { outline: 2px solid var(--fg); outline-offset: 1px; }
+.rb.off { opacity: .35; }
+.rb.x { color: var(--muted); }
+.rm { font: 500 12px var(--body); color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 0 4px; }
+.locked .lrow.rated .rb { cursor: not-allowed; }
+@media (max-width: 560px) { .lrow { grid-template-columns: 70px minmax(0, 1fr); } .rbs { grid-column: 1 / -1; justify-content: start; } }
+.addrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.addrow input { max-width: 180px; text-transform: uppercase; font-family: var(--mono); }
+
+/* number combinations */
+.freq { width: 100%; border-collapse: collapse; font-size: 13px; }
+.freq th, .freq td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.freq th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.freq td.num { font: 600 15px var(--mono); }
+.freq td.ct { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.freq td.lt { font-family: var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.freq tr.zero td { color: var(--empty-fg); }
+.subh { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 4px 0 0; }
+.chald { display: flex; flex-wrap: wrap; gap: 6px; }
+.chald span { font: 500 12px var(--mono); padding: 3px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); }
+.chald b { color: var(--accent); margin-right: 4px; }
+.combolist { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.combolist .lrow { grid-template-columns: 56px minmax(0, 1fr); }
+.combolist .rbs { grid-column: 1 / -1; justify-content: start; }
+
+/* dasha */
+.dform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.dform .field:first-child { grid-column: 1 / -1; }
+.cpout { display: grid; gap: 10px; }
+.cpcard { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.cpcard h3 { margin: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.cpnum { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cpnum .big { font: 600 32px var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+.cpnum .chain { font: 500 15px var(--mono); color: var(--fg); }
+.cpword { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.cpword .wl { display: grid; text-align: center; min-width: 22px; padding: 2px 3px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); }
+.cpword .wl b { font: 600 13px var(--mono); }
+.cpword .wl span { font: 500 11px var(--mono); color: var(--muted); }
+.cpword .ws { font: 600 13px var(--mono); margin-left: 6px; color: var(--muted); }
+.saverow { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tab { font: 500 13px var(--body); padding: 7px 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.tab:hover { color: var(--fg); }
+.tabpane { display: grid; gap: 12px; min-width: 0; }
+.savedlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 420px; overflow-y: auto; }
+.sitem { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 8px; }
+.sitem.cur { border-color: var(--accent); }
+.sopen { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 8px 10px; cursor: pointer; color: var(--fg); display: grid; gap: 2px; }
+.sopen:hover { background: var(--bg); }
+.sn { font-weight: 600; overflow-wrap: anywhere; }
+.sm { font-size: 12px; color: var(--muted); }
+.sdel { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 12px; font-size: 18px; }
+.sdel:hover { color: var(--vn2); }
+input[type="number"] { font: 500 16px var(--mono); padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); width: 100%; box-sizing: border-box; }
+.dsnow { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.dsnow .big { font: 600 30px var(--mono); color: var(--accent); }
+.dsnow .t { font-size: 14px; }
+.dsnow .t b { font-weight: 600; }
+.dtable td.l { font: 600 15px var(--mono); }
+.dtable tr.now td { background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 600; }
+.dtable tr.done td { color: var(--muted); }
+.pill { font: 600 11px var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--v0); color: var(--v0-fg); }
+.pill.now { background: var(--accent); color: var(--bg); }
+
+aside { display: grid; gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.panel h2 { font-family: var(--display); font-weight: 600; font-size: 19px; margin: 0; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 13px; color: var(--muted); }
+input[type="text"] { font: 500 16px var(--body); padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); width: 100%; box-sizing: border-box; }
+.addrow input[type="text"] { font-family: var(--mono); }
+textarea { font: 400 15px/1.5 var(--body); padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical; }
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea:disabled { opacity: .6; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.score { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.score .big { font: 600 30px var(--mono); font-variant-numeric: tabular-nums; }
+.score .of { color: var(--muted); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 600 12px var(--mono); padding: 3px 8px; border-radius: 999px; background: var(--empty); color: var(--empty-fg); box-shadow: inset 0 0 0 1px var(--line); }
+.selhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.selpair { font: 600 24px var(--mono); }
+.nlist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nlist li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; font-size: 13px; }
+.nlist li span:last-child { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tally { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; font-size: 13px; }
+.tally .sw { width: 14px; height: 14px; border-radius: 3px; }
+.tally .ct { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.bar { height: 8px; border-radius: 4px; display: flex; overflow: hidden; background: var(--empty); box-shadow: inset 0 0 0 1px var(--line); }
+.bar span { height: 100%; }
+.btn { font: 500 14px var(--body); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; text-align: left; }
+.btn:hover { border-color: var(--accent); }
+.btns { display: grid; gap: 8px; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.confirm { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { .cell, .rb { transition: background-color .12s; } }
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div>
+      <h1>Letter Pair Vibrations</h1>
+      <p class="sub">Rate all 676 two-letter combinations, AA to ZZ, plus the longer sounds from the course, and keep notes on any of them. Pick a rating, then click or drag across cells.</p>
+    </div>
+    <div class="savebar">
+      <div class="status" id="status" data-s="idle"><span class="dot"></span><span id="statusText">Loading…</span></div>
+      <button class="lockbtn" id="lockBtn" aria-pressed="false">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+        <span id="lockLabel">Save &amp; lock rated cells</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="Rating to apply">
+    <span class="label">Rating</span>
+    <button class="brush b-p2" data-b="2"  id="br-p2" aria-pressed="false">Very positive <span class="n">++</span></button>
+    <button class="brush b-p1" data-b="1"  id="br-p1" aria-pressed="true">Positive <span class="n">+</span></button>
+    <button class="brush b-0"  data-b="0"  id="br-0"  aria-pressed="false">Neutral <span class="n">0</span></button>
+    <button class="brush b-n1" data-b="-1" id="br-n1" aria-pressed="false">Negative <span class="n">−</span></button>
+    <button class="brush b-n2" data-b="-2" id="br-n2" aria-pressed="false">Very negative <span class="n">−−</span></button>
+    <button class="brush b-x"  data-b="x"  id="br-x"  aria-pressed="false">Clear</button>
+    <button class="brush b-s"  data-b="s"  id="br-s"  aria-pressed="false">Select only (for notes)</button>
+    <span class="lockmsg" id="lockMsg" hidden>Rated cells are locked. Only blank cells can be rated.</span>
+  </div>
+
+  <div class="main">
+    <div class="leftcol">
+      <div>
+        <div class="gridbox"><table class="g" id="grid" aria-label="Two-letter combinations"></table></div>
+        <p class="hint">The first letter is the row, the second is the column. Keyboard: arrows move, 1 = very positive, 2 = positive, 3 = neutral, 4 = negative, 5 = very negative, 0 = clear, N = write a note.</p>
+      </div>
+
+      <section class="longbox" aria-labelledby="long-h">
+        <div class="longhead">
+          <div>
+            <h2 id="long-h">Longer sounds</h2>
+            <p class="note">Three letters or more, from the course slides. Click a row to open its note; use the squares to rate it.</p>
+          </div>
+          <div class="filter" role="group" aria-label="Show">
+            <button class="fbtn" data-f="all" aria-pressed="true">All</button>
+            <button class="fbtn" data-f="pos" aria-pressed="false">Course positive</button>
+            <button class="fbtn" data-f="neg" aria-pressed="false">Course negative</button>
+            <button class="fbtn" data-f="mine" aria-pressed="false">Added by me</button>
+          </div>
+        </div>
+        <ul class="longlist" id="longList"></ul>
+        <form class="addrow" id="addForm">
+          <label class="note" for="addIn">Add your own sound</label>
+          <input type="text" id="addIn" maxlength="8" placeholder="e.g. SHRI" autocomplete="off" spellcheck="false">
+          <button class="btn" type="submit">Add</button>
+          <span class="note" id="addMsg"></span>
+        </form>
+      </section>
+
+      <section class="longbox" aria-labelledby="cb-h">
+        <div class="longhead">
+          <div>
+            <h2 id="cb-h">Number combinations</h2>
+            <p class="note">Each letter has a Chaldean number. All numbers that appear the same number of times in a name form one combination together. RITTA: 1 ×2 and 4 ×2 give 1–4. If 1, 3 and 5 were all ×2, the combination would be 1–3–5.</p>
+          </div>
+          <div class="filter" role="group" aria-label="Show combinations">
+            <button class="fbtn cfbtn" data-cf="2" aria-pressed="true">2 numbers (28)</button>
+            <button class="fbtn cfbtn" data-cf="3" aria-pressed="false">3 numbers (56)</button>
+            <button class="fbtn cfbtn" data-cf="mine" aria-pressed="false">In this name &amp; rated</button>
+          </div>
+        </div>
+        <div class="chald" aria-label="Chaldean letter values">
+          <span><b>1</b>A I J Q Y</span><span><b>2</b>B K R</span><span><b>3</b>C G L S</span><span><b>4</b>D M T</span>
+          <span><b>5</b>E H N X</span><span><b>6</b>U V W</span><span><b>7</b>O Z</span><span><b>8</b>F P</span>
+        </div>
+        <ul class="combolist" id="comboList"></ul>
+      </section>
+
+    </div>
+
+    <aside>
+      <section class="panel" aria-labelledby="nm-h">
+        <h2 id="nm-h">Check a name</h2>
+        <div class="dform">
+          <div class="field"><label for="nameIn">Name</label><input type="text" id="nameIn" value="Deivyanshuu M Singh" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="dsY">Age (yrs)</label><input type="number" id="dsY" min="0" max="120" value="25" inputmode="numeric"></div>
+          <div class="field"><label for="dsM">Months</label><input type="number" id="dsM" min="0" max="11" value="0" inputmode="numeric"></div>
+        </div>
+        <div class="saverow">
+          <button class="btn" id="saveName" type="button">Save name</button>
+          <span class="note" id="saveNameMsg">Names save automatically when you finish typing.</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Name results">
+          <button class="tab" role="tab" id="tab-sounds" data-tab="sounds" aria-selected="true">Sounds</button>
+          <button class="tab" role="tab" id="tab-combos" data-tab="combos" aria-selected="false">Combinations</button>
+          <button class="tab" role="tab" id="tab-compound" data-tab="compound" aria-selected="false">Compound</button>
+          <button class="tab" role="tab" id="tab-dasha" data-tab="dasha" aria-selected="false">Dasha</button>
+          <button class="tab" role="tab" id="tab-saved" data-tab="saved" aria-selected="false">Saved <span id="savedCount"></span></button>
+        </div>
+
+        <div class="tabpane" id="pane-sounds" role="tabpanel" aria-labelledby="tab-sounds">
+          <label class="check"><input type="checkbox" id="across"> Count sounds across spaces (e.g. U M)</label>
+          <div class="score"><span class="big" id="nmScore">0</span><span class="of" id="nmOf"></span></div>
+          <div class="chips" id="nmChips"></div>
+          <ul class="nlist" id="nmNotes"></ul>
+          <p class="note">Pairs are outlined in the grid; longer sounds are highlighted in their list. ++ = 2, + = 1, − = −1, −− = −2.</p>
+        </div>
+
+        <div class="tabpane" id="pane-combos" role="tabpanel" aria-labelledby="tab-combos" hidden>
+          <div style="overflow-x:auto"><table class="freq" id="freqTable"></table></div>
+          <div class="score"><span class="big" id="cbScore">0</span><span class="of" id="cbOf"></span></div>
+          <div class="chips" id="cbChips"></div>
+          <ul class="nlist" id="cbNotes"></ul>
+        </div>
+
+        <div class="tabpane" id="pane-compound" role="tabpanel" aria-labelledby="tab-compound" hidden>
+          <div class="filter" role="group" aria-label="Number chart">
+            <button class="fbtn sysbtn" data-sys="ch" aria-pressed="true">Chaldean</button>
+            <button class="fbtn sysbtn" data-sys="py" aria-pressed="false">Pythagorean</button>
+          </div>
+          <div id="cpOut" class="cpout"></div>
+          <p class="note" id="cpNote"></p>
+        </div>
+
+        <div class="tabpane" id="pane-dasha" role="tabpanel" aria-labelledby="tab-dasha" hidden>
+          <label class="check"><input type="checkbox" id="dsFirst" checked> First name only</label>
+          <div class="dsnow" id="dsNow"></div>
+          <div style="overflow-x:auto"><table class="freq dtable" id="dsTable"></table></div>
+          <div class="chald" aria-label="Dasha years per letter">
+            <span><b>1</b>A J S</span><span><b>2</b>B K T</span><span><b>3</b>C L U</span><span><b>4</b>D M V</span><span><b>5</b>E N W</span>
+            <span><b>6</b>F O X</span><span><b>7</b>G P Y</span><span><b>8</b>H Q Z</span><span><b>9</b>I R</span>
+          </div>
+          <p class="note">Each letter runs for its number of years, in order. Repeated letters next to each other run as one period. After the last letter the cycle starts again.</p>
+        </div>
+
+        <div class="tabpane" id="pane-saved" role="tabpanel" aria-labelledby="tab-saved" hidden>
+          <ul class="savedlist" id="savedList"></ul>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="pn-h">
+        <h2 id="pn-h">Notes</h2>
+        <div class="selhead"><span class="selpair" id="selPair">—</span><span class="chip" id="selRating">Click a cell or row</span></div>
+        <div class="field">
+          <label for="noteIn">Note</label>
+          <textarea id="noteIn" placeholder="Click any cell in the grid or any longer sound, then write here." disabled></textarea>
+        </div>
+        <p class="note">Notes save as you type and stay editable when cells are locked. A dot means a sound has a note. To open a note without changing a rating, choose "Select only" first.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="t-h">
+        <h2 id="t-h">Progress</h2>
+        <div class="bar" id="bar"></div>
+        <div class="tally" id="tally"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="tools-h">
+        <h2 id="tools-h">Tools</h2>
+        <div class="btns">
+          <button class="btn" id="seedBtn">Fill blanks from course slides</button>
+          <button class="btn" id="copyBtn">Copy ratings as CSV</button>
+          <button class="btn" id="clearBtn">Clear all ratings</button>
+        </div>
+        <div class="confirm" id="clearConfirm" hidden>
+          <span>Clear every rating? Notes are kept.</span>
+          <button class="btn" id="clearYes">Yes, clear</button>
+          <button class="btn" id="clearNo">Cancel</button>
+        </div>
+        <p class="note" id="toolMsg">Course fill rates the sounds from the JyotirVāstu slides: positive list as +, negative list as −. It never overwrites a rating you have set.</p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  const L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const NAMES = { "2": "Very positive", "1": "Positive", "0": "Neutral", "-1": "Negative", "-2": "Very negative" };
+  const SLIDE_POS = "MN NM PM MP CP PC PK GA GO BA RA RU RO AR VI VN HA HS SA JH KI NJ NC WA AG DA AD VS SV MK CV NV NU RS NS YA SN LK GV LV MG OM ON MC AN AB AM AY KA CA JA DO RH PU TA GH BH CK".split(" ");
+  const SLIDE_NEG = "RI RE AS AH SH SU DI ER IL TI SC SK LS NO LO ST RG RJ EJ VK NT KL SO BY ES EM NA NE NI PT JR PP".split(" ");
+  // [sound, course +1/-1, meaning, where it came from]
+  const LONG = [
+    ["VIN", 1, "Win: victory and winning energy", "Positive #13"],
+    ["HAN", 1, "Exceptional willpower and determination", "Positive #17"],
+    ["CAT", 1, "Goal achiever", "Positive #18"],
+    ["KAT", 1, "Goal achiever", "Positive #18"],
+    ["CHIN", 1, "Attraction and magnetic appeal", "Positive #19"],
+    ["CAN", 1, "Success and achievements", "Positive #20"],
+    ["KAN", 1, "Success and achievements", "Positive #20"],
+    ["KHAN", 1, "Success and achievements", "Positive #20"],
+    ["JAI", 1, "Success and positive results", "Positive #23"],
+    ["JAY", 1, "Success and positive results", "Positive #23"],
+    ["BAY", 1, "Business: financial flow and business success", "Positive #9"],
+    ["DRA", 1, "Daring: courage and boldness", "Positive #38"],
+    ["JOY", 1, "Happiness and favourable experiences", "Positive #39"],
+    ["RATH", 1, "Favourable sound", "Positive #48"],
+    ["BHA", 1, "Favourable sound", "Positive #54"],
+    ["ITA", 1, "Strengthens the vibration, brings opportunities", "Name ending"],
+    ["IKA", 1, "Continuous activity and engagement", "Name ending"],
+    ["IGA", 1, "Activity-oriented energy, brings opportunities", "Name ending"],
+    ["MAN", -1, "Extra responsibilities and hardships, mainly at the start of a name", "Negative #1, #36"],
+    ["MAL", -1, "Early-life struggles, less family support", "Negative #36"],
+    ["ASH", -1, "More work, less gains; relationship struggles", "Negative #4"],
+    ["END", -1, "Struggles in relationships and work", "Negative #11"],
+    ["LES", -1, "Loss and fewer gains", "Negative #13"],
+    ["NANI", -1, "Denial and restrictions", "Negative #14"],
+    ["DIE", -1, "Negative association", "Negative #23"],
+    ["RASH", -1, "Hurried, hurtful speech", "Negative #25"],
+    ["BYE", -1, "Unfavourable results", "Negative #26"],
+    ["FAT", -1, "Good income but health challenges", "Negative #28"],
+    ["FATT", -1, "Good income but health challenges", "Negative #28"],
+    ["LAL", -1, "Ups and downs", "Negative #29"],
+    ["LAY", -1, "Ups and downs", "Negative #29"],
+    ["LEEK", -1, "Financial difficulties", "Negative #30"],
+    ["LEAK", -1, "Financial difficulties", "Negative #30"],
+    ["LEIK", -1, "Financial difficulties", "Negative #30"],
+    ["LIIK", -1, "Financial difficulties", "Negative #30"],
+    ["NEE", -1, "Struggling life", "Negative #31"],
+    ["PIT", -1, "Losses", "Negative #32"],
+    ["SAD", -1, "Difficulties", "Negative #33"],
+    ["SUD", -1, "Difficulties", "Negative #33"],
+  ];
+  const LONG_MAP = {}; LONG.forEach((x) => { LONG_MAP[x[0]] = x; });
+  const LS_KEY = "lpv-ratings-v1";
+  const KEY_RE = /^([A-Z]{2,8}|#[1-8]{2,8})$/;
+  const CHALDEAN = { A:1, I:1, J:1, Q:1, Y:1, B:2, K:2, R:2, C:3, G:3, L:3, S:3, D:4, M:4, T:4, E:5, H:5, N:5, X:5, U:6, V:6, W:6, O:7, Z:7, F:8, P:8 };
+  const COMBOS2 = [], COMBOS3 = [];
+  for (let a = 1; a <= 8; a++) for (let b = a + 1; b <= 8; b++) {
+    COMBOS2.push("#" + a + b);
+    for (let c = b + 1; c <= 8; c++) COMBOS3.push("#" + a + b + c);
+  }
+  const isCombo = (k) => k[0] === "#";
+  const label = (k) => isCombo(k) ? k.slice(1).split("").join("–") : k;
+  let comboFilter = "2";
+  const comboRows = {};
+
+  let ratings = {};          // { "AB": 2|1|0|-1|-2, "VIN": 1 }
+  let notes = {};            // { "AB": "text" }
+  let custom = [];           // user-added longer sounds
+  let selP = null;
+  let brush = "1";
+  let locked = false;
+  let filter = "all";
+  let db = null, docRef = null, mode = "local";
+  let saveTimer = null, writing = false, dirty = false;
+
+  const $ = (id) => document.getElementById(id);
+  const app = $("app");
+  const statusEl = $("status"), statusText = $("statusText");
+  function setStatus(s, t) { statusEl.dataset.s = s; statusText.textContent = t; }
+
+  // ---------- grid ----------
+  const grid = $("grid");
+  const cells = {};
+  (function build() {
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    hr.appendChild(document.createElement("th"));
+    L.forEach((c) => { const th = document.createElement("th"); th.textContent = c; th.id = "col-" + c; th.scope = "col"; hr.appendChild(th); });
+    thead.appendChild(hr); grid.appendChild(thead);
+    const tb = document.createElement("tbody");
+    L.forEach((r) => {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th"); th.className = "row"; th.textContent = r; th.id = "row-" + r; th.scope = "row"; tr.appendChild(th);
+      L.forEach((c) => {
+        const td = document.createElement("td");
+        const b = document.createElement("button");
+        b.className = "cell"; b.type = "button"; b.dataset.p = r + c; b.textContent = r + c.toLowerCase();
+        cells[r + c] = b; td.appendChild(b); tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    grid.appendChild(tb);
+  })();
+
+  function paintCell(p) {
+    const b = cells[p]; if (!b) return;
+    const v = ratings[p];
+    if (v === undefined) { b.removeAttribute("data-v"); b.title = p + ": not rated"; }
+    else { b.dataset.v = String(v); b.title = p + ": " + NAMES[String(v)] + (locked ? " (locked)" : ""); }
+    const n = notes[p];
+    b.classList.toggle("has-note", !!n);
+    if (n) b.title += "\n" + (n.length > 140 ? n.slice(0, 140) + "…" : n);
+  }
+  function paintAll() { Object.keys(cells).forEach(paintCell); renderLong(); renderCombos(); renderTally(); renderName(); renderSel(); if (typeof renderSaved === "function" && savedReady) renderSaved(); }
+  let savedReady = false;
+
+  // a rating change; returns false when blocked by the lock
+  function setRating(p, value, toggle) {
+    const cur = ratings[p];
+    if (locked && cur !== undefined) return false;
+    if (value === "x" || (toggle && cur !== undefined && String(cur) === String(value))) delete ratings[p];
+    else ratings[p] = Number(value);
+    return true;
+  }
+  function apply(p, toggle) {
+    if (brush === "s") return;
+    if (!setRating(p, brush, toggle)) { flashLock(); return; }
+    paintCell(p);
+    if (p === selP) renderSel();
+  }
+  let flashT = null;
+  function flashLock() {
+    const m = $("lockMsg"); m.hidden = false; m.style.fontWeight = "700";
+    clearTimeout(flashT); flashT = setTimeout(() => { m.style.fontWeight = ""; }, 900);
+  }
+
+  let painting = false, lastP = null;
+  grid.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest(".cell"); if (!b) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    painting = e.pointerType === "mouse" && brush !== "s"; lastP = b.dataset.p;
+    select(lastP);
+    if (brush !== "s") { apply(lastP, true); changed(); }
+    e.preventDefault();
+  });
+  grid.addEventListener("pointerover", (e) => {
+    if (!painting) return;
+    const b = e.target.closest(".cell"); if (!b || b.dataset.p === lastP) return;
+    lastP = b.dataset.p;
+    if (locked && ratings[lastP] !== undefined) return;
+    apply(lastP, false); changed();
+  });
+  window.addEventListener("pointerup", () => { painting = false; lastP = null; });
+  grid.addEventListener("keydown", (e) => {
+    const b = e.target.closest(".cell"); if (!b) return;
+    if (e.key === "n" || e.key === "N") { select(b.dataset.p); noteIn.focus(); e.preventDefault(); return; }
+    if (e.key === "Enter" || e.key === " ") { select(b.dataset.p); if (brush !== "s") { apply(b.dataset.p, true); changed(); } e.preventDefault(); return; }
+    const map = { "1": "2", "2": "1", "3": "0", "4": "-1", "5": "-2", "0": "x" };
+    if (map[e.key] !== undefined) {
+      if (setRating(b.dataset.p, map[e.key], false)) { paintCell(b.dataset.p); changed(); } else flashLock();
+      select(b.dataset.p); e.preventDefault(); return;
+    }
+    const p = b.dataset.p; let r = L.indexOf(p[0]), c = L.indexOf(p[1]);
+    if (e.key === "ArrowRight") c = Math.min(25, c + 1); else if (e.key === "ArrowLeft") c = Math.max(0, c - 1);
+    else if (e.key === "ArrowDown") r = Math.min(25, r + 1); else if (e.key === "ArrowUp") r = Math.max(0, r - 1); else return;
+    cells[L[r] + L[c]].focus(); e.preventDefault();
+  });
+  grid.addEventListener("focusin", (e) => hot(e.target.closest(".cell")));
+  grid.addEventListener("mouseover", (e) => hot(e.target.closest(".cell")));
+  let hotR = null, hotC = null;
+  function hot(b) {
+    if (hotR) hotR.classList.remove("hot"); if (hotC) hotC.classList.remove("hot");
+    if (!b) return; hotR = $("row-" + b.dataset.p[0]); hotC = $("col-" + b.dataset.p[1]);
+    hotR.classList.add("hot"); hotC.classList.add("hot");
+  }
+
+  // ---------- brushes ----------
+  document.querySelectorAll(".brush").forEach((btn) => btn.addEventListener("click", () => {
+    brush = btn.dataset.b;
+    document.querySelectorAll(".brush").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
+  }));
+
+  // ---------- lock ----------
+  function renderLock() {
+    app.classList.toggle("locked", locked);
+    $("lockBtn").setAttribute("aria-pressed", String(locked));
+    $("lockLabel").textContent = locked ? "Unlock to edit rated cells" : "Save & lock rated cells";
+    $("lockMsg").hidden = !locked;
+  }
+  $("lockBtn").addEventListener("click", () => {
+    locked = !locked;
+    try { localStorage.setItem("lpv-locked", locked ? "1" : "0"); } catch (e) {}
+    renderLock(); paintAll();
+    if (locked) { dirty = true; if (mode === "local") saveLocal(); else { clearTimeout(saveTimer); flush(); } }
+  });
+  try { locked = localStorage.getItem("lpv-locked") === "1"; } catch (e) {}
+
+  // ---------- longer sounds ----------
+  const longList = $("longList");
+  const longRows = {};
+  function longKeys() {
+    const ks = LONG.map((x) => x[0]);
+    custom.forEach((k) => { if (!LONG_MAP[k]) ks.push(k); });
+    return ks;
+  }
+  function renderLong() {
+    longList.textContent = "";
+    Object.keys(longRows).forEach((k) => delete longRows[k]);
+    const nameSet = new Set(longInName());
+    longKeys().forEach((k) => {
+      const meta = LONG_MAP[k];
+      const isMine = !meta;
+      if (filter === "pos" && !(meta && meta[1] > 0)) return;
+      if (filter === "neg" && !(meta && meta[1] < 0)) return;
+      if (filter === "mine" && !isMine) return;
+      const li = document.createElement("li");
+      li.className = "lrow"; li.dataset.p = k; li.tabIndex = 0;
+      const v = ratings[k];
+      if (v !== undefined) li.classList.add("rated");
+      if (k === selP) li.classList.add("sel");
+      if (nameSet.has(k)) li.classList.add("in-name");
+      const key = document.createElement("span"); key.className = "lkey"; key.textContent = k;
+      if (notes[k]) { const nd = document.createElement("span"); nd.className = "nd"; nd.title = "Has a note"; key.appendChild(nd); }
+      const m = document.createElement("div"); m.className = "lmeta";
+      const t = document.createElement("span"); t.className = "m"; t.textContent = meta ? meta[2] : "Added by you";
+      const s = document.createElement("span"); s.className = "src";
+      s.textContent = meta ? "Course: " + (meta[1] > 0 ? "positive" : "negative") + " · " + meta[3] : "Your own sound";
+      m.append(t, s);
+      if (notes[k]) { const np = document.createElement("span"); np.className = "np"; np.textContent = notes[k]; m.appendChild(np); }
+      const rbs = document.createElement("div"); rbs.className = "rbs";
+      [["2", "++"], ["1", "+"], ["0", "0"], ["-1", "−"], ["-2", "−−"]].forEach(([val, lab]) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "rb"; b.dataset.v = val; b.dataset.r = val; b.textContent = lab;
+        b.title = NAMES[val];
+        b.setAttribute("aria-label", k + ": " + NAMES[val]);
+        if (v !== undefined) b.classList.add(String(v) === val ? "on" : "off");
+        rbs.appendChild(b);
+      });
+      const cx = document.createElement("button"); cx.type = "button"; cx.className = "rb x"; cx.dataset.r = "x"; cx.textContent = "×"; cx.title = "Clear rating"; cx.setAttribute("aria-label", k + ": clear rating");
+      rbs.appendChild(cx);
+      if (isMine) { const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.dataset.rm = "1"; rm.textContent = "Remove"; rbs.appendChild(rm); }
+      li.append(key, m, rbs);
+      longRows[k] = li; longList.appendChild(li);
+    });
+    if (!longList.children.length) {
+      const li = document.createElement("li"); li.className = "note"; li.textContent = filter === "mine" ? "You haven't added any sounds yet. Use the box below." : "Nothing to show.";
+      longList.appendChild(li);
+    }
+  }
+  longList.addEventListener("click", (e) => {
+    const row = e.target.closest(".lrow"); if (!row) return;
+    const k = row.dataset.p;
+    const rb = e.target.closest("[data-r]");
+    const rm = e.target.closest("[data-rm]");
+    if (rm) {
+      if (locked && ratings[k] !== undefined) { flashLock(); return; }
+      custom = custom.filter((x) => x !== k); delete ratings[k]; delete notes[k];
+      if (selP === k) selP = null;
+      renderLong(); changed(); return;
+    }
+    if (rb) {
+      if (!setRating(k, rb.dataset.r, true)) { flashLock(); select(k); return; }
+      select(k); renderLong(); changed(); return;
+    }
+    select(k);
+  });
+  longList.addEventListener("keydown", (e) => {
+    const row = e.target.closest(".lrow"); if (!row || e.target !== row) return;
+    if (e.key === "Enter" || e.key === " " || e.key === "n" || e.key === "N") { select(row.dataset.p); noteIn.focus(); e.preventDefault(); }
+  });
+  // ---------- number combinations ----------
+  const comboList = $("comboList");
+  function nameCombos() {
+    // count each Chaldean number across the whole name, group numbers by count
+    const counts = {}, letters = {};
+    for (let n = 1; n <= 8; n++) { counts[n] = 0; letters[n] = []; }
+    nameIn.value.toUpperCase().replace(/[^A-Z]/g, "").split("").forEach((ch) => { const n = CHALDEAN[ch]; counts[n]++; letters[n].push(ch); });
+    const byFreq = {};
+    for (let n = 1; n <= 8; n++) if (counts[n] > 0) (byFreq[counts[n]] = byFreq[counts[n]] || []).push(n);
+    // every number sharing a count forms ONE combination together (2, 3 or more numbers)
+    const combos = [];
+    Object.keys(byFreq).forEach((f) => {
+      const ns = byFreq[f];
+      if (ns.length >= 2) combos.push({ k: "#" + ns.join(""), f: Number(f) });
+    });
+    combos.sort((x, y) => y.f - x.f || x.k.localeCompare(y.k));
+    return { counts, letters, byFreq, combos };
+  }
+  function renderCombos() {
+    comboList.textContent = "";
+    Object.keys(comboRows).forEach((k) => delete comboRows[k]);
+    const inName = {}; nameCombos().combos.forEach((c) => { inName[c.k] = c.f; });
+    let keys;
+    if (comboFilter === "2") keys = COMBOS2;
+    else if (comboFilter === "3") keys = COMBOS3;
+    else {
+      const set = new Set(Object.keys(inName));
+      Object.keys(ratings).concat(Object.keys(notes)).forEach((k) => { if (isCombo(k)) set.add(k); });
+      keys = [...set].sort((a, b) => a.length - b.length || a.localeCompare(b));
+    }
+    if (!keys.length) {
+      const li = document.createElement("li"); li.className = "note";
+      li.textContent = "No combinations here yet. Type a name with numbers that share a count, or rate one in the other tabs.";
+      comboList.appendChild(li);
+    }
+    keys.forEach((k) => {
+      const li = document.createElement("li");
+      li.className = "lrow"; li.dataset.p = k; li.tabIndex = 0;
+      const v = ratings[k];
+      if (v !== undefined) li.classList.add("rated");
+      if (k === selP) li.classList.add("sel");
+      if (inName[k]) li.classList.add("in-name");
+      const key = document.createElement("span"); key.className = "lkey"; key.textContent = label(k);
+      if (notes[k]) { const nd = document.createElement("span"); nd.className = "nd"; nd.title = "Has a note"; key.appendChild(nd); }
+      const m = document.createElement("div"); m.className = "lmeta";
+      const t = document.createElement("span"); t.className = "m";
+      t.textContent = v !== undefined ? NAMES[String(v)] : "Not rated";
+      m.appendChild(t);
+      if (inName[k]) { const s = document.createElement("span"); s.className = "src"; s.textContent = "In this name: " + (k.length === 3 ? "both" : "all " + (k.length - 1)) + " ×" + inName[k]; m.appendChild(s); }
+      if (notes[k]) { const np = document.createElement("span"); np.className = "np"; np.textContent = notes[k]; m.appendChild(np); }
+      li.append(key, m, ratingButtons(k, v));
+      comboRows[k] = li; comboList.appendChild(li);
+    });
+  }
+  function ratingButtons(k, v) {
+    const rbs = document.createElement("div"); rbs.className = "rbs";
+    [["2", "++"], ["1", "+"], ["0", "0"], ["-1", "−"], ["-2", "−−"]].forEach(([val, lab]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "rb"; b.dataset.v = val; b.dataset.r = val; b.textContent = lab;
+      b.title = NAMES[val]; b.setAttribute("aria-label", label(k) + ": " + NAMES[val]);
+      if (v !== undefined) b.classList.add(String(v) === val ? "on" : "off");
+      rbs.appendChild(b);
+    });
+    const cx = document.createElement("button"); cx.type = "button"; cx.className = "rb x"; cx.dataset.r = "x"; cx.textContent = "×"; cx.title = "Clear rating"; cx.setAttribute("aria-label", label(k) + ": clear rating");
+    rbs.appendChild(cx);
+    return rbs;
+  }
+  comboList.addEventListener("click", (e) => {
+    const row = e.target.closest(".lrow"); if (!row) return;
+    const k = row.dataset.p, rb = e.target.closest("[data-r]");
+    if (rb) {
+      if (!setRating(k, rb.dataset.r, true)) { flashLock(); select(k); return; }
+      select(k); renderCombos(); changed(); return;
+    }
+    select(k);
+  });
+  document.querySelectorAll(".cfbtn").forEach((b) => b.addEventListener("click", () => {
+    comboFilter = b.dataset.cf;
+    document.querySelectorAll(".cfbtn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    renderCombos();
+  }));
+  comboList.addEventListener("keydown", (e) => {
+    const row = e.target.closest(".lrow"); if (!row || e.target !== row) return;
+    if (e.key === "Enter" || e.key === " " || e.key === "n" || e.key === "N") { select(row.dataset.p); noteIn.focus(); e.preventDefault(); }
+  });
+
+  document.querySelectorAll(".fbtn:not(.cfbtn):not(.sysbtn)").forEach((b) => b.addEventListener("click", () => {
+    filter = b.dataset.f;
+    document.querySelectorAll(".fbtn:not(.cfbtn):not(.sysbtn)").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    renderLong();
+  }));
+  $("addForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = $("addIn").value.toUpperCase().replace(/[^A-Z]/g, "");
+    const msg = $("addMsg");
+    if (raw.length < 3) { msg.textContent = "Use 3 to 8 letters. Two-letter pairs are in the grid."; return; }
+    if (LONG_MAP[raw] || custom.includes(raw)) { msg.textContent = raw + " is already in the list."; select(raw); return; }
+    custom.push(raw); $("addIn").value = ""; msg.textContent = "Added " + raw + ".";
+    if (filter !== "all" && filter !== "mine") { filter = "all"; document.querySelectorAll(".fbtn:not(.cfbtn):not(.sysbtn)").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.f === "all"))); }
+    select(raw); renderLong(); changed();
+  });
+
+  // ---------- notes ----------
+  const noteIn = $("noteIn");
+  function select(p) {
+    if (selP && cells[selP]) cells[selP].classList.remove("sel");
+    if (selP && longRows[selP]) longRows[selP].classList.remove("sel");
+    if (selP && comboRows[selP]) comboRows[selP].classList.remove("sel");
+    selP = p;
+    if (cells[p]) cells[p].classList.add("sel");
+    if (longRows[p]) longRows[p].classList.add("sel");
+    if (comboRows[p]) comboRows[p].classList.add("sel");
+    renderSel(true);
+  }
+  function renderSel(force) {
+    if (!selP) return;
+    $("selPair").textContent = selP[0] === "#" ? "Combination " + label(selP) : selP;
+    const v = ratings[selP], rc = $("selRating");
+    if (v === undefined) { rc.removeAttribute("data-v"); rc.textContent = "Not rated"; }
+    else { rc.dataset.v = String(v); rc.textContent = NAMES[String(v)] + (locked ? " · locked" : ""); }
+    noteIn.disabled = false;
+    noteIn.placeholder = "Write a note about " + label(selP) + "…";
+    if (force || document.activeElement !== noteIn) noteIn.value = notes[selP] || "";
+  }
+  let longNoteT = null;
+  noteIn.addEventListener("input", () => {
+    if (!selP) return;
+    const t = noteIn.value;
+    if (t.trim()) notes[selP] = t.slice(0, 2000); else delete notes[selP];
+    if (cells[selP]) paintCell(selP);
+    else { clearTimeout(longNoteT); longNoteT = setTimeout(() => { renderLong(); renderCombos(); }, 400); }
+    changed();
+  });
+
+  // ---------- tally ----------
+  function renderTally() {
+    const n = { "2": 0, "1": 0, "0": 0, "-1": 0, "-2": 0 };
+    let pairsRated = 0;
+    Object.keys(ratings).forEach((k) => { if (k.length === 2) { n[String(ratings[k])]++; pairsRated++; } });
+    const lk = longKeys(); const longRated = lk.filter((k) => ratings[k] !== undefined).length;
+    const rows = [["2", "--vp2"], ["1", "--vp1"], ["0", "--v0"], ["-1", "--vn1"], ["-2", "--vn2"]];
+    const tally = $("tally"); tally.textContent = "";
+    const bar = $("bar"); bar.textContent = "";
+    rows.forEach(([k, tok]) => {
+      const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = "var(" + tok + ")";
+      const nm = document.createElement("span"); nm.textContent = NAMES[k];
+      const ct = document.createElement("span"); ct.className = "ct"; ct.textContent = n[k];
+      tally.append(sw, nm, ct);
+      const seg = document.createElement("span"); seg.style.background = "var(" + tok + ")"; seg.style.width = (n[k] / 676 * 100) + "%"; bar.appendChild(seg);
+    });
+    const add = (label, val) => {
+      const sw = document.createElement("span"); sw.className = "sw"; sw.style.boxShadow = "inset 0 0 0 1px var(--line)";
+      const nm = document.createElement("span"); nm.textContent = label;
+      const ct = document.createElement("span"); ct.className = "ct"; ct.textContent = val;
+      tally.append(sw, nm, ct);
+    };
+    add("Pairs not rated", 676 - pairsRated);
+    add("Longer sounds rated", longRated + " / " + lk.length);
+    add("Combinations rated", Object.keys(ratings).filter(isCombo).length);
+  }
+
+  // ---------- name checker ----------
+  const nameIn = $("nameIn"), across = $("across");
+  let marked = [];
+  function partsOf(name) {
+    return (across.checked ? [name.replace(/[^A-Za-z]/g, "")] : name.split(/[^A-Za-z]+/)).map((w) => w.toUpperCase()).filter(Boolean);
+  }
+  function pairsOf(name) {
+    const out = [];
+    partsOf(name).forEach((w) => { for (let i = 0; i < w.length - 1; i++) out.push(w[i] + w[i + 1]); });
+    return out;
+  }
+  function longInName() {
+    const parts = partsOf(nameIn.value), out = [];
+    longKeys().forEach((k) => parts.forEach((w) => { let i = w.indexOf(k); while (i !== -1) { out.push(k); i = w.indexOf(k, i + 1); } }));
+    return out;
+  }
+  function renderName() {
+    marked.forEach((p) => cells[p] && cells[p].classList.remove("in-name"));
+    const ps = pairsOf(nameIn.value); marked = ps;
+    const ls = longInName();
+    const lset = new Set(ls);
+    Object.keys(longRows).forEach((k) => longRows[k].classList.toggle("in-name", lset.has(k)));
+    const chips = $("nmChips"); chips.textContent = "";
+    let score = 0, rated = 0;
+    ps.concat(ls).forEach((p) => {
+      if (cells[p]) cells[p].classList.add("in-name");
+      const ch = document.createElement("span"); ch.className = "chip"; ch.textContent = p;
+      const v = ratings[p];
+      if (v !== undefined) { ch.dataset.v = String(v); ch.title = NAMES[String(v)]; score += v; rated++; } else ch.title = "Not rated";
+      chips.appendChild(ch);
+    });
+    const nl = $("nmNotes"); nl.textContent = "";
+    [...new Set(ps.concat(ls))].forEach((p) => {
+      if (!notes[p]) return;
+      const li = document.createElement("li");
+      const tag = document.createElement("span"); tag.className = "chip"; tag.textContent = p;
+      if (ratings[p] !== undefined) tag.dataset.v = String(ratings[p]);
+      const tx = document.createElement("span"); tx.textContent = notes[p];
+      li.append(tag, tx); nl.appendChild(li);
+    });
+    const total = ps.length + ls.length;
+    $("nmScore").textContent = (score > 0 ? "+" : "") + score;
+    $("nmOf").textContent = total ? rated + " of " + total + " sounds rated (" + ps.length + " pairs, " + ls.length + " longer)" : "Type a name to see its sounds";
+    renderNameCombos();
+  }
+  function renderNameCombos() {
+    const nc = nameCombos();
+    const ft = $("freqTable"); ft.textContent = "";
+    const hr = document.createElement("tr");
+    ["No.", "Times", "Letters"].forEach((h) => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
+    ft.appendChild(hr);
+    for (let n = 1; n <= 8; n++) {
+      const tr = document.createElement("tr"); if (!nc.counts[n]) tr.className = "zero";
+      const a = document.createElement("td"); a.className = "num"; a.textContent = n;
+      const b = document.createElement("td"); b.className = "ct"; b.textContent = nc.counts[n] ? "×" + nc.counts[n] : "—";
+      const c = document.createElement("td"); c.className = "lt"; c.textContent = nc.letters[n].join(" ") || "missing";
+      tr.append(a, b, c); ft.appendChild(tr);
+    }
+    const chips = $("cbChips"); chips.textContent = "";
+    const nl = $("cbNotes"); nl.textContent = "";
+    let score = 0, rated = 0;
+    nc.combos.forEach((c) => {
+      const ch = document.createElement("span"); ch.className = "chip"; ch.textContent = label(c.k) + " ×" + c.f;
+      const v = ratings[c.k];
+      if (v !== undefined) { ch.dataset.v = String(v); ch.title = NAMES[String(v)]; score += v; rated++; } else ch.title = "Not rated";
+      chips.appendChild(ch);
+      if (notes[c.k]) {
+        const li = document.createElement("li");
+        const tag = document.createElement("span"); tag.className = "chip"; tag.textContent = label(c.k);
+        if (v !== undefined) tag.dataset.v = String(v);
+        const tx = document.createElement("span"); tx.textContent = notes[c.k];
+        li.append(tag, tx); nl.appendChild(li);
+      }
+    });
+    Object.keys(comboRows).forEach((k) => comboRows[k].classList.toggle("in-name", nc.combos.some((c) => c.k === k)));
+    $("cbScore").textContent = (score > 0 ? "+" : "") + score;
+    $("cbOf").textContent = nc.combos.length
+      ? rated + " of " + nc.combos.length + " combinations rated"
+      : (nameIn.value.trim() ? "No two numbers share the same count, so no combinations" : "Type a name to see its combinations");
+  }
+  nameIn.addEventListener("input", renderName);
+  across.addEventListener("change", renderName);
+  try { const s = localStorage.getItem("lpv-name"); if (s !== null) nameIn.value = s; } catch (e) {}
+  nameIn.addEventListener("change", () => { try { localStorage.setItem("lpv-name", nameIn.value); } catch (e) {} });
+
+  // ---------- compound numbers ----------
+  const PYTH = { A:1, J:1, S:1, B:2, K:2, T:2, C:3, L:3, U:3, D:4, M:4, V:4, E:5, N:5, W:5, F:6, O:6, X:6, G:7, P:7, Y:7, H:8, Q:8, Z:8, I:9, R:9 };
+  let cpSys = "ch";
+  try { if (localStorage.getItem("lpv-sys") === "py") cpSys = "py"; } catch (e) {}
+  function reduceChain(n) {
+    const chain = [n];
+    while (n > 9) { n = String(n).split("").reduce((s, d) => s + Number(d), 0); chain.push(n); }
+    return chain;
+  }
+  function wordRow(word, map) {
+    const row = document.createElement("div"); row.className = "cpword";
+    let sum = 0;
+    word.split("").forEach((ch) => {
+      const v = map[ch]; sum += v;
+      const c = document.createElement("span"); c.className = "wl";
+      const b = document.createElement("b"); b.textContent = ch;
+      const s = document.createElement("span"); s.textContent = v;
+      c.append(b, s); row.appendChild(c);
+    });
+    const tot = document.createElement("span"); tot.className = "ws"; tot.textContent = "= " + sum;
+    row.appendChild(tot);
+    return { row, sum };
+  }
+  function compoundCard(title, words, map) {
+    const card = document.createElement("div"); card.className = "cpcard";
+    const h = document.createElement("h3"); h.textContent = title; card.appendChild(h);
+    let total = 0;
+    words.forEach((w) => { const r = wordRow(w, map); total += r.sum; card.appendChild(r.row); });
+    const chain = reduceChain(total);
+    const num = document.createElement("div"); num.className = "cpnum";
+    const big = document.createElement("span"); big.className = "big"; big.textContent = total;
+    const ch = document.createElement("span"); ch.className = "chain";
+    ch.textContent = chain.length > 1 ? chain.join(" → ") : "single digit";
+    num.append(big, ch);
+    card.insertBefore(num, h.nextSibling);
+    return card;
+  }
+  function renderCompound() {
+    const out = $("cpOut"); out.textContent = "";
+    const words = nameIn.value.toUpperCase().split(/[^A-Z]+/).filter(Boolean);
+    const map = cpSys === "py" ? PYTH : CHALDEAN;
+    if (!words.length) { out.textContent = "Type a name to see its compound numbers."; return; }
+    out.appendChild(compoundCard("First name · " + words[0], [words[0]], map));
+    out.appendChild(compoundCard(words.length > 1 ? "Full name" : "Full name (same as first name)", words, map));
+    $("cpNote").textContent = cpSys === "py"
+      ? "Pythagorean values: A J S = 1, B K T = 2, C L U = 3, D M V = 4, E N W = 5, F O X = 6, G P Y = 7, H Q Z = 8, I R = 9."
+      : "Chaldean values: A I J Q Y = 1, B K R = 2, C G L S = 3, D M T = 4, E H N X = 5, U V W = 6, O Z = 7, F P = 8.";
+  }
+  document.querySelectorAll(".sysbtn").forEach((b) => b.addEventListener("click", () => {
+    cpSys = b.dataset.sys;
+    document.querySelectorAll(".sysbtn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    try { localStorage.setItem("lpv-sys", cpSys); } catch (e) {}
+    renderCompound();
+  }));
+  document.querySelectorAll(".sysbtn").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.sys === cpSys)));
+  nameIn.addEventListener("input", renderCompound);
+
+  // ---------- tabs ----------
+  function showTab(name) {
+    document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
+    document.querySelectorAll(".tabpane").forEach((p) => { p.hidden = p.id !== "pane-" + name; });
+    try { localStorage.setItem("lpv-tab", name); } catch (e) {}
+  }
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
+  try { const t = localStorage.getItem("lpv-tab"); if (t && $("pane-" + t)) showTab(t); } catch (e) {}
+
+  // ---------- name dasha ----------
+  const DASHA_YEARS = { A:1, J:1, S:1, B:2, K:2, T:2, C:3, L:3, U:3, D:4, M:4, V:4, E:5, N:5, W:5, F:6, O:6, X:6, G:7, P:7, Y:7, H:8, Q:8, Z:8, I:9, R:9 };
+  const dsY = $("dsY"), dsM = $("dsM"), dsFirst = $("dsFirst");
+  function fmtAge(a) {
+    const tot = Math.round(a * 12), y = Math.floor(tot / 12), m = tot % 12;
+    return y + "y" + (m ? " " + m + "m" : "");
+  }
+  function readAge() {
+    const y = Math.min(150, Math.max(0, Math.floor(Number(dsY.value) || 0)));
+    const m = Math.min(11, Math.max(0, Math.floor(Number(dsM.value) || 0)));
+    return { y, m, age: y + m / 12 };
+  }
+  function dashaPeriods(name, age, firstOnly) {
+    const words = name.toUpperCase().split(/[^A-Z]+/).filter(Boolean);
+    const letters = (firstOnly ? words.slice(0, 1) : words).join("").split("");
+    if (!letters.length) return null;
+    const cycle = letters.reduce((s, l) => s + DASHA_YEARS[l], 0);
+    const out = []; let t = 0, i = 0;
+    // A hard cap on letters walked: a name made of one repeated letter (e.g. "A") never "closes" a period.
+    const maxSteps = letters.length * Math.ceil((age + 2 * cycle + 1) / cycle) + letters.length;
+    while (i < maxSteps && out.length < 80) {
+      const l = letters[i % letters.length];
+      const cycleNo = Math.floor(i / letters.length) + 1;
+      const y = DASHA_YEARS[l];
+      const last = out[out.length - 1];
+      if (last && last.l === l) { last.yrs += y; last.end += y; last.parts++; }
+      else out.push({ l, yrs: y, start: t, end: t + y, parts: 1, cycle: cycleNo });
+      t += y; i++;
+      if (i >= letters.length && t > age) {
+        const nowIdx = out.findIndex((p) => age >= p.start && age < p.end);
+        const closed = letters[i % letters.length] !== out[out.length - 1].l;
+        if (nowIdx !== -1 && out.length > nowIdx + 1 && closed) break;
+      }
+    }
+    return { letters, cycle, periods: out };
+  }
+  function currentDasha(name, age, firstOnly) {
+    const res = dashaPeriods(name, age, firstOnly);
+    if (!res) return null;
+    return res.periods.find((p) => age >= p.start && age < p.end) || null;
+  }
+  function renderDasha() {
+    const { age } = readAge();
+    const res = dashaPeriods(nameIn.value, age, dsFirst.checked);
+    const now = $("dsNow"), tb = $("dsTable");
+    now.textContent = ""; tb.textContent = "";
+    if (!res) { now.textContent = "Type a name to see its dashas."; return; }
+    const cur = res.periods.find((p) => age >= p.start && age < p.end);
+    if (!cur) { now.textContent = "Could not work out the dasha for this age."; return; }
+    const next = res.periods[res.periods.indexOf(cur) + 1];
+    const big = document.createElement("span"); big.className = "big"; big.textContent = cur.l;
+    const t = document.createElement("span"); t.className = "t";
+    const b1 = document.createElement("b"); b1.textContent = cur.l + " dasha";
+    t.append("Age " + fmtAge(age) + ": running ", b1,
+      " (" + fmtAge(cur.start) + " to " + fmtAge(cur.end) + ", " + fmtAge(cur.end - age) + " left)." +
+      (next ? " Next: " + next.l + " from " + fmtAge(next.start) + "." : ""));
+    now.append(big, t);
+    const hr = document.createElement("tr");
+    ["Letter", "Yrs", "From", "To", ""].forEach((h) => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
+    tb.appendChild(hr);
+    res.periods.forEach((p) => {
+      const tr = document.createElement("tr");
+      const isNow = p === cur, done = p.end <= age;
+      if (isNow) tr.className = "now"; else if (done) tr.className = "done";
+      [p.l + (p.parts > 1 ? " ×" + p.parts : ""), p.yrs, fmtAge(p.start), fmtAge(p.end)].forEach((v, idx) => {
+        const td = document.createElement("td"); if (idx === 0) td.className = "l"; td.textContent = v; tr.appendChild(td);
+      });
+      const st = document.createElement("td");
+      const pill = document.createElement("span"); pill.className = "pill" + (isNow ? " now" : "");
+      pill.textContent = isNow ? "Now" : done ? "Done" : p === next ? "Next" : (p.cycle > 1 ? "Cycle " + p.cycle : "");
+      if (pill.textContent) st.appendChild(pill);
+      tr.appendChild(st); tb.appendChild(tr);
+    });
+    const cap = document.createElement("caption"); cap.className = "note"; cap.style.textAlign = "left"; cap.style.captionSide = "bottom"; cap.style.paddingTop = "8px";
+    cap.textContent = "Letters: " + res.letters.join(" ") + " · full cycle " + res.cycle + " years.";
+    tb.appendChild(cap);
+  }
+  [dsY, dsM].forEach((el) => el.addEventListener("input", () => {
+    renderDasha(); renderSaved();
+    try { localStorage.setItem("lpv-age", JSON.stringify([dsY.value, dsM.value])); } catch (e) {}
+  }));
+  [dsY, dsM].forEach((el) => el.addEventListener("change", () => { if (savedIndex(nameIn.value) !== -1) saveCurrentName(true); }));
+  dsFirst.addEventListener("change", () => { renderDasha(); renderSaved(); });
+  nameIn.addEventListener("input", renderDasha);
+  try { const a = JSON.parse(localStorage.getItem("lpv-age") || "null"); if (Array.isArray(a)) { dsY.value = a[0]; dsM.value = a[1]; } } catch (e) {}
+
+  // ---------- saved names ----------
+  let savedNames = [];   // [{n: "Aarav", y: 0, m: 6}], newest first
+  let namesRef = null, namesWriting = Promise.resolve();
+  const normName = (s) => s.trim().replace(/\s+/g, " ");
+  function savedIndex(name) {
+    const k = normName(name).toUpperCase();
+    return savedNames.findIndex((x) => x.n.toUpperCase() === k);
+  }
+  function sanitizeNames(arr) {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set(), out = [];
+    arr.forEach((x) => {
+      if (!x || typeof x.n !== "string") return;
+      const n = normName(x.n).slice(0, 80);
+      if ((n.match(/[A-Za-z]/g) || []).length < 2 || seen.has(n.toUpperCase())) return;
+      seen.add(n.toUpperCase());
+      out.push({ n, y: Math.min(150, Math.max(0, Math.floor(Number(x.y) || 0))), m: Math.min(11, Math.max(0, Math.floor(Number(x.m) || 0))) });
+    });
+    return out.slice(0, 500);
+  }
+  function persistNames() {
+    try { localStorage.setItem("lpv-names", JSON.stringify(savedNames)); } catch (e) {}
+    if (!namesRef) return;
+    const body = { list: savedNames.slice(), updatedAt: new Date().toISOString() };
+    namesWriting = namesWriting.then(() => namesRef.set(body)).then(
+      () => { $("saveNameMsg").textContent = "Saved to your account."; },
+      (e) => { $("saveNameMsg").textContent = "Saved in this browser only (" + ((e && e.code) || "error") + ")."; }
+    );
+  }
+  function saveCurrentName(quiet) {
+    const n = normName(nameIn.value);
+    if ((n.match(/[A-Za-z]/g) || []).length < 2) { if (!quiet) $("saveNameMsg").textContent = "Type a name of at least 2 letters first."; return; }
+    const { y, m } = readAge();
+    const i = savedIndex(n);
+    if (i !== -1) savedNames.splice(i, 1);
+    savedNames.unshift({ n, y, m });
+    savedNames = savedNames.slice(0, 500);
+    $("saveNameMsg").textContent = (i === -1 ? "Saved " : "Updated ") + n + ".";
+    renderSaved(); persistNames();
+  }
+  $("saveName").addEventListener("click", () => saveCurrentName(false));
+  nameIn.addEventListener("change", () => saveCurrentName(true));
+  nameIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); nameIn.blur(); } });
+  function soundScore(name) {
+    const ps = pairsOf(name); let s = 0;
+    ps.forEach((p) => { if (ratings[p] !== undefined) s += ratings[p]; });
+    return s;
+  }
+  function renderSaved() {
+    const ul = $("savedList"); ul.textContent = "";
+    $("savedCount").textContent = savedNames.length ? "(" + savedNames.length + ")" : "";
+    if (!savedNames.length) {
+      const li = document.createElement("li"); li.className = "note";
+      li.textContent = "No saved names yet. Type a name above and press Enter, or click Save name.";
+      ul.appendChild(li); return;
+    }
+    savedNames.forEach((x) => {
+      const li = document.createElement("li"); li.className = "sitem";
+      const open = document.createElement("button"); open.type = "button"; open.className = "sopen";
+      const nm = document.createElement("span"); nm.className = "sn"; nm.textContent = x.n;
+      const age = x.y + x.m / 12;
+      const cur = currentDasha(x.n, age, dsFirst.checked);
+      const sc = soundScore(x.n);
+      const meta = document.createElement("span"); meta.className = "sm";
+      meta.textContent = "Age " + fmtAge(age) + (cur ? " · " + cur.l + " dasha" : "") + " · sounds " + (sc > 0 ? "+" : "") + sc;
+      open.append(nm, meta);
+      open.addEventListener("click", () => {
+        nameIn.value = x.n; dsY.value = x.y; dsM.value = x.m;
+        try { localStorage.setItem("lpv-name", x.n); localStorage.setItem("lpv-age", JSON.stringify([String(x.y), String(x.m)])); } catch (e) {}
+        renderName(); renderDasha(); renderCompound(); renderSaved();
+        showTab("sounds");
+      });
+      const del = document.createElement("button"); del.type = "button"; del.className = "sdel"; del.textContent = "×";
+      del.title = "Remove " + x.n; del.setAttribute("aria-label", "Remove " + x.n);
+      del.addEventListener("click", () => {
+        savedNames = savedNames.filter((s) => s !== x);
+        $("saveNameMsg").textContent = "Removed " + x.n + ".";
+        renderSaved(); persistNames();
+      });
+      if (savedIndex(nameIn.value) !== -1 && savedNames[savedIndex(nameIn.value)] === x) li.classList.add("cur");
+      li.append(open, del); ul.appendChild(li);
+    });
+  }
+  try { savedNames = sanitizeNames(JSON.parse(localStorage.getItem("lpv-names") || "[]")); } catch (e) {}
+
+  // ---------- tools ----------
+  $("seedBtn").addEventListener("click", () => {
+    let added = 0;
+    SLIDE_POS.forEach((p) => { if (ratings[p] === undefined) { ratings[p] = 1; added++; } });
+    SLIDE_NEG.forEach((p) => { if (ratings[p] === undefined) { ratings[p] = -1; added++; } });
+    LONG.forEach((x) => { if (ratings[x[0]] === undefined) { ratings[x[0]] = x[1]; added++; } });
+    paintAll(); changed();
+    $("toolMsg").textContent = added ? "Filled " + added + " blank sounds from the course slides." : "Nothing to fill: every course sound already has a rating.";
+  });
+  $("copyBtn").addEventListener("click", () => {
+    const lines = ["sound,rating,note"];
+    const q = (s) => s ? '"' + s.replace(/"/g, '""') + '"' : "";
+    const row = (k) => lines.push(k + "," + (ratings[k] === undefined ? "" : ratings[k]) + "," + q(notes[k]));
+    L.forEach((r) => L.forEach((c) => row(r + c)));
+    longKeys().forEach(row);
+    [...new Set(COMBOS2.concat(COMBOS3, Object.keys(ratings).filter(isCombo), Object.keys(notes).filter(isCombo)))].forEach((k) => lines.push("combination " + label(k).replace(/–/g, "-") + "," + (ratings[k] === undefined ? "" : ratings[k]) + "," + q(notes[k])));
+    navigator.clipboard.writeText(lines.join("\n")).then(
+      () => { $("toolMsg").textContent = "Copied " + (lines.length - 1) + " rows as CSV."; },
+      () => { $("toolMsg").textContent = "Copy was blocked here. Try again from a browser tab."; }
+    );
+  });
+  $("clearBtn").addEventListener("click", () => {
+    if (locked) { $("toolMsg").textContent = "Ratings are locked. Unlock them first to clear everything."; flashLock(); return; }
+    $("clearConfirm").hidden = false;
+  });
+  $("clearNo").addEventListener("click", () => { $("clearConfirm").hidden = true; });
+  $("clearYes").addEventListener("click", () => {
+    ratings = {}; paintAll(); changed(); $("clearConfirm").hidden = true; $("toolMsg").textContent = "Cleared all ratings. Notes are kept.";
+  });
+
+  // ---------- saving ----------
+  function changed() {
+    renderTally(); renderName();
+    dirty = true;
+    if (mode === "local") { saveLocal(); return; }
+    setStatus("saving", "Saving…");
+    clearTimeout(saveTimer); saveTimer = setTimeout(flush, 600);
+  }
+  function saveLocal() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(ratings));
+      localStorage.setItem(LS_KEY + "-notes", JSON.stringify(notes));
+      localStorage.setItem(LS_KEY + "-custom", JSON.stringify(custom));
+      setStatus("idle", locked ? "Saved in this browser only · locked" : "Saved in this browser only");
+    } catch (e) { setStatus("error", "Not saved: browser storage is blocked"); }
+  }
+  async function flush() {
+    if (writing) { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); return; }
+    if (!dirty) return;
+    writing = true; dirty = false;
+    try {
+      await docRef.set({ pairs: Object.assign({}, ratings), notes: Object.assign({}, notes), custom: custom.slice(), updatedAt: new Date().toISOString() });
+      if (!dirty) setStatus("saved", locked ? "Saved · locked" : "Saved");
+    } catch (e) {
+      dirty = true;
+      if (e && e.code === "unavailable") { setTimeout(flush, 1500 + Math.random() * 1000); }
+      else { setStatus("error", "Not saved (" + (e && e.code || "error") + "). Kept in this browser."); mode = "local"; saveLocal(); }
+    } finally { writing = false; }
+  }
+  function sanitize(obj) {
+    const out = {};
+    if (obj && typeof obj === "object") Object.keys(obj).forEach((k) => {
+      const v = obj[k];
+      if (KEY_RE.test(k) && [2, 1, 0, -1, -2].includes(v)) out[k] = v;
+    });
+    return out;
+  }
+  function sanitizeNotes(obj) {
+    const out = {};
+    if (obj && typeof obj === "object") Object.keys(obj).forEach((k) => {
+      const v = obj[k];
+      if (KEY_RE.test(k) && typeof v === "string" && v.trim()) out[k] = v.slice(0, 2000);
+    });
+    return out;
+  }
+  function sanitizeCustom(arr) {
+    return Array.isArray(arr) ? [...new Set(arr.filter((k) => typeof k === "string" && /^[A-Z]{3,8}$/.test(k)))].slice(0, 300) : [];
+  }
+
+  // local first, so the page is usable at once
+  try { const s = localStorage.getItem(LS_KEY); if (s) ratings = sanitize(JSON.parse(s)); } catch (e) {}
+  try { const s = localStorage.getItem(LS_KEY + "-notes"); if (s) notes = sanitizeNotes(JSON.parse(s)); } catch (e) {}
+  try { const s = localStorage.getItem(LS_KEY + "-custom"); if (s) custom = sanitizeCustom(JSON.parse(s)); } catch (e) {}
+  renderLock();
+  paintAll();
+  renderDasha();
+  renderCompound();
+  savedReady = true; renderSaved();
+  setStatus("idle", "Saved in this browser only");
+
+  (async function connect() {
+    if (!window.claude || !window.claude.use) return;
+    try { db = await window.claude.use("db"); } catch (e) { db = null; }
+    if (!db) return;
+    docRef = db.doc("chart/ratings");
+    namesRef = db.doc("chart/names");
+    let namesFirst = true;
+    namesRef.onSnapshot((snap) => {
+      if (snap.metadata.hasPendingWrites) return;
+      const remote = snap.exists ? sanitizeNames((snap.data() || {}).list) : [];
+      if (namesFirst) {
+        namesFirst = false;
+        // first load: merge names kept in this browser into the account copy
+        const merged = sanitizeNames(remote.concat(savedNames));
+        const changedNames = merged.length !== remote.length;
+        savedNames = merged; renderSaved();
+        if (changedNames) persistNames();
+        return;
+      }
+      savedNames = remote; renderSaved();
+    }, () => { namesRef = null; });
+    setStatus("saving", "Loading saved ratings…");
+    let first = true;
+    const t = setTimeout(() => { if (first) setStatus("error", "Can't reach saved ratings yet. Edits stay in this browser."); }, 10000);
+    docRef.onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) clearTimeout(t);
+      if (snap.metadata.hasPendingWrites || writing || dirty) return;
+      const body = snap.exists ? (snap.data() || {}) : null;
+      const remote = body ? sanitize(body.pairs) : null;
+      const remoteNotes = body ? sanitizeNotes(body.notes) : {};
+      const remoteCustom = body ? sanitizeCustom(body.custom) : [];
+      if (first) {
+        first = false; mode = "db";
+        if (!remote || (Object.keys(remote).length === 0 && Object.keys(remoteNotes).length === 0 && remoteCustom.length === 0)) {
+          if (Object.keys(ratings).length || Object.keys(notes).length || custom.length) { dirty = true; flush(); } else setStatus("saved", "Saved");
+          return;
+        }
+      }
+      if (remote) { ratings = remote; notes = remoteNotes; custom = remoteCustom; paintAll(); setStatus("saved", locked ? "Saved · locked" : "Saved"); }
+    }, (e) => { clearTimeout(t); mode = "local"; setStatus("idle", "Saved in this browser only"); });
+  })();
+})();
+</script>

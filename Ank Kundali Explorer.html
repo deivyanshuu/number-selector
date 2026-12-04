@@ -1,0 +1,619 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ank Kundali Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: control desk on the left (start from a date, then filters), live results on the right; stacks on phones. */
+:root{
+  --bg:#F2F3F7; --surface:#FFFFFF; --sunk:#E9EBF2; --fg:#1B1E2B; --muted:#5D6275; --line:#D6D9E3;
+  --accent:#3D46B5; --accent-soft:#E3E5FA; --on-accent:#FFFFFF;
+  --c-M:#B89200; --c-B:#E0700A; --c-Z:#1C8F35; --c-K:#2747E8; --c-O:#1B1E2B;
+  --heat:61,70,181;
+  --f-display:"Rozha One",Georgia,"Times New Roman",serif;
+  --f-body:"Hind",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11131B; --surface:#1A1D28; --sunk:#232736; --fg:#E8E9F0; --muted:#9AA0B5; --line:#2E3245;
+  --accent:#8E97FF; --accent-soft:#2A2F55; --on-accent:#11131B;
+  --c-M:#FFD54A; --c-B:#FF9E45; --c-Z:#4CD26A; --c-K:#7E95FF; --c-O:#E8E9F0; --heat:142,151,255; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11131B; --surface:#1A1D28; --sunk:#232736; --fg:#E8E9F0; --muted:#9AA0B5; --line:#2E3245;
+  --accent:#8E97FF; --accent-soft:#2A2F55; --on-accent:#11131B;
+  --c-M:#FFD54A; --c-B:#FF9E45; --c-Z:#4CD26A; --c-K:#7E95FF; --c-O:#E8E9F0; --heat:142,151,255; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font:400 clamp(28px,4vw,38px)/1.1 var(--f-display);letter-spacing:.01em}
+h2{font:400 21px/1.2 var(--f-display)}
+h3{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+.wrap{max-width:1380px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{font:600 16px var(--f-num)}
+
+.main{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.desk{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+input[type=text],input[type=number],select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+input[type=number]{width:80px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent);padding-inline:6px}
+.btn.small{padding:3px 9px;font-size:14px}
+
+/* Lo Shu grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--fg);background:var(--surface)}
+.grid>div{border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-family:"Times New Roman",Georgia,serif;font-weight:700}
+.grid.big{width:min(100%,264px)}
+.grid.big>div{height:62px;font-size:30px}
+.grid.mini{width:96px}
+.grid.mini>div{height:24px;font-size:14px;line-height:1}
+.grid.micro{width:72px}
+.grid.micro>div{height:18px;font-size:11px;line-height:1;font-family:var(--f-num);font-weight:600}
+.t-M{color:var(--c-M)} .t-B{color:var(--c-B)} .t-Z{color:var(--c-Z)} .t-K{color:var(--c-K)} .t-O{color:var(--c-O)}
+
+.lookup{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.facts{display:grid;grid-template-columns:auto auto;gap:2px 12px;font-size:15px;align-content:start}
+.facts dt{color:var(--muted)} .facts dd{margin:0;font-weight:600}
+
+/* Box condition builder */
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--fg)}
+.box{border:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;align-items:stretch;min-width:0}
+.box.set{background:var(--accent-soft)}
+.box .d{font:700 22px/1 "Times New Roman",Georgia,serif;text-align:center}
+.box select{width:100%;padding:3px 4px;font-size:13px}
+.box input{width:100%;padding:3px 4px;font-size:13px}
+
+details.sec{border-top:1px solid var(--line);padding-top:10px}
+details.sec>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"+";font:600 18px var(--f-num);color:var(--muted)}
+details.sec[open]>summary::after{content:"–"}
+.secbody{display:flex;flex-direction:column;gap:12px;padding-top:10px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field>label,.field>.lab{font-size:14px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;cursor:pointer;font-size:14px;min-width:34px}
+.chip.num{font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip.st1{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip.st2{background:var(--sunk);border-style:dashed;color:var(--fg)}
+.badge{font:600 12px var(--f-num);background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 7px;margin-left:6px}
+
+/* Results */
+.summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.bignum{font:600 clamp(30px,4vw,40px)/1 var(--f-num)}
+.active{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:13px;background:var(--sunk);border-radius:5px;padding:1px 8px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.scroll{overflow-x:auto}
+table.res{border-collapse:collapse;width:100%;font-size:15px}
+table.res th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.res td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+table.res tr.click{cursor:pointer}
+table.res tr.click:hover td{background:var(--sunk)}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pivot td,.pivot th{text-align:center!important;padding:6px 8px!important}
+.pivot td.cell{cursor:pointer;font-family:var(--f-num)}
+.pivot td.cell:hover{outline:2px solid var(--accent);outline-offset:-2px}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.bar{display:grid;grid-template-columns:96px 1fr 64px;gap:8px;align-items:center;font-size:14px;cursor:pointer;padding:1px 0}
+.bar:hover .lbl{color:var(--accent)}
+.bar .track{height:14px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:3px}
+.bar .val{text-align:right;font-family:var(--f-num);font-size:13px;color:var(--muted)}
+.empty{padding:30px 10px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:6px;font-size:14px;z-index:20}
+textarea.fallback{width:100%;height:120px;font:12px var(--f-num);background:var(--sunk);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Ank Kundali Explorer</h1>
+      <p>Every date from 1 Jan 1900 to 31 Dec 2100. Set any mix of box counts, Moolank, Bhagyank, sign, planes and dates; results, counts and breakdowns update as you go.</p>
+    </div>
+    <div class="legend" aria-label="Colour legend">
+      <span><b class="t-M">5</b>Moolank</span><span><b class="t-B">5</b>Bhagyank</span><span><b class="t-Z">5</b>Zodiac no.</span><span><b class="t-K">5</b>Backseater no.</span><span><b class="t-O">5</b>Date digits</span>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="desk">
+      <section class="panel" aria-labelledby="lk-h">
+        <div class="row between"><h2 id="lk-h">Start from a date</h2></div>
+        <div class="row">
+          <input id="lk-date" type="text" value="02-12-2000" placeholder="DD-MM-YYYY" inputmode="numeric" style="width:140px" aria-label="Birthdate DD-MM-YYYY">
+          <button class="btn" id="lk-show">Show</button>
+          <button class="btn primary" id="lk-same">Find same Kundali</button>
+        </div>
+        <p class="hint" id="lk-err" hidden></p>
+        <div class="lookup" id="lk-out"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="f-h">
+        <div class="row between">
+          <h2 id="f-h">Search conditions</h2>
+          <button class="btn ghost" id="clear-all">Clear all</button>
+        </div>
+
+        <div class="field">
+          <div class="row between"><span class="lab">Kundali boxes</span><span class="hint">All colours counted together</span></div>
+          <div class="boxes" id="boxes"></div>
+          <div class="row">
+            <span class="hint">Quick set every box:</span>
+            <button class="btn small" data-allbox="any">Any</button>
+            <button class="btn small" data-allbox="present">Has it</button>
+            <button class="btn small" data-allbox="empty">Empty</button>
+          </div>
+        </div>
+
+        <details class="sec" open>
+          <summary><h3>Core numbers</h3></summary>
+          <div class="secbody">
+            <div class="field"><span class="lab">Moolank</span><div class="chips" data-chips="moolank"></div></div>
+            <div class="field"><span class="lab">Bhagyank</span><div class="chips" data-chips="bhag"></div></div>
+            <div class="field"><label for="bcomp">Bhagyank compound (e.g. 28, 37 or 30-35)</label><input id="bcomp" type="text" placeholder="any"></div>
+            <div class="field"><span class="lab">Moolank = Bhagyank</span>
+              <div class="chips" data-tri="mEqB"></div></div>
+          </div>
+        </details>
+
+        <details class="sec" open>
+          <summary><h3>Zodiac and backseater</h3></summary>
+          <div class="secbody">
+            <div class="field"><span class="lab">Sun sign</span><div class="chips" data-chips="sign"></div></div>
+            <div class="field"><span class="lab">Zodiac number</span><div class="chips" data-chips="zod"></div></div>
+            <div class="field"><span class="lab">Zodiac number written in the grid (green)</span><div class="chips" data-tri="hasZ"></div></div>
+            <div class="field"><span class="lab">Backseater number</span><div class="chips" data-chips="bs"></div></div>
+            <div class="field"><span class="lab">Backseater written in the grid (blue)</span><div class="chips" data-tri="hasK"></div></div>
+          </div>
+        </details>
+
+        <details class="sec" open>
+          <summary><h3>Planes (rows, columns, diagonals)</h3></summary>
+          <div class="secbody">
+            <p class="hint">Tap to cycle: any → <b>complete</b> (all three digits present) → <b>missing</b> (all three empty).</p>
+            <div class="chips" id="planes"></div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><h3>Grid totals</h3></summary>
+          <div class="secbody">
+            <div class="field"><span class="lab">Digits written in the grid</span>
+              <div class="row"><input id="totMin" type="number" min="0" max="20" placeholder="min" aria-label="Minimum digits"> to <input id="totMax" type="number" min="0" max="20" placeholder="max" aria-label="Maximum digits"></div></div>
+            <div class="field"><span class="lab">Empty boxes</span>
+              <div class="row"><input id="empMin" type="number" min="0" max="9" placeholder="min" aria-label="Minimum empty boxes"> to <input id="empMax" type="number" min="0" max="9" placeholder="max" aria-label="Maximum empty boxes"></div></div>
+            <div class="field"><span class="lab">Any digit repeated at least</span>
+              <div class="row"><input id="repMin" type="number" min="2" max="8" placeholder="e.g. 3" aria-label="Any digit repeated at least"> times</div></div>
+          </div>
+        </details>
+
+        <details class="sec" open>
+          <summary><h3>Date range</h3></summary>
+          <div class="secbody">
+            <div class="field"><span class="lab">Year</span>
+              <div class="row"><input id="yFrom" type="number" min="1900" max="2100" value="1900" aria-label="Year from"> to <input id="yTo" type="number" min="1900" max="2100" value="2100" aria-label="Year to"></div></div>
+            <div class="field"><span class="lab">Month</span><div class="chips" data-chips="month"></div></div>
+            <div class="field"><span class="lab">Day of month</span>
+              <div class="row"><input id="dFrom" type="number" min="1" max="31" placeholder="1" aria-label="Day from"> to <input id="dTo" type="number" min="1" max="31" placeholder="31" aria-label="Day to"></div></div>
+            <div class="field"><span class="lab">Weekday</span><div class="chips" data-chips="wd"></div></div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><h3>Rules</h3></summary>
+          <div class="secbody">
+            <label class="row"><input type="checkbox" id="incCentury" checked> Include the century (19/20/21) in the Bhagyank sum</label>
+            <p class="hint">Same rules as your notebook (Ver7): Moolank written only when it differs from the birth day; Bhagyank always written; Zodiac and Backseater numbers written only if that digit is already in the grid; no Backseater when the 2-digit year has a 0.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="r-h" style="gap:12px">
+      <div class="summary">
+        <span class="bignum" id="r-count">0</span>
+        <h2 id="r-h">matching dates</h2>
+        <span class="hint num" id="r-pct"></span>
+      </div>
+      <div class="active" id="r-active"></div>
+      <div class="row">
+        <button class="btn small" id="copy-csv">Copy as CSV</button>
+        <button class="btn small" id="copy-dates">Copy date list</button>
+      </div>
+      <div id="copy-fallback" hidden></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="dates" aria-selected="true">Dates</button>
+        <button class="tab" role="tab" data-tab="patterns" aria-selected="false">Kundali patterns</button>
+        <button class="tab" role="tab" data-tab="pivot" aria-selected="false">Moolank × Bhagyank</button>
+        <button class="tab" role="tab" data-tab="breakdown" aria-selected="false">Breakdown</button>
+      </div>
+      <div id="view"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+// ENGINE START
+const GRID=[[3,1,9],[6,7,5],[2,8,4]];
+const ZODIAC_NUM={Aries:9,Taurus:6,Gemini:5,Cancer:2,Leo:1,Virgo:5,Libra:6,Scorpio:9,Sagittarius:3,Capricorn:8,Aquarius:4,Pisces:7};
+const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SIGN_STARTS=[[1,1,'Capricorn'],[1,20,'Aquarius'],[2,19,'Pisces'],[3,21,'Aries'],[4,20,'Taurus'],[5,21,'Gemini'],[6,21,'Cancer'],[7,23,'Leo'],[8,23,'Virgo'],[9,23,'Libra'],[10,23,'Scorpio'],[11,22,'Sagittarius'],[12,22,'Capricorn']];
+const digitSum=s=>{let t=0;for(const c of String(s))t+=+c;return t};
+function reduce1(n){while(n>9)n=digitSum(n);return n}
+function sunSign(m,d){let s='Capricorn';for(const[sm,sd,nm]of SIGN_STARTS)if(m>sm||(m===sm&&d>=sd))s=nm;return s}
+function backseater(y){const yy=String(y%100).padStart(2,'0');return yy.includes('0')?0:reduce1(digitSum(yy))}
+const p2=n=>String(n).padStart(2,'0');
+function kundali(d,m,y,incC){
+  const moolank=reduce1(d);
+  const full=p2(d)+p2(m)+String(y);
+  const bsum=digitSum(incC?full:full.slice(0,4)+full.slice(6));
+  const bhag=reduce1(bsum);
+  const tokens=[];
+  for(const c of p2(d)+p2(m)+p2(y%100))if(c!=='0')tokens.push([+c,'O']);
+  const dayCore=+String(d).replace(/0/g,'');
+  if(moolank!==dayCore)tokens.push([moolank,'M']);
+  tokens.push([bhag,'B']);
+  const sign=sunSign(m,d),z=ZODIAC_NUM[sign],k=backseater(y);
+  const present=new Set(tokens.map(t=>t[0]));
+  if(present.has(z))tokens.push([z,'Z']);
+  if(k&&present.has(k))tokens.push([k,'K']);
+  return{moolank,bhag,bsum,sign,z,k,tokens};
+}
+function buildDB(incC){
+  const start=Date.UTC(1900,0,1),end=Date.UTC(2100,11,31),N=Math.round((end-start)/864e5)+1;
+  const db={N,day:new Uint8Array(N),month:new Uint8Array(N),year:new Uint16Array(N),wd:new Uint8Array(N),
+    moolank:new Uint8Array(N),bhag:new Uint8Array(N),bcomp:new Uint8Array(N),sign:new Uint8Array(N),
+    zod:new Uint8Array(N),bs:new Uint8Array(N),hasZ:new Uint8Array(N),hasK:new Uint8Array(N),
+    cnt:new Uint8Array(N*10),total:new Uint8Array(N),tokens:new Array(N)};
+  for(let i=0;i<N;i++){
+    const dt=new Date(start+i*864e5),d=dt.getUTCDate(),m=dt.getUTCMonth()+1,y=dt.getUTCFullYear();
+    const k=kundali(d,m,y,incC);
+    db.day[i]=d;db.month[i]=m;db.year[i]=y;db.wd[i]=dt.getUTCDay();
+    db.moolank[i]=k.moolank;db.bhag[i]=k.bhag;db.bcomp[i]=k.bsum;db.sign[i]=SIGNS.indexOf(k.sign);
+    db.zod[i]=k.z;db.bs[i]=k.k;
+    let tok='';
+    for(const[n,t]of k.tokens){db.cnt[i*10+n]++;tok+=n+t;if(t==='Z')db.hasZ[i]=1;if(t==='K')db.hasK[i]=1}
+    db.total[i]=k.tokens.length;db.tokens[i]=tok;
+  }
+  return db;
+}
+// ENGINE END
+
+const PLANES=[[3,1,9],[6,7,5],[2,8,4],[3,6,2],[1,7,8],[9,5,4],[3,7,4],[9,7,2]];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WEEKDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let DB=buildDB(true);
+let maxCnt=new Array(10).fill(0);
+function computeMax(){maxCnt=new Array(10).fill(0);for(let i=0;i<DB.N;i++)for(let n=1;n<=9;n++)if(DB.cnt[i*10+n]>maxCnt[n])maxCnt[n]=DB.cnt[i*10+n]}
+computeMax();
+
+const fmtDate=i=>p2(DB.day[i])+'-'+p2(DB.month[i])+'-'+DB.year[i];
+function indexOfDate(d,m,y){const t=Date.UTC(y,m-1,d);return Math.round((t-Date.UTC(1900,0,1))/864e5)}
+function parseDate(txt){
+  const mm=String(txt).trim().match(/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$/);
+  if(!mm)throw new Error('Type the date as DD-MM-YYYY, for example 23-10-1987.');
+  const d=+mm[1],m=+mm[2],y=+mm[3],t=new Date(Date.UTC(y,m-1,d));
+  if(t.getUTCDate()!==d||t.getUTCMonth()!==m-1)throw new Error('That date does not exist on the calendar.');
+  if(y<1900||y>2100)throw new Error('Pick a date between 1900 and 2100.');
+  return indexOfDate(d,m,y);
+}
+
+// ---------- grid rendering ----------
+function gridHTML(tokStr,cls){
+  const cells={};for(const r of GRID)for(const n of r)cells[n]='';
+  const re=/(\d)([MBZKO])/g;let m;
+  while((m=re.exec(tokStr)))cells[m[1]]+=`<span class="t-${m[2]}">${m[1]}</span>`;
+  return `<div class="grid ${cls}" aria-hidden="true">${GRID.flat().map(n=>`<div>${cells[n]}</div>`).join('')}</div>`;
+}
+function patternHTML(counts){
+  return `<div class="grid micro" aria-hidden="true">${GRID.flat().map(n=>`<div>${String(n).repeat(counts[n])}</div>`).join('')}</div>`;
+}
+
+// ---------- state ----------
+function freshState(){
+  const boxes={};for(let n=1;n<=9;n++)boxes[n]={op:'any',n:1};
+  return{boxes,moolank:new Set(),bhag:new Set(),bcomp:'',mEqB:0,sign:new Set(),zod:new Set(),bs:new Set(),hasZ:0,hasK:0,
+    planes:new Array(8).fill(0),totMin:'',totMax:'',empMin:'',empMax:'',repMin:'',yFrom:1900,yTo:2100,month:new Set(),dFrom:'',dTo:'',wd:new Set()};
+}
+let S=freshState();
+
+const CHIP_SETS={
+  moolank:[1,2,3,4,5,6,7,8,9].map(v=>[v,v]),
+  bhag:[1,2,3,4,5,6,7,8,9].map(v=>[v,v]),
+  zod:[1,2,3,4,5,6,7,8,9].map(v=>[v,v]),
+  bs:[[0,'None'],...[1,2,3,4,5,6,7,8,9].map(v=>[v,v])],
+  sign:SIGNS.map((s,i)=>[i,s]),
+  month:MONTHS.map((s,i)=>[i+1,s]),
+  wd:WEEKDAYS.map((s,i)=>[i,s]),
+};
+function renderChips(){
+  for(const el of $$('[data-chips]')){
+    const g=el.dataset.chips;
+    el.innerHTML=CHIP_SETS[g].map(([v,l])=>`<button class="chip ${typeof l==='number'?'num':''}" data-g="${g}" data-v="${v}" aria-pressed="${S[g].has(v)}">${l}</button>`).join('');
+  }
+  for(const el of $$('[data-tri]')){
+    const g=el.dataset.tri;
+    el.innerHTML=[[0,'Any'],[1,'Yes'],[2,'No']].map(([v,l])=>`<button class="chip" data-tri-g="${g}" data-v="${v}" aria-pressed="${S[g]===v}">${l}</button>`).join('');
+  }
+  $('#planes').innerHTML=PLANES.map((p,i)=>{
+    const st=S.planes[i],lab=p.join('-')+(i<3?' row':i<6?' col':' diag');
+    return `<button class="chip num st${st}" data-plane="${i}" aria-label="Plane ${lab}: ${['any','complete','missing'][st]}">${lab}${st===1?' ✓':st===2?' ✗':''}</button>`;
+  }).join('');
+}
+const OPS=[['any','Any'],['empty','Empty'],['present','Has it'],['eq','Exactly'],['ge','At least'],['le','At most']];
+function renderBoxes(){
+  $('#boxes').innerHTML=GRID.flat().map(n=>{
+    const b=S.boxes[n],needN=['eq','ge','le'].includes(b.op);
+    const opts=[];for(let k=1;k<=Math.max(maxCnt[n],1);k++)opts.push(`<option value="${k}" ${b.n===k?'selected':''}>${String(n).repeat(k)}</option>`);
+    return `<div class="box ${b.op!=='any'?'set':''}"><div class="d">${n}</div>
+      <select data-box-op="${n}" aria-label="Condition for box ${n}">${OPS.map(([v,l])=>`<option value="${v}" ${b.op===v?'selected':''}>${l}</option>`).join('')}</select>
+      <select data-box-n="${n}" aria-label="Count for box ${n}" ${needN?'':'hidden'}>${opts.join('')}</select></div>`;
+  }).join('');
+}
+function syncInputs(){
+  for(const id of ['bcomp','totMin','totMax','empMin','empMax','repMin','yFrom','yTo','dFrom','dTo'])$('#'+id).value=S[id];
+}
+function renderControls(){renderChips();renderBoxes();syncInputs()}
+
+// ---------- filtering ----------
+function parseCompound(txt){
+  const out=new Set();
+  for(const part of txt.split(/[,\s]+/).filter(Boolean)){
+    const r=part.match(/^(\d+)-(\d+)$/);
+    if(r){for(let v=+r[1];v<=+r[2];v++)out.add(v)}else if(/^\d+$/.test(part))out.add(+part);
+  }
+  return out;
+}
+const numOr=(v,d)=>v===''||v==null||isNaN(+v)?d:+v;
+let RESULT=[];
+function runFilter(){
+  const preds=[];
+  const yF=numOr(S.yFrom,1900),yT=numOr(S.yTo,2100);
+  if(yF>1900||yT<2100)preds.push(i=>DB.year[i]>=yF&&DB.year[i]<=yT);
+  for(let n=1;n<=9;n++){
+    const b=S.boxes[n],k=b.n;
+    if(b.op==='empty')preds.push(i=>DB.cnt[i*10+n]===0);
+    else if(b.op==='present')preds.push(i=>DB.cnt[i*10+n]>0);
+    else if(b.op==='eq')preds.push(i=>DB.cnt[i*10+n]===k);
+    else if(b.op==='ge')preds.push(i=>DB.cnt[i*10+n]>=k);
+    else if(b.op==='le')preds.push(i=>DB.cnt[i*10+n]<=k);
+  }
+  const setP=(g,arr)=>{if(S[g].size){const s=S[g];preds.push(i=>s.has(arr[i]))}};
+  setP('moolank',DB.moolank);setP('bhag',DB.bhag);setP('sign',DB.sign);setP('zod',DB.zod);setP('bs',DB.bs);
+  setP('month',DB.month);setP('wd',DB.wd);
+  const bc=parseCompound(S.bcomp);if(bc.size)preds.push(i=>bc.has(DB.bcomp[i]));
+  if(S.mEqB)preds.push(S.mEqB===1?i=>DB.moolank[i]===DB.bhag[i]:i=>DB.moolank[i]!==DB.bhag[i]);
+  if(S.hasZ)preds.push(S.hasZ===1?i=>DB.hasZ[i]===1:i=>DB.hasZ[i]===0);
+  if(S.hasK)preds.push(S.hasK===1?i=>DB.hasK[i]===1:i=>DB.hasK[i]===0);
+  S.planes.forEach((st,pi)=>{if(!st)return;const p=PLANES[pi];
+    preds.push(st===1?i=>DB.cnt[i*10+p[0]]>0&&DB.cnt[i*10+p[1]]>0&&DB.cnt[i*10+p[2]]>0
+                     :i=>DB.cnt[i*10+p[0]]===0&&DB.cnt[i*10+p[1]]===0&&DB.cnt[i*10+p[2]]===0)});
+  const tMin=numOr(S.totMin,null),tMax=numOr(S.totMax,null);
+  if(tMin!==null)preds.push(i=>DB.total[i]>=tMin);if(tMax!==null)preds.push(i=>DB.total[i]<=tMax);
+  const eMin=numOr(S.empMin,null),eMax=numOr(S.empMax,null);
+  if(eMin!==null||eMax!==null){const empties=i=>{let e=0;for(let n=1;n<=9;n++)if(!DB.cnt[i*10+n])e++;return e};
+    preds.push(i=>{const e=empties(i);return(eMin===null||e>=eMin)&&(eMax===null||e<=eMax)})}
+  const rMin=numOr(S.repMin,null);
+  if(rMin!==null)preds.push(i=>{for(let n=1;n<=9;n++)if(DB.cnt[i*10+n]>=rMin)return true;return false});
+  const dF=numOr(S.dFrom,1),dT=numOr(S.dTo,31);
+  if(dF>1||dT<31)preds.push(i=>DB.day[i]>=dF&&DB.day[i]<=dT);
+  const out=[];
+  outer:for(let i=0;i<DB.N;i++){for(const p of preds)if(!p(i))continue outer;out.push(i)}
+  return out;
+}
+function activeTags(){
+  const t=[];
+  for(const n of GRID.flat()){const b=S.boxes[n];if(b.op==='any')continue;
+    t.push(b.op==='empty'?`${n}: empty`:b.op==='present'?`${n}: has it`:`${n}: ${{eq:'=',ge:'≥',le:'≤'}[b.op]}${b.n} (${String(n).repeat(b.n)})`)}
+  const list=(g,label,f=v=>v)=>{if(S[g].size)t.push(`${label}: ${[...S[g]].sort((a,b)=>a-b).map(f).join(', ')}`)};
+  list('moolank','Moolank');list('bhag','Bhagyank');list('sign','Sign',v=>SIGNS[v]);list('zod','Zodiac no.');
+  list('bs','Backseater',v=>v===0?'none':v);list('month','Month',v=>MONTHS[v-1]);list('wd','Weekday',v=>WEEKDAYS[v]);
+  if(S.bcomp.trim())t.push('Bhagyank compound: '+S.bcomp.trim());
+  if(S.mEqB)t.push(S.mEqB===1?'Moolank = Bhagyank':'Moolank ≠ Bhagyank');
+  if(S.hasZ)t.push(S.hasZ===1?'Zodiac in grid':'Zodiac not in grid');
+  if(S.hasK)t.push(S.hasK===1?'Backseater in grid':'Backseater not in grid');
+  S.planes.forEach((st,i)=>{if(st)t.push(`${PLANES[i].join('-')} ${st===1?'complete':'missing'}`)});
+  if(S.totMin!==''||S.totMax!=='')t.push(`Digits ${S.totMin||0}–${S.totMax||'∞'}`);
+  if(S.empMin!==''||S.empMax!=='')t.push(`Empty boxes ${S.empMin||0}–${S.empMax||9}`);
+  if(S.repMin!=='')t.push(`A digit ×${S.repMin}+`);
+  const yF=numOr(S.yFrom,1900),yT=numOr(S.yTo,2100);if(yF>1900||yT<2100)t.push(`Years ${yF}–${yT}`);
+  if(S.dFrom!==''||S.dTo!=='')t.push(`Days ${S.dFrom||1}–${S.dTo||31}`);
+  return t;
+}
+
+// ---------- views ----------
+let TAB='dates',PAGE=0,SORT='asc',PAT_SORT='common';
+const PER=50;
+function update(){
+  RESULT=runFilter();PAGE=0;
+  $('#r-count').textContent=RESULT.length.toLocaleString('en-IN');
+  $('#r-h').textContent=RESULT.length===1?'matching date':'matching dates';
+  const pct=RESULT.length/DB.N*100;
+  $('#r-pct').textContent=`${pct<0.01&&RESULT.length?'<0.01':pct.toFixed(2)}% of ${DB.N.toLocaleString('en-IN')}`
+    +(RESULT.length?` · ${DB.year[RESULT[0]]}–${DB.year[RESULT[RESULT.length-1]]}`:'');
+  const tags=activeTags();
+  $('#r-active').innerHTML=tags.length?tags.map(x=>`<span class="tag">${esc(x)}</span>`).join(''):'<span class="hint">No conditions set: showing every date.</span>';
+  $('#copy-fallback').hidden=true;
+  renderView();
+}
+function renderView(){
+  $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===TAB));
+  const v=$('#view');
+  if(!RESULT.length){v.innerHTML='<div class="empty">No date between 1900 and 2100 fits these conditions. Loosen one of them, or switch a box from Exactly to At least.</div>';return}
+  if(TAB==='dates')v.innerHTML=viewDates();
+  else if(TAB==='patterns')v.innerHTML=viewPatterns();
+  else if(TAB==='pivot')v.innerHTML=viewPivot();
+  else v.innerHTML=viewBreakdown();
+}
+function viewDates(){
+  const pages=Math.ceil(RESULT.length/PER);
+  const list=SORT==='asc'?RESULT:RESULT.slice().reverse();
+  const rows=list.slice(PAGE*PER,PAGE*PER+PER).map(i=>`<tr class="click" data-idx="${i}" title="Show this date on the left">
+    <td class="num">${fmtDate(i)}</td><td>${WEEKDAYS[DB.wd[i]]}</td>
+    <td class="num">${DB.moolank[i]} <span class="hint">(${DB.day[i]})</span></td>
+    <td class="num">${DB.bhag[i]} <span class="hint">(${DB.bcomp[i]})</span></td>
+    <td>${SIGNS[DB.sign[i]]}</td><td class="num">${DB.zod[i]}</td><td class="num">${DB.bs[i]||'–'}</td>
+    <td>${gridHTML(DB.tokens[i],'mini')}</td></tr>`).join('');
+  return `<div class="pager"><label class="hint" for="sortSel">Order</label>
+    <select id="sortSel"><option value="asc" ${SORT==='asc'?'selected':''}>Oldest first</option><option value="desc" ${SORT==='desc'?'selected':''}>Newest first</option></select>
+    ${pagerHTML(pages)}</div>
+    <div class="scroll"><table class="res"><thead><tr><th>Date</th><th>Day</th><th>Moolank</th><th>Bhagyank</th><th>Sign</th><th>Zodiac</th><th>Backseater</th><th>Kundali</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="pager">${pagerHTML(pages)}</div>`;
+}
+function pagerHTML(pages){
+  if(pages<=1)return'';
+  return `<button class="btn small" data-page="prev" ${PAGE===0?'disabled':''}>Previous</button>
+    <span class="hint num">Page ${PAGE+1} of ${pages}</span>
+    <button class="btn small" data-page="next" ${PAGE>=pages-1?'disabled':''}>Next</button>`;
+}
+function groupPatterns(){
+  const map=new Map();
+  for(const i of RESULT){
+    let key='';for(let n=1;n<=9;n++)key+=DB.cnt[i*10+n];
+    const g=map.get(key);if(g){g.c++;g.last=i}else map.set(key,{key,c:1,first:i,last:i});
+  }
+  return[...map.values()];
+}
+function viewPatterns(){
+  const g=groupPatterns();
+  g.sort((a,b)=>PAT_SORT==='common'?b.c-a.c||a.first-b.first:a.c-b.c||a.first-b.first);
+  const show=g.slice(0,150);
+  const rows=show.map(p=>{const counts=[0,...p.key.split('').map(Number)];
+    return `<tr class="click" data-pattern="${p.key}" title="Set the boxes to exactly this Kundali">
+      <td>${patternHTML(counts)}</td><td class="num">${p.c.toLocaleString('en-IN')}</td>
+      <td class="num">${fmtDate(p.first)}</td><td class="num">${p.c>1?fmtDate(p.last):'–'}</td></tr>`}).join('');
+  return `<div class="pager"><span class="hint"><b class="num">${g.length.toLocaleString('en-IN')}</b> different Kundalis among these dates (colours ignored). Click one to search it exactly.</span>
+    <select id="patSort" aria-label="Pattern order"><option value="common" ${PAT_SORT==='common'?'selected':''}>Most common first</option><option value="rare" ${PAT_SORT==='rare'?'selected':''}>Rarest first</option></select></div>
+    <div class="scroll"><table class="res"><thead><tr><th>Kundali</th><th>Dates</th><th>First</th><th>Last</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${g.length>150?`<p class="hint">Showing ${show.length} of ${g.length.toLocaleString('en-IN')}. Add a condition to narrow it.</p>`:''}`;
+}
+function viewPivot(){
+  const t=Array.from({length:10},()=>new Array(10).fill(0));let mx=0;
+  for(const i of RESULT){const v=++t[DB.moolank[i]][DB.bhag[i]];if(v>mx)mx=v}
+  let h='<thead><tr><th>Moolank ↓ / Bhagyank →</th>'+[1,2,3,4,5,6,7,8,9].map(b=>`<th>${b}</th>`).join('')+'<th>Total</th></tr></thead><tbody>';
+  const colT=new Array(10).fill(0);
+  for(let m=1;m<=9;m++){let rt=0;h+=`<tr><th>${m}</th>`;
+    for(let b=1;b<=9;b++){const v=t[m][b];rt+=v;colT[b]+=v;const a=v?0.08+0.6*v/mx:0;
+      h+=`<td class="cell" data-pm="${m}" data-pb="${b}" style="background:rgba(var(--heat),${a.toFixed(3)})" title="Moolank ${m}, Bhagyank ${b}">${v?v.toLocaleString('en-IN'):'·'}</td>`}
+    h+=`<td class="num"><b>${rt.toLocaleString('en-IN')}</b></td></tr>`}
+  h+='<tr><th>Total</th>'+[1,2,3,4,5,6,7,8,9].map(b=>`<td class="num"><b>${colT[b].toLocaleString('en-IN')}</b></td>`).join('')+`<td class="num"><b>${RESULT.length.toLocaleString('en-IN')}</b></td></tr></tbody>`;
+  return `<p class="hint">Number of matching dates for each Moolank and Bhagyank pair. Click a cell to add that pair to the search.</p>
+    <div class="scroll"><table class="res pivot">${h}</table></div>`;
+}
+function barList(title,entries,kind){
+  const mx=Math.max(1,...entries.map(e=>e[2]));
+  return `<div><h3 style="margin-bottom:8px">${title}</h3>${entries.map(([v,l,c])=>`<div class="bar" data-bar="${kind}" data-v="${v}" title="Filter to ${esc(l)}">
+    <span class="lbl">${esc(l)}</span><span class="track"><span class="fill" style="display:block;width:${(c/mx*100).toFixed(1)}%"></span></span><span class="val">${c.toLocaleString('en-IN')}</span></div>`).join('')}</div>`;
+}
+function viewBreakdown(){
+  const cb=new Array(10).fill(0),cm=new Array(10).fill(0),cs=new Array(12).fill(0),cz=new Array(10).fill(0),cbs=new Array(10).fill(0),dec={};
+  for(const i of RESULT){cb[DB.bhag[i]]++;cm[DB.moolank[i]]++;cs[DB.sign[i]]++;cz[DB.zod[i]]++;cbs[DB.bs[i]]++;const d=Math.floor(DB.year[i]/10)*10;dec[d]=(dec[d]||0)+1}
+  const nums=a=>[1,2,3,4,5,6,7,8,9].map(v=>[v,String(v),a[v]]);
+  const decs=[];for(let d=1900;d<=2100;d+=10)decs.push([d,d+'s',dec[d]||0]);
+  return `<p class="hint">Click any bar to add it to the search.</p><div class="bars">
+    ${barList('Bhagyank',nums(cb),'bhag')}${barList('Moolank',nums(cm),'moolank')}
+    ${barList('Sun sign',SIGNS.map((s,i)=>[i,s,cs[i]]),'sign')}
+    ${barList('Backseater number',[[0,'None',cbs[0]],...nums(cbs)],'bs')}
+    ${barList('Zodiac number',nums(cz).filter(e=>[1,2,3,4,5,6,7,8,9].includes(e[0])&&Object.values(ZODIAC_NUM).includes(e[0])),'zod')}
+    ${barList('Decade',decs,'decade')}</div>`;
+}
+
+// ---------- lookup ----------
+let LK=-1;
+function showLookup(idx){
+  LK=idx;const i=idx;
+  $('#lk-out').innerHTML=gridHTML(DB.tokens[i],'big')+`<dl class="facts">
+    <dt>Date</dt><dd class="num">${fmtDate(i)} · ${WEEKDAYS[DB.wd[i]]}</dd>
+    <dt>Moolank</dt><dd class="num">${DB.moolank[i]} (${DB.day[i]})</dd>
+    <dt>Bhagyank</dt><dd class="num">${DB.bhag[i]} (${DB.bcomp[i]})</dd>
+    <dt>Sign</dt><dd>${SIGNS[DB.sign[i]]}</dd>
+    <dt>Zodiac no.</dt><dd class="num">${DB.zod[i]}${DB.hasZ[i]?'':' <span class="hint">(not written)</span>'}</dd>
+    <dt>Backseater</dt><dd class="num">${DB.bs[i]||'–'}${DB.bs[i]&&!DB.hasK[i]?' <span class="hint">(not written)</span>':''}</dd>
+    <dt>Digits</dt><dd class="num">${DB.total[i]}</dd></dl>`;
+}
+function doLookup(){
+  try{const i=parseDate($('#lk-date').value);$('#lk-err').hidden=true;showLookup(i);return i}
+  catch(e){$('#lk-err').textContent=e.message;$('#lk-err').hidden=false;return -1}
+}
+
+// ---------- events ----------
+let deb;const later=()=>{clearTimeout(deb);deb=setTimeout(update,120)};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,tr,td,.bar');if(!t)return;
+  if(t.dataset.g){const s=S[t.dataset.g],v=+t.dataset.v;s.has(v)?s.delete(v):s.add(v);t.setAttribute('aria-pressed',s.has(v));update();return}
+  if(t.dataset.triG){S[t.dataset.triG]=+t.dataset.v;renderChips();update();return}
+  if(t.dataset.plane!==undefined){const i=+t.dataset.plane;S.planes[i]=(S.planes[i]+1)%3;renderChips();update();return}
+  if(t.dataset.allbox){for(let n=1;n<=9;n++)S.boxes[n].op=t.dataset.allbox;renderBoxes();update();return}
+  if(t.dataset.tab){TAB=t.dataset.tab;renderView();return}
+  if(t.dataset.page){PAGE+=t.dataset.page==='next'?1:-1;renderView();return}
+  if(t.dataset.idx){const i=+t.dataset.idx;$('#lk-date').value=fmtDate(i);$('#lk-err').hidden=true;showLookup(i);
+    if(window.matchMedia('(max-width:900px)').matches)$('#lk-h').scrollIntoView({behavior:'smooth'});return}
+  if(t.dataset.pattern){const k=t.dataset.pattern;for(let n=1;n<=9;n++){const c=+k[n-1];S.boxes[n]=c?{op:'eq',n:c}:{op:'empty',n:1}}renderBoxes();update();return}
+  if(t.dataset.pm){S.moolank=new Set([+t.dataset.pm]);S.bhag=new Set([+t.dataset.pb]);renderChips();update();return}
+  if(t.dataset.bar){const k=t.dataset.bar,v=+t.dataset.v;
+    if(k==='decade'){S.yFrom=Math.max(1900,v);S.yTo=Math.min(2100,v+9)}else S[k]=new Set([v]);
+    renderControls();update();return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.boxOp){const b=S.boxes[+t.dataset.boxOp];b.op=t.value;if(b.n>maxCnt[+t.dataset.boxOp])b.n=1;renderBoxes();update()}
+  else if(t.dataset.boxN){S.boxes[+t.dataset.boxN].n=+t.value;update()}
+  else if(t.id==='sortSel'){SORT=t.value;PAGE=0;renderView()}
+  else if(t.id==='patSort'){PAT_SORT=t.value;renderView()}
+  else if(t.id==='incCentury'){DB=buildDB(t.checked);computeMax();renderBoxes();if(LK>=0)showLookup(LK);update()}
+});
+for(const id of ['bcomp','totMin','totMax','empMin','empMax','repMin','yFrom','yTo','dFrom','dTo'])
+  $('#'+id).addEventListener('input',e=>{S[id]=e.target.value;later()});
+$('#lk-show').addEventListener('click',doLookup);
+$('#lk-date').addEventListener('keydown',e=>{if(e.key==='Enter')doLookup()});
+$('#lk-same').addEventListener('click',()=>{
+  const i=doLookup();if(i<0)return;
+  S=freshState();for(let n=1;n<=9;n++){const c=DB.cnt[i*10+n];S.boxes[n]=c?{op:'eq',n:c}:{op:'empty',n:1}}
+  TAB='dates';renderControls();update();
+});
+$('#clear-all').addEventListener('click',()=>{S=freshState();renderControls();update()});
+
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function copyText(txt,label){
+  const fb=()=>{const box=$('#copy-fallback');box.hidden=false;box.innerHTML=`<p class="hint">Copying is blocked here. Select the text below and copy it yourself.</p><textarea class="fallback" readonly></textarea>`;
+    const ta=box.querySelector('textarea');ta.value=txt;ta.focus();ta.select()};
+  try{navigator.clipboard.writeText(txt).then(()=>toast(label),fb)}catch(_){fb()}
+}
+$('#copy-csv').addEventListener('click',()=>{
+  const head='Date,Weekday,Moolank,MoolankCompound,Bhagyank,BhagyankCompound,Sign,ZodiacNum,BackseaterNum,n1,n2,n3,n4,n5,n6,n7,n8,n9,Tokens';
+  const lines=RESULT.map(i=>[fmtDate(i),WEEKDAYS[DB.wd[i]],DB.moolank[i],DB.day[i],DB.bhag[i],DB.bcomp[i],SIGNS[DB.sign[i]],DB.zod[i],DB.bs[i]||'',
+    ...[1,2,3,4,5,6,7,8,9].map(n=>DB.cnt[i*10+n]),DB.tokens[i].replace(/(\d[A-Z])(?=\d)/g,'$1 ')].join(','));
+  copyText(head+'\n'+lines.join('\n'),`Copied ${RESULT.length.toLocaleString('en-IN')} rows. Paste into Excel or Sheets.`);
+});
+$('#copy-dates').addEventListener('click',()=>copyText(RESULT.map(fmtDate).join('\n'),`Copied ${RESULT.length.toLocaleString('en-IN')} dates.`));
+
+renderControls();doLookup();update();
+</script>
+
+</body></html>

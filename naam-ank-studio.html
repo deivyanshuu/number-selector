@@ -469,7 +469,8 @@ details.kbd .kb { font-size: 13px; }
           <select id="fSpell"><option value="all">Every spelling people use</option><option value="short">Standard and Hindi short form</option><option value="std">Standard spelling only</option></select></div>
         <div class="field"><label for="fStart">First letter (optional)</label><input type="text" id="fStart" class="mono" placeholder="e.g. A, K, V" autocomplete="off" spellcheck="false"></div>
         <div class="field"><label for="fMaxLen">Longest first name, in letters (optional)</label><input type="number" id="fMaxLen" min="2" max="30" placeholder="e.g. 8" autocomplete="off"></div>
-        <div class="field"><label for="fQ">Name contains (optional)</label><input type="text" id="fQ" placeholder="e.g. dev, shri" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="fQ">Name contains any of (optional)</label><input type="text" id="fQ" placeholder="e.g. dev, shri" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="fNot">Leave out names containing (optional)</label><input type="text" id="fNot" placeholder="e.g. varma, sh" autocomplete="off" spellcheck="false"></div>
       </div>
       <details class="fdet"><summary>Spelling styles to allow</summary><div class="fopts" id="fCodes"></div></details>
       <div class="fopts">
@@ -3953,7 +3954,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   }
 
   // ---- form state
-  const F_IDS = ["fGender", "fSur", "fMid", "fMatch", "fSrc", "fStart", "fQ", "fNoMid", "fExact", "fSah", "fFlags", "fMastF", "fMastL", "fRepeat", "fTagMode", "fLinked", "fEvL", "fEvMW", "fEvW", "fEvWorld", "fEvNew", "fEvD", "fSpell", "fUsed", "fMaxLen"];
+  const F_IDS = ["fGender", "fSur", "fMid", "fMatch", "fSrc", "fStart", "fQ", "fNoMid", "fExact", "fSah", "fFlags", "fMastF", "fMastL", "fRepeat", "fTagMode", "fLinked", "fEvL", "fEvMW", "fEvW", "fEvWorld", "fEvNew", "fEvD", "fSpell", "fUsed", "fMaxLen", "fNot"];
   (function buildChecks() {
     COMMS.forEach(([k, lab]) => { const l = el("label", "check"), c = el("input"); c.type = "checkbox"; c.id = "fC-" + k; l.append(c, " " + lab); $("fComm").appendChild(l); F_IDS.push(c.id); });
     CODES.forEach(([k, lab]) => { const l = el("label", "check"), c = el("input"); c.type = "checkbox"; c.id = "fK-" + k; c.checked = true; l.append(c, " " + lab); $("fCodes").appendChild(l); F_IDS.push(c.id); });
@@ -4054,7 +4055,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const anyMasters = mastF.length || mastL.length;
     const mode = anyMasters ? $("fMatch").value : "any", repeat = anyMasters ? $("fRepeat").value : "either";
     const starts = new Set($("fStart").value.toUpperCase().match(/[A-Z]/g) || []);
-    const q = $("fQ").value.toUpperCase().replace(/[^A-Z]/g, "");
+    // comma or space between parts: "dev, shri" means dev OR shri (it used to glue them into DEVSHRI)
+    const splitParts = (v) => [...new Set(v.toUpperCase().split(/[\s,;\/|]+/).map((x) => x.replace(/[^A-Z]/g, "")).filter(Boolean))];
+    const qs = splitParts($("fQ").value), nots = splitParts($("fNot").value);
     const maxLen = Math.max(0, Math.min(30, parseInt($("fMaxLen").value, 10) || 0));
     const surs = listOf($("fSur").value), mids = listOf($("fMid").value);
     const midOpts = mids.length ? ($("fNoMid").checked ? [""].concat(mids) : mids) : [""];
@@ -4077,7 +4080,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (!evOk.size) { info.textContent = "Tick at least one place for names to come from."; return; }
 
     // 1. names that pass the filters, 2. their spellings (one candidate per spelling, the best-attested name keeps it)
-    const seen = new Map(), stat = { names: 0, tagged: 0 };
+    const seen = new Map(), stat = { names: 0, tagged: 0, cut: { not: 0, start: 0, q: 0, len: 0 } };
     const codeOk = (c) => spellMode === "std" ? c === "" : spellMode === "short" ? (c === "" || c === "H") : [...c].every((k) => codesOk.has(k));
     const consider = (c) => {
       if (!evOk.has(c.ev) || (gender && c.g !== gender && c.g !== "U") || (sahOnly && !c.sah)) return;
@@ -4100,7 +4103,10 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       sps.forEach(([s, code]) => {
         if (!/^[A-Za-z]{2,}$/.test(s) || !codeOk(code)) return;
         const U = s.toUpperCase();
-        if ((starts.size && !starts.has(U[0])) || (q && !U.includes(q)) || (maxLen && U.length > maxLen)) return;
+        if (nots.length && nots.some((x) => U.includes(x))) { stat.cut.not++; return; }
+        if (starts.size && !starts.has(U[0])) { stat.cut.start++; return; }
+        if (qs.length && !qs.some((x) => U.includes(x))) { stat.cut.q++; return; }
+        if (maxLen && U.length > maxLen) { stat.cut.len++; return; }
         const isUsed = usedAll || (used && used.has(U));
         if (usedOnly && !isUsed) return;
         const prev = seen.get(U), rank = EV_RANK[c.ev] * 10 + tagHit * 3 + Math.min(c.nl || 0, 9) / 10;
@@ -4173,6 +4179,24 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (drop.master && mode !== "any") parts.push(drop.master.toLocaleString() + " not on a master number");
       if (drop.repeat) parts.push(drop.repeat.toLocaleString() + " not on " + (repeat === "yes" ? "the same" : "different") + " masters");
       info.textContent = parts.join(" · ") + ".";
+      // a short list: say plainly what took the names out, biggest first
+      if (res.length && res.length < 30) {
+        const lim = [];
+        if (drop.master && mode !== "any") lim.push([drop.master, drop.master.toLocaleString() + " spellings are not on your master numbers (" + ({ both: "both the first name and the full name must be", first: "the first name must be", full: "the full name must be", either: "the first name or the full name must be" }[mode] || "they must be") + " on one). Choosing " + (mode === "either" ? "“Not required (rank only)”" : "“First name or full name”") + " under “Compound on a master number” lets more through."]);
+        if (drop.flag) lim.push([drop.flag, drop.flag.toLocaleString() + " have a ✕ from your notes. Ticking “Also show names with ✕ flags” shows them, marked."]);
+        if (drop.repeat) lim.push([drop.repeat, drop.repeat.toLocaleString() + " fail “Same master for both”. Setting it to “Either way” lets them through."]);
+        if (stat.cut.len) lim.push([stat.cut.len, stat.cut.len.toLocaleString() + " spellings are longer than " + maxLen + " letters."]);
+        if (stat.cut.q) lim.push([stat.cut.q, stat.cut.q.toLocaleString() + " spellings don't contain " + qs.join(" or ") + "."]);
+        if (stat.cut.start) lim.push([stat.cut.start, stat.cut.start.toLocaleString() + " spellings don't start with " + [...starts].join(", ") + "."]);
+        if (stat.cut.not) lim.push([stat.cut.not, stat.cut.not.toLocaleString() + " spellings contain " + nots.join(" or ") + ", which you left out."]);
+        lim.sort((a, b) => b[0] - a[0]);
+        if (lim.length) {
+          const box = el("div", "note");
+          box.appendChild(el("p", "", "Only " + res.length + " name" + (res.length === 1 ? "" : "s") + " passed. What took the others out, biggest first:"));
+          const ul = el("ul"); lim.forEach(([, t]) => ul.appendChild(el("li", "", t))); box.appendChild(ul);
+          out.appendChild(box);
+        }
+      }
       const top = Object.entries(why).sort((a, b) => b[1] - a[1]).slice(0, 5);
       if (top.length && (!res.length || res.length < 10)) out.appendChild(el("p", "note", "Most common ✕ among the names left out (a name can have several): " + top.map(([k, n]) => k + " (" + n + ")").join(" · ") + "."));
       // with "both", the surname can make it impossible: first name on digit a + tail = full name on digit a + tail

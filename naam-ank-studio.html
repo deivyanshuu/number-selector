@@ -588,6 +588,22 @@ details.kbd .kb { font-size: 13.5px; }
         </div>
       </div>
 
+      <div class="fstep" id="fsCreator" hidden>
+        <span class="fnum">2</span>
+        <div class="fbody">
+          <h3>What the channel is about</h3>
+          <div class="fq"><span class="lab">Themes (pick up to 4): the words the handles are built from</span><div class="pick" id="fTheme" role="group" aria-label="Themes"></div></div>
+          <div class="fq"><span class="lab">Handle styles</span><div class="pick" id="fPat" role="group" aria-label="Handle styles"></div></div>
+          <div class="frow">
+            <div class="field"><label for="fMine">Your name or nickname to build in (optional)</label><input type="text" id="fMine" placeholder="e.g. Riya, Ethan" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><label for="fLike">Words of your own (optional)</label><input type="text" id="fLike" placeholder="e.g. Mango, Rocket" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><label for="fEnd">Second name (optional)</label><input type="text" id="fEnd" placeholder="empty: chosen for you" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><label for="fCrStart">Starts with (optional)</label><input type="text" id="fCrStart" class="mono" placeholder="e.g. M, P" autocomplete="off" spellcheck="false"></div>
+          </div>
+          <p class="note" id="fCrNote">The second name is the last word, as Productions is in H3H3 Productions. Leave it empty and the finder picks the endings (Productions, Plays, TV, Studios …) whose numbers fit best, and also tries the handle alone.</p>
+        </div>
+      </div>
+
       <div class="fstep" id="fsFamily">
         <span class="fnum">3</span>
         <div class="fbody">
@@ -599,6 +615,7 @@ details.kbd .kb { font-size: 13.5px; }
           <div class="fopts">
             <label class="check" id="fqNoMid"><input type="checkbox" id="fNoMid" checked> Also try without a middle name</label>
             <label class="check" id="fqStageSur"><input type="checkbox" id="fStageSur"> Use the surname with this name too</label>
+            <label class="check" id="fqGenSur"><input type="checkbox" id="fGenSur" checked> <span id="fGenSurLab">No surname given: suggest one that fits the numbers</span></label>
           </div>
           <p class="note" id="fFamNote"></p>
         </div>
@@ -2658,18 +2675,20 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   function computePerson() {
     const dob = parseDob(dobIn.value);
     const incC = $("incCentury").checked;
-    P = { name: nameIn.value, words: nameIn.value.toUpperCase().split(/[^A-Z]+/).filter(Boolean), dob: dob.error || dob.empty ? null : dob, dobErr: dob.error || "" };
+    // a token keeps its digits (H3H3, Penguinz0): the letters are the word, the digits count at face value in its compound
+    const toks = nameIn.value.toUpperCase().split(/[^A-Z0-9]+/).filter((t) => /[A-Z]/.test(t));
+    P = { name: nameIn.value, toks, words: toks.map((t) => t.replace(/[^A-Z]/g, "")), dob: dob.error || dob.empty ? null : dob, dobErr: dob.error || "" };
     if (P.dob) { P.k = kundali(P.dob.d, P.dob.m, P.dob.y, incC); P.ageObj = ageFrom(P.dob); }
     else { const y = Math.min(150, Math.max(0, Math.floor(Number($("ageY").value) || 0))); const m = Math.min(11, Math.max(0, Math.floor(Number($("ageM").value) || 0))); P.ageObj = { y, m, age: y + m / 12 }; }
     P.masters = parseMasters(masterIn.value);
     P.M = P.k ? P.k.moolank : null; P.B = P.k ? P.k.bhag : null;
     const map = cpSys === "py" ? PYTH : CHALDEAN;
-    const sumW = (w) => w.split("").reduce((s, c) => s + map[c], 0);
-    P.firstC = P.words.length ? sumW(P.words[0]) : null;
-    P.fullC = P.words.length ? P.words.reduce((s, w) => s + sumW(w), 0) : null;
+    const sumW = (w) => w.split("").reduce((s, c) => s + (c >= "0" && c <= "9" ? Number(c) : map[c]), 0);
+    P.firstC = toks.length ? sumW(toks[0]) : null;
+    P.fullC = toks.length ? toks.reduce((s, w) => s + sumW(w), 0) : null;
     // compound rules in the notes are Chaldean, whatever the display toggle says
-    const sumCh = (w) => w.split("").reduce((s, c) => s + CHALDEAN[c], 0);
-    P.wordsCh = P.words.map((w) => ({ w, c: sumCh(w) }));
+    const sumCh = (w) => w.split("").reduce((s, c) => s + (c >= "0" && c <= "9" ? Number(c) : CHALDEAN[c]), 0);
+    P.wordsCh = toks.map((t, i) => ({ w: P.words[i], c: sumCh(t) }));
     P.firstCh = P.words.length ? P.wordsCh[0].c : null;
     P.fullCh = P.words.length ? P.wordsCh.reduce((s, x) => s + x.c, 0) : null;
     const ph = String($("phoneIn").value || "").replace(/\D/g, "");
@@ -3623,11 +3642,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   // Multiplication = the same letter twice in a row (AA in Aarav, UU in Deivyanshuu)
   function multRuns() {
     const out = []; let pos = 0;
-    P.words.forEach((w) => {
-      for (let i = 0; i < w.length; ) {
-        let j = i; while (j + 1 < w.length && w[j + 1] === w[i]) j++;
-        if (j > i) out.push({ c: w[i], k: j - i + 1, w, at: pos + i + 1, first: pos === 0 && i === 0 });
-        i = j + 1;
+    (P.toks || P.words).forEach((t) => {
+      const w = t.replace(/[^A-Z]/g, "");
+      for (let i = 0, li = 0; i < t.length; ) {
+        if (!/[A-Z]/.test(t[i])) { i++; continue; }
+        let j = i; while (j + 1 < t.length && t[j + 1] === t[i]) j++;
+        if (j > i) out.push({ c: t[i], k: j - i + 1, w, at: pos + li + 1, first: pos === 0 && li === 0 });
+        li += j - i + 1; i = j + 1;
       }
       pos += w.length;
     });
@@ -4038,14 +4059,165 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     y: /\b(son\b|daughter|mother|father|family|friend|brother|sister|child)/i,
     i: /\b(time|eternal|morning|evening|night|immortal|forever)/i,
   };
+  // ---- creator handles: MrBeast, Penguinz0, JSchlatt, H3H3 Productions, Markiplier, and invented words
+  const PATS = [["title", "Title + word", "MrBeast, CaptainSparklez"], ["z0", "Word + z + number", "Penguinz0"], ["init", "Initial + made-up surname", "JSchlatt"], ["rep", "Letter-number repeat", "H3H3"], ["two", "Two words", "CrispyChai, PixelPanda"], ["coin", "Made-up surname from a word", "Markiplier, Pandazilla"], ["invent", "Invented word", "Zomato, Kodak style"], ["leet", "Number swap", "N1nja, Gam3r"], ["rhyme", "Rhyme", "MumboJumbo"], ["mine", "Your name in it", "RiyaPlays, The Riya Show"]];
+  const PAT_LAB = Object.fromEntries(PATS.map((p) => [p[0], p[1]]));
+  const ADJS = ["Crispy", "Silent", "Lazy", "Angry", "Happy", "Sleepy", "Spicy", "Salty", "Sweet", "Mighty", "Tiny", "Little", "Golden", "Cosmic", "Electric", "Wild", "Lucky", "Sneaky", "Funky", "Crazy", "Chill", "Epic", "Noble", "Royal", "Swift", "Brave", "Clever", "Hungry", "Grumpy", "Jolly", "Fancy", "Neon", "Dark", "Bright", "Rusty", "Fuzzy", "Frosty", "Stormy", "Desi", "Bindaas", "Mast", "Chatpata", "Kadak", "Super", "Hyper", "Turbo", "Retro", "Atomic", "Mystic", "Savage", "Witty", "Nerdy", "Bold", "Fierce", "Gentle", "Quiet", "Loud", "Shiny", "Smoky", "Zesty", "Toasty", "Cheeky", "Dapper", "Groovy", "Jazzy", "Lunar", "Solar", "Velvet", "Copper", "Silver", "Crimson", "Indigo", "Saffron", "Emerald", "Pixel", "Midnight", "Magic", "Daily", "Real", "Kinda", "Totally", "Very", "Not", "Only"];
+  const hashOf = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  // a small seeded random: the same inputs always give the same names
+  function rngOf(seed) { let a = hashOf(seed) || 1; return () => { a ^= a << 13; a >>>= 0; a ^= a >>> 17; a ^= a << 5; a >>>= 0; return a / 4294967296; }; }
+  const pickN = (arr, n, seed) => { const r = rngOf(seed), out = []; for (let i = 0; i < n * 4 && out.length < Math.min(n, arr.length); i++) { const x = arr[Math.floor(r() * arr.length)]; if (!out.includes(x)) out.push(x); } return out; };
+  const stemOf = (w) => { const m = w.match(/^[^aeiou]*[aeiou]+[^aeiou]?/i); let s = m ? m[0] : w; if (s.length < 3) s = w.slice(0, Math.min(w.length, 4)); return s; };
+  const capW = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s;
+  const LEET = { e: "3", a: "4", o: "0", i: "1", s: "5" };
+  function leet(w) { const low = w.toLowerCase(); for (let i = 1; i < low.length; i++) if (LEET[low[i]]) return w.slice(0, i) + LEET[low[i]] + w.slice(i + 1); return ""; }
+  function rhyme(w) {   // Mumbo Jumbo: the same word again with a new first sound
+    const m = w.match(/^([^aeiou]*)([aeiou].*)$/i); if (!m || m[2].length < 2) return "";
+    const on = ["B", "J", "M", "P", "Z", "D", "G", "L"].find((c) => c.toLowerCase() !== (m[1][0] || "").toLowerCase());
+    return w + on + m[2].toLowerCase();
+  }
+  function coin(word, e) { const st = stemOf(word).toLowerCase(); const s = /[aeiouy]$/.test(st) && /^[aeiouy]/.test(e) ? st.slice(0, -1) : st; const w = capW(s + e); return smooth(w) ? w : ""; }
+
+  // ---- invented words, bound by rules: real syllables, sayable clusters, no rude words, no gibberish
+  const ONSETS = [["b", 4], ["d", 4], ["f", 2], ["g", 3], ["h", 2], ["j", 3], ["k", 5], ["l", 4], ["m", 5], ["n", 4], ["p", 4], ["r", 4], ["s", 4], ["t", 4], ["v", 4], ["y", 2], ["z", 3], ["ch", 2], ["sh", 2], ["br", 1], ["dr", 1], ["gr", 1], ["kr", 1], ["pr", 1], ["tr", 1], ["bl", 1], ["kl", 1], ["pl", 1], ["fl", 1], ["st", 1], ["sk", 1], ["sp", 1]];
+  const NUCLEI = [["a", 9], ["e", 5], ["i", 6], ["o", 6], ["u", 3], ["aa", 1], ["ee", 1], ["oo", 1], ["ai", 1], ["ay", 1]];
+  const CODAS = [["", 14], ["n", 3], ["r", 2], ["l", 1], ["s", 1], ["x", 1], ["k", 1], ["m", 1]];
+  const ENDS = [["a", 4], ["o", 4], ["i", 3], ["ix", 1], ["ex", 1], ["on", 1], ["ly", 1], ["io", 1], ["ra", 1], ["za", 1], ["ko", 1], ["ra", 1], ["sa", 1], ["", 3]];
+  // English and Hindi words a name must never contain
+  const RUDE = /fuck|shit|cunt|cum|sex|ass|dick|cock|tit|porn|nazi|rape|piss|fag|nig|crap|krap|slut|whore|bitch|anal|anus|butt|poo|pee|puke|vomit|gand|gaand|chut|lund|laud|lod|bhos|madar|chod|kutt|kamin|randi|rand|harami|jhaat|jhat|bur|tatt|hagg|pad|mut|suar|ullu|chu|bc|mc|kill|dead|die|hate|sin|evil|kkk|isis|hitler/;
+  const OK_PAIRS = /^(?:[aeiouy][a-z]|[a-z][aeiouy]|n[dgkstjzchvbm]|r[dgkmnstvbljz]|l[dkmpstvbz]|s[hktpnm]|m[bp]|k[sh]|x[aeiou]|ch|sh|st|sk|sp|br|dr|gr|kr|pr|tr|bl|kl|pl|fl)$/;
+  function weighted(list, r) { const tot = list.reduce((s, x) => s + x[1], 0); let k = r() * tot; for (const [v, w] of list) { if ((k -= w) < 0) return v; } return list[0][0]; }
+  function sayable(w) {
+    if (w.length < 4 || w.length > 9) return false;
+    if (/(.)\1\1/.test(w) || /[^aeiouy]{3}/.test(w.replace(/(ch|sh)/g, "C")) || /[aeiou]{3}/.test(w)) return false;
+    if (/q|c(?!h)|w|[hy]$|^[^aeiou]{2}(?<!ch|sh|br|dr|gr|kr|pr|tr|bl|kl|pl|fl|st|sk|sp)/.test(w)) return false;
+    for (let i = 0; i < w.length - 1; i++) if (!OK_PAIRS.test(w.slice(i, i + 2))) return false;
+    if (RUDE.test(w)) return false;
+    if ((w.match(/[aeiouy]+/g) || []).length > 4) return false;
+    return smooth(w);
+  }
+  const VPAIR = /^(aa|ee|oo|ai|au|ia|io|iu|ei|ou|ay|ey|oy|ya|yo|yu|ye|yi)$/;
+  function smooth(w) {
+    w = w.toLowerCase().replace(/[^a-z]/g, "");
+    for (let i = 0; i < w.length - 1; i++) { const p = w.slice(i, i + 2); if (/^[aeiouy]{2}$/.test(p) && !VPAIR.test(p)) return false; }
+    if (/.[^aeiou]y[aeiou]/.test(w)) return false;   // Aisyo: a y squeezed after a consonant (Jyoti at the start is fine)
+    return !/[^aeiouy]{3}/.test(w.replace(/(ch|sh|th|ph)/g, "C"));
+  }
+  // from a stem (Pixel → pix) or from nothing: stem + one or two syllables + a friendly ending
+  function inventWords(stems, n, seed, firsts, ok) {
+    const r = rngOf(seed), out = new Set();
+    for (let tries = 0; tries < n * 60 && out.size < n; tries++) {
+      let w = "";
+      const st = stems.length && r() < 0.5 ? stemOf(stems[Math.floor(r() * stems.length)]).toLowerCase() : "";
+      if (st && st.length <= 5) w = st;
+      else if (firsts && firsts.length) w = firsts[Math.floor(r() * firsts.length)];
+      const syl = w ? (w.length <= 2 ? 1 : 0) + (r() < 0.5 ? 1 : 0) : 2 + (r() < 0.3 ? 1 : 0);
+      for (let k = 0; k < syl; k++) {
+        const on = weighted(ONSETS, r), nu = weighted(NUCLEI, r), co = k === syl - 1 ? "" : weighted(CODAS, r);
+        w += (w && /[aeiou]$/.test(w) && /^[aeiou]/.test(on + nu) ? "" : "") + on + nu + co;
+      }
+      const end = weighted(ENDS, r);
+      if (end && /[aeiou]$/.test(w) && /^[aeiou]/.test(end)) w = w.slice(0, -1);
+      w += end;
+      if (sayable(w) && (!ok || ok(w))) out.add(capW(w));
+    }
+    return [...out];
+  }
+
+  const RUDE_H = /fuck|shit|cunt|porn|sex|^ass|anal$|^anus|^dick|^cock|^tits?(?!an)|nazi|rape|slut|whore|bitch|hitler|crap|krap|chod|bhosd|randi|lund|gaand|chutiy|madarc|behenc|harami/;
+  function handleVariants(word, pats, CR, initial, partners, fronts) {
+    const v = new Map(), add = (h, how) => { if (h && /^[A-Za-z][A-Za-z0-9]{2,18}$/.test(h) && !v.has(h) && !RUDE_H.test(h.toLowerCase())) v.set(h, how); };
+    const W = word;
+    if (pats.includes("title")) ["Mr"].concat(CR.titles).forEach((t) => add(t + W, "title"));
+    if (pats.includes("z0")) { const base = /[sz]$/i.test(W) ? W : W + "z"; add(base, "z0"); for (let d = 0; d <= 9; d++) add(base + d, "z0"); }
+    if (pats.includes("rep")) { const L = W[0].toUpperCase(); for (let d = 0; d <= 9; d++) add(L + d + L + d, "rep"); const st = capW(stemOf(W)); add(st + st, "rep"); }
+    if (pats.includes("coin")) pickN(CR.coined, 6, W + "c").forEach((e) => add(coin(W, e), "coin"));
+    if (pats.includes("init") && initial) pickN(CR.coined, 4, W + "i").forEach((e) => add(initial + coin(W, e), "init"));
+    if (pats.includes("two")) {
+      ADJS.forEach((a) => add(a + W, "two"));
+      (fronts || []).forEach((p) => { if (p !== W) add(p + W, "two"); });
+      pickN(partners.filter((p) => p !== W && p.length <= 8), 40, W + "p").forEach((p) => { add(W + p, "two"); add(p + W, "two"); });
+    }
+    if (pats.includes("leet")) add(leet(W), "leet");
+    if (pats.includes("rhyme")) { const rh = rhyme(W); if (rh.length <= 14) add(rh, "rhyme"); }
+    return v;
+  }
+  function mineVariants(name, initials, CR) {
+    const v = new Map(), add = (h, how) => { if (h && /^[A-Za-z][A-Za-z0-9]{1,20}$/.test(h) && !v.has(h) && !RUDE_H.test(h.toLowerCase())) v.set(h, how); };
+    ["Plays", "Vlogs", "TV", "Official", "Live", "Talks", "Kitchen", "Gaming", "Daily", "HQ", "Shorts", "Studio", "Explains", "Reacts"].forEach((e) => add(name + e, "mine"));
+    ["The", "Its", "Being", "Just", "Hey", "Simply"].forEach((p) => add(p + name, "mine"));
+    add("The" + name + "Show", "mine");
+    for (let d = 0; d <= 9; d++) add(name + d, "z0");
+    add(name + "z", "z0");
+    const I = initials.join("");
+    if (initials.length) {
+      const L = initials[0];
+      for (let d = 0; d <= 9; d++) add(L + d + L + d, "rep");
+      if (initials.length > 1) { add(I + "TV", "rep"); add(I + I, "rep"); for (let d = 0; d <= 9; d++) add(I + d, "rep"); }
+    }
+    pickN(CR.coined, 6, name + "c").forEach((e) => add(coin(name, e), "coin"));
+    ["Mr", "Lil", "Big", "Captain", "Chef", "Doc"].forEach((t) => add(t + name, "title"));
+    return v;
+  }
+  // tails for a name with no surname of its own: the ones whose numbers fit best, plus none at all
+  function pickTails(fc, pool, k, c, join) {
+    const sc = pool.map((t) => { const tc = sumChald(t), h = masterHits(fc + tc, c.mastL, c.exact); return { t, c: tc, j: join, sc: h.lvl * 10 + cpScore(fc + tc) + (h.lvl === 2 && c.mastL.includes(fc + tc) ? 2 : 0) }; });
+    sc.sort((a, b) => b.sc - a.sc);
+    return [{ t: "", c: 0 }].concat(sc.slice(0, k));
+  }
+  // a quick look at the start of a handle against the date of birth (the full checks come later):
+  // the first letter a friend of the Moolank, none of the first three letters an enemy of the Moolank or Bhagyank
+  function startFit(h) {
+    if (!P.M) return 0;
+    const L = h.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
+    let n = 0;
+    L.split("").forEach((ch, i) => {
+      const v = CHALDEAN[ch];
+      if (ch === "A" || ch === "H") return;
+      if ((v !== P.M && relation(P.M, v) === "enemy") || (P.B && v !== P.B && relation(P.B, v) === "enemy")) n -= i ? 3 : 6;
+      else if (!i && (v === P.M || relation(P.M, v) === "friend")) n += 2;
+    });
+    return n;
+  }
+  // before the full checks: keep the variants whose numbers fit best, two of each style first
+  // the first-letter and start-of-name checks depend only on how a handle starts: one look per start
+  function startClean(h, c) {
+    const L = h.toUpperCase().replace(/[^A-Z]/g, ""), k = L.slice(0, 3) + (L.length < 4 ? "|" + L.length : "");
+    if (!c.startMemo.has(k)) {
+      const g = candidateChecks(h, c.base, c.dob);
+      c.startMemo.set(k, !g[0][1].concat(g[1][1]).some((r) => r.s === "bad"));
+    }
+    return c.startMemo.get(k);
+  }
+  function rankHandles(hs, v, c, pool) {
+    hs = hs.filter((h) => !c.used.has(h.toLowerCase()));
+    const clean = hs.filter((h) => startClean(h, c));
+    if (clean.length >= 4) hs = clean;
+    const rated = hs.map((h) => {
+      const fc = sumChald(h), hf = masterHits(fc, c.mastF, c.exact);
+      const best = pool.length ? Math.max(0, ...pool.slice(0, 40).map((t) => masterHits(fc + sumChald(t), c.mastL, c.exact).lvl)) : 0;
+      return { h, n: hf.lvl * 5 + Math.max(best, masterHits(fc, c.mastL, c.exact).lvl) * 3 + cpScore(fc) + startFit(h), how: v.get(h) };
+    }).sort((a, b) => b.n - a.n).slice(0, 30);
+    // then the real checks from the notes on the first name: handles with no ✕ first
+    rated.forEach((x) => { x.bad = tallyOf(candidateChecks(x.h, c.base, c.dob)).bad ? 1 : 0; });
+    rated.sort((a, b) => a.bad - b.bad || b.n - a.n);
+    const out = [], per = {};
+    rated.forEach((x) => { if ((per[x.how] || 0) < 3 && out.length < 12) { out.push(x.h); per[x.how] = (per[x.how] || 0) + 1; } });
+    rated.forEach((x) => { if (out.length < 12 && !out.includes(x.h)) out.push(x.h); });
+    out.forEach((h) => c.used.add(h.toLowerCase()));
+    return out;
+  }
+
+
   // the choices on the page (buttons), kept with the text boxes in localStorage
-  const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], syl: "3", mean: [] };
-  const F_IDS = ["fSur", "fMid", "fNoMid", "fStageSur", "fStart", "fQ", "fNot", "fDev", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fGenre", "fOwn", "fSort"];
-  const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer, writer"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
+  const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], syl: "3", mean: [], theme: ["gaming"], pat: ["title", "z0", "init", "rep", "two", "coin", "invent", "leet", "rhyme", "mine"] };
+  const F_IDS = ["fSur", "fMid", "fNoMid", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fGenre", "fOwn", "fSort"];
+  const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer, writer"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
     baby: "Personal names only: names people give children today in every community, plus classic and (if you pick it) traditional names. No surname tricks: the first name is the name.",
     stage: "Names that suit a profession on stage or screen (Mrignaini for an actor, Sur for a singer). Usually used alone, so the surname is optional.",
     gamer: "Short, strong names that suit games: fierce ones (Yamaraja, Kaal, Bhairav) and heroic ones (Gandiva, Garuda, Vajra). Not names for a child.",
+    creator: "Handles in the style that works for YouTubers and streamers: a title and a word (MrBeast), a word with z and a number (Penguinz0), an initial and a made-up surname (JSchlatt), a letter-number repeat (H3H3), two words, rhymes and invented words that can still be said aloud. With no second name of your own, one is chosen to fit your numbers: H3H3 is the first name and Productions the last name. Digits count at their face value (H3H3 = H + 3 + H + 3).",
     brand: "Names for a channel, shop, studio or trade (Tadka Tales for a cooking channel, Transmission Chief for gearbox repair). The surname does not apply. The first word is the “first name” and the whole name is the “full name”.",
   };
   let OV = { hide: {}, star: {}, cats: {} }, ovRef = null, ovWriting = Promise.resolve();
@@ -4084,6 +4256,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (!FD.p) FD.p = (async () => {
       const dir = await fetchJson("data/directory.json", "the name directory");
       const brands = await fetchJson("data/brands.json", "the business ideas");
+      const crw = await fetchJson("data/creator.json", "the creator words");
       // one entry per name and gender: a second record of the same name adds its spellings
       const byKey = new Map(), list = [];
       dir.forEach((r) => {
@@ -4104,11 +4277,15 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         const keep = x.sp.filter((s, i) => i === 0 || !other.has(s.toLowerCase()) || mine.has(s.toLowerCase()));
         if (keep.length) x.sp = keep;
       });
-      FD.dir = list; FD.brands = brands;
+      FD.dir = list; FD.brands = brands; FD.cr = crw;
+      FD.crTheme = Object.fromEntries(crw.themes.map(([id, lab, ws]) => [id, { lab, ws }]));
+      FST.theme = FST.theme.filter((t) => FD.crTheme[t]); if (!FST.theme.length) FST.theme = ["gaming"];
+      segBuild("fTheme", crw.themes.map(([id, lab, ws]) => [id, lab, ws.slice(0, 6).join(", ")]), "theme", true);
       fillGenres();
       const nP = list.filter((x) => effCats(x).includes("P")).length, nSp = list.reduce((s, x) => s + x.sp.length, 0);
       const nG = brands.reduce((s, c) => s + c.s.length, 0);
-      fLoadMsg("Ready: " + list.length.toLocaleString() + " names (" + nP.toLocaleString() + " personal) with " + nSp.toLocaleString() + " spellings, and " + nG + " kinds of business.");
+      const nW = crw.themes.reduce((s, t) => s + t[2].length, 0);
+      fLoadMsg("Ready: " + list.length.toLocaleString() + " names (" + nP.toLocaleString() + " personal) with " + nSp.toLocaleString() + " spellings, " + nG + " kinds of business, and " + nW.toLocaleString() + " creator words in " + crw.themes.length + " themes (plus invented words).");
     })().catch((e) => { FD.p = null; fLoadMsg("Could not load the names (" + e.message + ").", true); throw e; });
     return FD.p;
   }
@@ -4152,7 +4329,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const b = el("button", "", lab); b.type = "button"; b.dataset.v = v;
       if (tip && box.classList.contains("seg") && id === "fFor") b.appendChild(el("small", "", tip)); else if (tip) b.title = tip;
       b.addEventListener("click", () => {
-        if (multi) { if (v === "") FST[key] = []; else { const a = FST[key], i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); } }
+        if (multi) { if (v === "") FST[key] = []; else { const a = FST[key], i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { a.push(v); if (key === "theme" && a.length > 4) a.shift(); } } }
         else FST[key] = v;
         segPaint(id, key, multi); fSave(); fModeView();
       });
@@ -4167,20 +4344,22 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     });
   }
   function fModeView() {
-    const f = FST.for, person = f !== "brand";
+    const f = FST.for, person = f !== "brand" && f !== "creator";
     $("fForNote").textContent = FOR_NOTE[f];
-    $("fsPerson").hidden = !person; $("fsBrand").hidden = person;
+    $("fsPerson").hidden = !person; $("fsBrand").hidden = f !== "brand"; $("fsCreator").hidden = f !== "creator";
+    $("fqGenSur").hidden = f !== "stage" && f !== "gamer";
+    $("fGenSurLab").textContent = f === "gamer" ? "Also try a tag ending that fits the numbers (KaalX, VajraOP, GarudaYT)" : "No surname given: suggest a stage surname that fits the numbers (Rai, Kapoor, Sen …)";
     $("fqStyle").hidden = f !== "baby"; $("fqComm").hidden = f === "gamer"; $("fqDev").hidden = f !== "baby";
-    $("fsFamily").hidden = f === "brand";
+    $("fsFamily").hidden = f === "brand" || f === "creator";
     $("fFamFields").querySelector("#fMid").closest(".field").hidden = f !== "baby";
     $("fqNoMid").hidden = f !== "baby"; $("fqStageSur").hidden = f === "baby" || f === "brand";
     $("fFamH").textContent = f === "baby" ? "Family names" : "Surname (optional)";
     $("fFamNote").textContent = f === "baby" ? "The full name is the first name with the middle name and surname. Leave both empty to judge the first name alone."
       : "A " + (f === "gamer" ? "gamer tag" : "stage name") + " is usually used alone. Tick the box to judge it with the surname as well.";
     $("fsFamily").querySelector(".fnum").textContent = "3";
-    document.querySelector("#fMatch").closest(".fstep").querySelector(".fnum").textContent = f === "brand" ? "3" : "4";
-    $("fMastFLab").textContent = f === "brand" ? "Masters for the first word" : "Masters for the first name";
-    $("fMastLLab").textContent = f === "brand" ? "Masters for the whole name" : "Masters for the full name";
+    document.querySelector("#fMatch").closest(".fstep").querySelector(".fnum").textContent = f === "brand" || f === "creator" ? "3" : "4";
+    $("fMastFLab").textContent = f === "brand" ? "Masters for the first word" : f === "creator" ? "Masters for the handle" : "Masters for the first name";
+    $("fMastLLab").textContent = f === "brand" ? "Masters for the whole name" : f === "creator" ? "Masters for handle + second name" : "Masters for the full name";
   }
   (function buildButtons() {
     segBuild("fFor", FOR_OPTS, "for", false);
@@ -4189,6 +4368,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     segBuild("fComm", [["", "Any"]].concat(["h", "m", "s", "c", "j", "b", "p", "e", "w"].map((k) => [k, COMM_LAB[k]])), "comm", true);
     segBuild("fSyl", [["2", "Short (1–2 syllables)"], ["3", "Up to 3 syllables"], ["4", "Up to 4"], ["9", "Any length"]], "syl", false);
     segBuild("fMean", [["", "Any meaning"]].concat(MEAN), "mean", true);
+    segBuild("fPat", PATS, "pat", true);
   })();
   function fSave() {
     const o = { st: FST };
@@ -4204,10 +4384,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         if (["M", "F", ""].includes(o.st.gender)) FST.gender = o.st.gender;
         if (["2", "3", "4", "9"].includes(o.st.syl)) FST.syl = o.st.syl;
         ["style", "comm", "mean"].forEach((k) => { if (Array.isArray(o.st[k])) FST[k] = o.st[k].filter((v) => typeof v === "string" && v.length === 1).slice(0, 20); });
+        if (Array.isArray(o.st.theme)) FST.theme = o.st.theme.filter((v) => typeof v === "string" && /^[a-z]{2,12}$/.test(v)).slice(0, 4);
+        if (Array.isArray(o.st.pat)) FST.pat = o.st.pat.filter((v) => PAT_LAB[v]);
       }
     } catch (e) {}
     try { OV = sanitizeOV(JSON.parse(lsGet("lpv-names-ovr") || "{}")); } catch (e) {}
-    [["fFor", "for", false], ["fGender", "gender", false], ["fStyle", "style", true], ["fComm", "comm", true], ["fSyl", "syl", false], ["fMean", "mean", true]].forEach(([id, k, m]) => segPaint(id, k, m));
+    [["fFor", "for", false], ["fGender", "gender", false], ["fStyle", "style", true], ["fComm", "comm", true], ["fSyl", "syl", false], ["fMean", "mean", true], ["fPat", "pat", true]].forEach(([id, k, m]) => segPaint(id, k, m));
+    if ($("fTheme").children.length) segPaint("fTheme", "theme", true);
     fModeView(); ovCounts();
   }
 
@@ -4240,15 +4423,15 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   // ---- helpers
   const titleCase = (s) => s.split(" ").map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(" ");
   const listOf = (txt) => [...new Set(String(txt || "").split(/[,;\n]+/).map((s) => s.replace(/[^A-Za-z ]/g, " ").trim().replace(/\s+/g, " ")).filter(Boolean).map(titleCase))].slice(0, 12);
-  const sumChald = (w) => w.toUpperCase().replace(/[^A-Z]/g, "").split("").reduce((s, c) => s + CHALDEAN[c], 0);
+  const sumChald = (w) => w.toUpperCase().replace(/[^A-Z0-9]/g, "").split("").reduce((s, c) => s + (c >= "0" && c <= "9" ? Number(c) : CHALDEAN[c]), 0);
   const splitParts = (v) => [...new Set(String(v || "").toUpperCase().split(/[\s,;\/|]+/).map((x) => x.replace(/[^A-Z]/g, "")).filter(Boolean))];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   // a person for a candidate name: like computePerson(), without the phone
   function personFor(name, base) {
-    const words = name.toUpperCase().split(/[^A-Z]+/).filter(Boolean);
-    const q = Object.assign({}, base, { name, words, phone: "", phone10: "", phoneC: null });
-    q.wordsCh = words.map((w) => ({ w, c: sumChald(w) }));
+    const toks = name.toUpperCase().split(/[^A-Z0-9]+/).filter((t) => /[A-Z]/.test(t)), words = toks.map((t) => t.replace(/[^A-Z]/g, ""));
+    const q = Object.assign({}, base, { name, toks, words, phone: "", phone10: "", phoneC: null });
+    q.wordsCh = toks.map((t, i) => ({ w: words[i], c: sumChald(t) }));
     q.firstCh = q.firstC = q.wordsCh[0].c;
     q.fullCh = q.fullC = q.wordsCh.reduce((s, x) => s + x.c, 0);
     return q;
@@ -4371,6 +4554,51 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       words.forEach((w) => words.forEach((w2) => { if (w !== w2) push(w + " " + w2, "Two words from " + lab.toLowerCase()); }));
       return items;
     }
+    if (f === "creator") {
+      const CR = FD.cr, pats = FST.pat, likes = listOf($("fLike").value).map((w) => w.replace(/\s+/g, ""));
+      const ends = listOf($("fEnd").value), pool = ends.length ? ends : CR.endings;
+      const cst = ($("fCrStart").value.toUpperCase().match(/[A-Z]/g) || []);
+      const words = [], themeOf = {};
+      FST.theme.forEach((t) => (FD.crTheme[t] ? FD.crTheme[t].ws : []).forEach((w) => { if (!themeOf[w]) { themeOf[w] = FD.crTheme[t].lab; words.push(w); } }));
+      likes.forEach((w) => { themeOf[w] = "Your word"; if (!words.includes(w)) words.unshift(w); });
+      const mineRaw = listOf($("fMine").value)[0] || (P.words[0] ? cap(P.words[0].toLowerCase()) : "");
+      const mine = mineRaw.replace(/\s+/g, "");
+      const inits = (mineRaw ? mineRaw.split(" ") : []).concat(P.words.slice(1).map((w) => w.toLowerCase())).map((w) => w[0].toUpperCase()).slice(0, 3);
+      const startsOk = (h) => !cst.length || cst.includes(h[0].toUpperCase());
+      const seen = new Set();
+      c.used = new Set(); c.startMemo = new Map();
+      // the handles are ranked when the card's turn comes (rankHandles runs the checks), so the page stays responsive
+      const mk = (key, name, mean, tags, v) => {
+        if (seen.has(key) || (OV.hide[key] && !c.showHidden)) return;
+        const hs = [...v.keys()].filter(startsOk);
+        if (!hs.length) return;
+        seen.add(key);
+        items.push({ kind: "creator", key, name, mean, tags: ["Creator handle", hs.length + " handle ideas tried"], use: 0, syl: Math.max(1, (name.toLowerCase().match(/[aeiouy]+/g) || []).length), sp: null, cands: hs, how: v, pool, join: " " });
+      };
+      // the start of a handle decides most checks (first letter, first three letters): find the starts that
+      // suit this date of birth, and the words, titles and syllables that begin with one
+      const clean = (h) => startClean(h, c);
+      // short first names in real use count too (Ajay, Zoya, Jiya): AjayPixel, ZoyaCooks
+      const people = FD.dir.filter((x) => (x.cur || x.use > 200) && effCats(x).includes("P") && x.sp[0].length <= 6).map((x) => x.sp[0]);
+      const allWords = [...new Set(CR.titles.concat(ADJS, CR.themes.flatMap((t) => t[2]), likes, people))].filter((w) => /^[A-Za-z]{3,8}$/.test(w));
+      const fronts = allWords.filter((w) => clean(w + "an"));
+      const goodInit = "ABCDEFGHIJKLMNOPRSTUVWYZ".split("").filter((L) => clean(L + "ar"));
+      const initial = (w) => inits[0] || (goodInit.length ? goodInit[hashOf(w) % goodInit.length] : "JKTMRSDP"[hashOf(w) % 8]);
+      if (mine && pats.includes("mine")) { const v = mineVariants(mine, inits, CR); pickN(fronts, 16, mine + "f").forEach((p) => { if (p.toLowerCase() !== mine.toLowerCase() && !v.has(p + mine)) v.set(p + mine, "mine"); }); mk("creator|me|" + mine.toLowerCase(), mine, "Your own name in the handle", ["Your name"], v); }
+      words.forEach((w) => mk("creator|" + w.toLowerCase(), w, themeOf[w], [themeOf[w]], handleVariants(w, pats, CR, pats.includes("init") ? initial(w) : "", words, pickN(fronts, 14, w + "f"))));
+      if (pats.includes("invent")) {
+        const firsts = [];
+        ["", ...ONSETS.map((o) => o[0])].forEach((on) => NUCLEI.forEach(([nu]) => ["", "j", "y", "n", "r", "m", "k", "s", "z", "x"].forEach((co) => {
+          const sy = on + nu + co; if (sy.length >= 2 && sy.length <= 4 && !/[aeiou]{3}/.test(sy) && clean(sy + "ara")) firsts.push(sy);
+        })));
+        const inv = inventWords(words.filter((w) => clean(w + "an")), 600, FST.theme.join() + "|" + likes.join() + "|" + mine, firsts, clean);
+        // one card per invented word, the 60 whose own numbers fit best
+        const keep = inv.map((w) => { const n = sumChald(w); return { w, n: masterHits(n, c.mastF, c.exact).lvl * 5 + cpScore(n) }; }).sort((a, b) => b.n - a.n).slice(0, 60);
+        const sub = pats.filter((p) => p !== "invent" && p !== "two" && p !== "mine");
+        keep.forEach(({ w }) => { const v = handleVariants(w, sub, CR, "", [], []); v.set(w, "invent"); mk("creator|inv|" + w.toLowerCase(), w, "Invented word: made up, sayable, not in any dictionary", ["Invented word"], v); });
+      }
+      return items;
+    }
     const want = f === "baby" ? "P" : f === "stage" ? "S" : "G";
     const meanSet = FST.mean;
     const pool = FD.dir.filter((x) => {
@@ -4420,7 +4648,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const g1 = candidateChecks(s, c.base, c.dob), t1 = tallyOf(g1); r.checked++;
     if (t1.bad && !c.showFlags) { r.why = firstBad(g1); r.r = "flag"; return r; }
     tails.forEach((tl) => {
-      const full = tl.t ? s + " " + tl.t : s, fullC = fc + tl.c, hF = masterHits(fullC, c.mastL, c.exact);
+      const full = tl.t ? s + (tl.j === undefined ? " " : tl.j) + tl.t : s, fullC = fc + tl.c, hF = masterHits(fullC, c.mastL, c.exact);
       if (!c.needOn(hf, hF)) { if (!r.why) { r.why = "full name " + full + " = " + fullC + " is not on a master"; r.r = "master"; } return; }
       if (!c.repeatOk(hf, hF)) { if (!r.why) { r.why = "first and full name are not on " + (c.repeat === "yes" ? "the same" : "different") + " masters"; r.r = "repeat"; } return; }
       const gs = tl.t ? candidateChecks(full, c.base, c.dob) : g1, t = tallyOf(gs); r.checked++;
@@ -4452,13 +4680,17 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const anyMasters = mastF.length || mastL.length;
     const mode = anyMasters ? $("fMatch").value : "any", repeat = anyMasters ? $("fRepeat").value : "either";
     const surs = f === "baby" || $("fStageSur").checked ? listOf($("fSur").value) : [];
+    // no surname: a stage surname or a gamer-tag ending chosen to fit, one set per spelling
+    const genPool = f === "stage" && $("fGenSur").checked && !listOf($("fSur").value).length ? FD.cr.stage_surnames
+      : f === "gamer" && $("fGenSur").checked && !surs.length ? FD.cr.gamer_ends : null;
+    const genJoin = f === "gamer" ? "" : " ";
     const mids = f === "baby" ? listOf($("fMid").value) : [];
     const midOpts = mids.length ? ($("fNoMid").checked ? [""].concat(mids) : mids) : [""];
     const tails = [];
     if (f !== "brand") midOpts.forEach((m) => (surs.length ? surs : [""]).forEach((s) => { const t = [m, s].filter(Boolean).join(" "); tails.push({ t, c: sumChald(t) }); }));
     const c = {
       base, dob, mastF, mastL, mode, repeat, tails, exact: $("fExact").checked, showFlags: $("fFlags").checked || !!opt.forced,
-      starts: f === "brand" ? [] : ($("fStart").value.toUpperCase().match(/[A-Z]/g) || []), qs: f === "brand" ? [] : splitParts($("fQ").value), nots: f === "brand" ? [] : splitParts($("fNot").value),
+      genPool, genJoin, starts: f === "brand" || f === "creator" ? [] : ($("fStart").value.toUpperCase().match(/[A-Z]/g) || []), qs: f === "brand" || f === "creator" ? [] : splitParts($("fQ").value), nots: f === "brand" || f === "creator" ? [] : splitParts($("fNot").value),
       dev: $("fDev").checked, adjust: $("fAdjust").checked, showHidden: false, forced: !!opt.forced,
       needFirst: (mode === "both" || mode === "first") && mastF.length > 0 || repeat !== "either",
     };
@@ -4475,7 +4707,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     fCtx = c;
     if (f === "brand" && !genreOf($("fGenre").value)) { info.textContent = "Choose the kind of business in step 2 first (type a word like “cooking” or “repair” to find it)."; return; }
     if (f === "baby" && !FST.style.length) { info.textContent = "Pick at least one style: Modern, Classic or Traditional."; return; }
-    if (repeat !== "either" && !tails.some((t) => t.t) && f !== "brand") { info.textContent = "“Same master for first and full name” needs a surname or a middle name. Add one, or set it to “Either way”."; return; }
+    if (f === "creator" && !FST.theme.length && !listOf($("fLike").value).length && !listOf($("fMine").value).length && !P.words.length) { info.textContent = "Pick at least one theme, or type a word or your name to build in."; return; }
+    if (f === "creator" && !FST.pat.length) { info.textContent = "Pick at least one handle style."; return; }
+    if (repeat !== "either" && !tails.some((t) => t.t) && f !== "brand" && f !== "creator" && !genPool) { info.textContent = "“Same master for first and full name” needs a surname or a middle name. Add one, or set it to “Either way”."; return; }
 
     const items = collectItems(c);
     const stat = { names: items.length, sp: 0, adj: 0, combos: 0, drop: { master: 0, flag: 0, repeat: 0 }, why: {} };
@@ -4488,12 +4722,15 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const t0 = performance.now();
       while (i < items.length && performance.now() - t0 < 40) {
         const it = items[i++];
-        const own = it.sp.slice(0, 8);
+        if (it.cands && !it.sp) { it.sp = rankHandles(it.cands, it.how, c, it.pool); if (!it.sp.length) continue; }
+        const own = it.sp.slice(0, it.kind === "creator" ? 12 : 8);
         const adj = c.adjust ? adjustments(own, it, it.kind === "brand" ? 4 : 8).filter((s) => !c.starts.length || c.starts.includes(s[0].toUpperCase())) : [];
+        const gp = it.pool || (it.kind !== "brand" ? c.genPool : null), gj = it.pool ? it.join : c.genJoin;
         const tl = it.kind === "brand" ? it.rests.map((t) => ({ t, c: sumChald(t) })) : tails;
+        const tlOf = (s) => gp ? pickTails(sumChald(s), gp, 6, c, gj) : tl;
         const rs = [];
-        own.forEach((s) => rs.push(Object.assign(evalSpelling(s, tl, c), { adj: false })));
-        adj.forEach((s) => { const r = evalSpelling(s, tl, c); r.adj = true; if (r.best) rs.push(r); });
+        own.forEach((s) => rs.push(Object.assign(evalSpelling(s, tlOf(s), c), { adj: false })));
+        adj.forEach((s) => { const r = evalSpelling(s, tlOf(s), c); r.adj = true; if (r.best) rs.push(r); });
         stat.sp += own.length; stat.adj += adj.length;
         rs.forEach((r) => { stat.combos += r.checked; });
         const ok = rs.filter((r) => r.best).sort((a, b) => (b.best.score - 3 * b.adj) - (a.best.score - 3 * a.adj) || a.adj - b.adj);
@@ -4519,7 +4756,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       }
       fRes = res; fSort();
       const ml = (a) => a.length ? a.join(", ") : "none";
-      const what = f === "brand" ? "ideas" : "names";
+      const what = f === "brand" ? "ideas" : f === "creator" ? "words (handles inside each card)" : "names";
       const parts = ["Moolank " + base.M + " · Bhagyank " + base.B + (anyMasters ? " · masters: first " + ml(mastF) + ", full " + ml(mastL) : " · no master numbers entered, so names are ranked without them"),
         res.length.toLocaleString() + " " + what + " suggested out of " + items.length.toLocaleString(),
         (stat.sp + stat.adj).toLocaleString() + " spellings" + (stat.adj ? " (" + stat.adj.toLocaleString() + " of them small changes)" : "") + " and " + stat.combos.toLocaleString() + " full names checked"];
@@ -4530,7 +4767,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (c.forced) {
         const box = el("div", "note");
         box.appendChild(el("p", "", "None of the " + opt.n.toLocaleString() + " " + what + " passes every check from your notes for this date of birth" + (opt.drop.master && mode !== "any" ? " and your master numbers" : "") + ". These are the closest, with each ✕ shown on the card. Most common ✕: " + (opt.why.join("; ") || "—") + "."));
-        box.appendChild(el("p", "", f === "brand" ? "Try “Your name or a word to build in”, another kind of business close to yours, or a first word that starts with a letter from “Use first letters that suit this date of birth” (Person mode)." : "Try other styles or communities, a longer length, or fewer meanings."));
+        box.appendChild(el("p", "", f === "creator" ? "Try more themes or handle styles, words of your own, or leave the second name empty so one is chosen to fit." : f === "brand" ? "Try “Your name or a word to build in”, another kind of business close to yours, or a first word that starts with a letter from “Use first letters that suit this date of birth” (Person mode)." : "Try other styles or communities, a longer length, or fewer meanings."));
         out.appendChild(box);
       }
       if (!items.length) out.appendChild(el("p", "note", f === "brand" ? "No ideas for this kind of business." : "No name fits these choices. Pick more styles or communities, a longer length, fewer meanings, or clear “Starts with” / “Contains”."));
@@ -4622,13 +4859,15 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const b = cur.best, f0 = it.kind === "brand" ? (b.full) : b.full;
       bestBox.appendChild(el("div", "ffull", f0));
       const v = el("div", "vline");
-      v.appendChild(fCompoundPill(it.kind === "brand" ? "First word" : "First name", cur.fc, cur.hf, fCtx.mastF));
-      if (b.full !== cur.s) v.appendChild(fCompoundPill(it.kind === "brand" ? "Whole name" : "Full name", b.fullC, b.hF, fCtx.mastL));
+      const cre = it.kind === "creator";
+      v.appendChild(fCompoundPill(it.kind === "brand" ? "First word" : cre ? "Handle" : "First name", cur.fc, cur.hf, fCtx.mastF));
+      if (b.full !== cur.s) v.appendChild(fCompoundPill(it.kind === "brand" ? "Whole name" : cre ? "With second name" : "Full name", b.fullC, b.hF, fCtx.mastL));
       if (b.same.length) v.appendChild(el("span", "mbadge", "same master " + b.same.join(", ")));
       v.append(vdPill(b.sc < 0 ? "bad" : b.sc > 0 ? "good" : "ok", "Sound " + (b.sc > 0 ? "+" : "") + b.sc), vdPill(b.t.bad ? "bad" : b.t.warn ? "warn" : "good", b.t.bad + " ✕ · " + b.t.warn + " !"));
       bestBox.appendChild(v);
       if (cur.fits.length > 1) bestBox.appendChild(el("div", "fmeta", "Also fits: " + cur.fits.slice(1, 6).map((ft) => ft.full + " = " + ft.fullC + (ft.hF.lvl === 2 ? " (on master)" : ft.hF.lvl ? " (master digit)" : "") + (ft.t.warn ? ", " + ft.t.warn + " !" : "")).join(" · ") + (cur.fits.length > 6 ? " · +" + (cur.fits.length - 6) + " more" : "")));
       if (cur.adj) bestBox.appendChild(el("div", "fmeta", "A small spelling change of " + it.name + ", same name and meaning."));
+      if (it.how && it.how.get(cur.s)) { const p = PATS.find((q) => q[0] === it.how.get(cur.s)); if (p) bestBox.appendChild(el("div", "fmeta", "Style: " + p[1] + " (like " + p[2] + ")" + (/[0-9]/.test(cur.s) ? ". Digits count at face value." : ""))); }
       if (it.kind === "brand" && cur.fits.length > 6) bestBox.appendChild(el("div", "fmeta", cur.fits.length + " endings fit with " + cur.s + ". Press Why to check the one shown; Open in studio to try another."));
       card.classList.toggle("flagged", !!b.t.bad);
       whySum.textContent = "Why: the checks for " + b.full;
@@ -4637,13 +4876,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     };
     // every spelling of this one name
     if (r.rs.length > 1 || it.kind !== "brand") {
-      spRow.appendChild(el("span", "lab", r.rs.length > 1 ? "Spellings of this name:" : "Spelling:"));
+      spRow.appendChild(el("span", "lab", it.kind === "creator" ? "Handles from " + it.name + ":" : r.rs.length > 1 ? "Spellings of this name:" : "Spelling:"));
       r.rs.forEach((sr, k) => {
         const bt = el("button", "fsp " + (sr.best ? "ok" : "no")); bt.type = "button"; bt.dataset.s = sr.s;
         bt.append(sr.s, el("span", "n", sr.best ? sr.fc + (sr.best.full !== sr.s ? " / " + sr.best.fullC : "") + (sr.best.t.bad ? " ✕" : "") : "✕"));
         if (k === 0 && sr.best) bt.appendChild(el("span", "a", "best"));
         if (sr.adj) bt.appendChild(el("span", "a", "changed"));
-        bt.title = sr.best ? "First name " + sr.fc + " · " + sr.best.full + " = " + sr.best.fullC + " · " + sr.best.t.bad + " ✕, " + sr.best.t.warn + " !" : "Left out: " + sr.why;
+        bt.title = (it.how && it.how.get(sr.s) ? PAT_LAB[it.how.get(sr.s)] + " · " : "") + (sr.best ? "First name " + sr.fc + " · " + sr.best.full + " = " + sr.best.fullC + " · " + sr.best.t.bad + " ✕, " + sr.best.t.warn + " !" : "Left out: " + sr.why);
         bt.addEventListener("click", () => { if (!sr.best) { bt.title = "Left out: " + sr.why; return; } cur = sr; paint(); });
         spRow.appendChild(bt);
       });

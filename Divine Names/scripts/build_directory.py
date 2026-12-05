@@ -467,6 +467,31 @@ for fn in sorted(glob.glob(os.path.join(CUR, "brand_genres_*.txt"))):
         cat["s"].append([f[0], names, words, ends])
 write("brands", brands)
 
+# ---------------------------------------------------------------- creator handles
+creator, sec = {"themes": []}, None
+for ln in open(os.path.join(CUR, "creator_words.txt"), encoding="utf-8"):
+    ln = ln.strip()
+    if not ln or ln.startswith("#"):
+        continue
+    m = re.match(r"^\[(\w+)\]$", ln)
+    if m:
+        sec = m.group(1)
+        creator.setdefault(sec, [])
+        continue
+    def words(t):
+        out = []
+        for w in t.split(","):
+            w = w.strip()
+            if w and re.fullmatch(r"[A-Za-z]+", w) and w.lower() not in (x.lower() for x in out):
+                out.append(w)
+        return out
+    if sec == "themes":
+        tid, lab, ws = [x.strip() for x in ln.split("|", 2)]
+        creator["themes"].append([tid, lab, words(ws)])
+    elif sec:
+        creator[sec] += [w for w in words(ln) if w not in creator[sec]]
+write("creator", creator)
+
 # ---------------------------------------------------------------- report
 from collections import Counter
 cc = Counter()
@@ -480,4 +505,5 @@ bn = sum(len(s[1]) + len(s[2]) * max(1, len(s[3])) for c in brands for s in c["s
 print(f"curated names: {curated_count}")
 print(f"directory: {len(out)} names, {nsp} spellings; categories {dict(cc)}; personal by style {dict(st)}")
 print(f"left out: {dropped}")
+print(f"creator words: {sum(len(t[2]) for t in creator['themes'])} in {len(creator['themes'])} themes; " + ", ".join(f"{k} {len(v)}" for k, v in creator.items() if k != "themes"))
 print(f"brands: {len(brands)} fields, {subs} sub-genres, about {bn} ready and combined names")

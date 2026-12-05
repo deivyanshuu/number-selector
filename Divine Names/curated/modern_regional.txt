@@ -1,0 +1,183 @@
+# Regional names in use today: Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Odia, Assamese
+# Tamil
+Kavin|M|h|m|beauty, grace (Tamil)
+Mithran|M|h|m|friend
+Nilan|M|h|m|moon (Tamil nila)
+Yazhini|F|h|m|music of the yazh (lute)|S
+Nila|F|h|m|moon (Tamil)
+Iniya|F|h|m|sweet, pleasant (Tamil)
+Magizh/Magizhan|M|h|m|joy (Tamil)
+Magizhini|F|h|m|joyful (Tamil)
+Kayal|F|h|m|fish; eyes like a fish (Tamil)
+Thamizh/Tamil|U|h|m|the Tamil language
+Elakkiya|F|h|m|literature (Tamil ilakkiyam)
+Ilakkiya|F|h|m|literature
+Ilan|M|h|m|young (Tamil)
+Kathir|M|h|m|ray of light (Tamil)
+Kayalvizhi|F|h|m|fish-eyed
+Mugil/Mugilan|M|h|m|cloud (Tamil)
+Nithilan|M|h|m|pearl (Tamil)
+Sudar|M|h|m|flame, light (Tamil)
+Vetri|M|h|m|victory (Tamil)
+Yazhan|M|h|m|musician of the yazh
+Aadhavan/Adhavan|M|h|m|the sun (Tamil)
+Arivu|M|h|m|knowledge (Tamil)
+Elango/Ilango|M|h|c|young prince; the poet of Silappatikaram
+Kanimozhi|F|h|c|sweet language
+Mathi/Madhi|F|h|m|moon; intellect (Tamil)
+Poongodi|F|h|c|flowering creeper
+Senthil|M|h|c|Murugan
+Selvam|M|h|c|wealth
+Saravanan|M|h|c|Murugan, born in the Saravana lake
+Muthu|U|h|c|pearl
+Kumaran|M|h|c|Murugan; young prince
+Valli|F|h|c|Murugan's consort; creeper
+Vennila|F|h|m|white moonlight
+Thendral|F|h|m|gentle breeze
+Anbu|U|h|m|love (Tamil)
+Inban|M|h|m|joy
+Akilan|M|h|m|ruler of the world
+Bharathi|F|h|c|Saraswati; the poet Bharathi
+Karthikeyan|M|h|c|Skanda
+Murugan|M|h|c|the god Murugan
+Vikraman|M|h|m|valiant
+Dhanush|M|h|m|bow
+Meenakshi|F|h|c|fish-eyed goddess of Madurai
+Sowmya|F|h|c|gentle
+Preethi|F|h|c|love
+Geetha|F|h|c|song
+Prashanth|M|h|c|calm
+Srinivas|M|h|c|abode of Lakshmi
+# Telugu / Kannada
+Charan|M|h|m|feet of the Lord
+Chiranjeevi|M|h|c|immortal
+Harsha|M|h|c|joy
+Kalyan|M|h|c|welfare, auspicious
+Lohith/Lohit|M|h|m|red
+Mokshagna|M|h|m|seeker of liberation
+Nandan|M|h|m|son; delightful
+Pavan|M|h|c|wind
+Rakshith/Rakshit|M|h|m|protected
+Sathvik|M|h|m|pure
+Sriram|M|h|c|Lord Rama
+Tarak|M|h|c|star; protector
+Varshith|M|h|m|rain (popularly)
+Yashwanth|M|h|m|famous
+Chandana|F|h|m|sandalwood
+Harshini|F|h|m|joyful
+Hasini|F|h|m|smiling
+Keerthana|F|h|m|praise, song of praise|S
+Lahari|F|h|m|wave
+Manasa|F|h|m|mind; the goddess Manasa
+Mounika|F|h|m|modern
+Navya|F|h|m|new
+Rithika|F|h|m|stream
+Sahithi|F|h|m|literature
+Sindhu|F|h|c|river; the Indus
+Sravani|F|h|m|born in Shravana
+Varsha|F|h|c|rain
+Yashaswini|F|h|m|famous
+Akshatha|F|h|m|unbroken
+Bhoomika|F|h|m|earth
+Chaithra|F|h|m|the month Chaitra
+Deeksha|F|h|m|initiation
+Nischal|M|h|m|steady
+Prajwal|M|h|m|bright
+Samarth|M|h|m|capable
+Tanvi|F|h|m|delicate
+Yatin|M|h|m|ascetic
+# Malayalam
+Abhinav|M|h|m|new
+Anagha|F|h|m|sinless
+Aswathy/Ashwathy|F|h|m|the star Ashvini
+Devanand|M|h|m|joy of God
+Gopika|F|h|m|cowherd girl
+Hridya|F|h|m|heart, lovable
+Jithin/Jithu|M|h|m|victorious
+Krishnapriya|F|h|m|beloved of Krishna
+Malavika|F|h|m|princess of Malwa
+Midhun/Mithun|M|h|m|Gemini; couple
+Nandana|F|h|m|daughter, joy
+Parvathy|F|h|c|Parvati
+Sreehari|M|h|m|Lord Vishnu
+Sreelakshmi|F|h|m|Lakshmi
+Vaiga|F|h|m|the river Vaigai (popularly)
+Vismaya|F|h|m|wonder|S
+Adwaith|M|h|m|unique
+Athira|F|h|m|the star Ardra
+Sneha|F|h|c|affection
+# Bengali
+Arka|M|h|m|the sun
+Anirban|M|h|c|undying flame
+Debjit|M|h|c|conqueror of gods
+Dipanjan|M|h|c|kohl of the lamp
+Hiranmay|M|h|c|golden
+Ishaan|M|h|m|lord
+Joy|M|h|m|victory (Bengali Jay)
+Pritam|M|h|c|beloved
+Ritam|M|h|m|truth
+Rishav|M|h|m|bull; best
+Shubhankar|M|h|c|doer of good
+Souvik|M|h|m|modern; popularly 'friend'
+Sayan|M|h|m|modern
+Abhirup|M|h|m|handsome
+Anusha|F|h|m|beautiful morning
+Brishti|F|h|m|rain (Bengali)
+Debolina|F|h|m|goddess (popularly)
+Ishani|F|h|m|Parvati
+Mohona|F|h|m|charming
+Oindrila|F|h|m|wife of Indra (popularly)
+Rimjhim|F|h|m|the patter of rain|S
+Sohini|F|h|m|beautiful; a raga|S
+Srijita|F|h|m|creative (popularly)
+Tithi|F|h|m|lunar day
+Urmi|F|h|m|wave
+Moumita|F|h|c|sweet (popularly)
+Ritwika|F|h|m|priestess
+# Marathi / Gujarati
+Aryan|M|h|m|noble
+Ojas|M|h|m|vigour
+Sairaj|M|h|m|Sai's kingdom
+Shounak|M|h|m|a sage
+Vedant|M|h|m|ultimate knowledge
+Tejas|M|h|m|radiance
+Gargee|F|h|m|the scholar Gargi
+Mrunal/Mrinal|U|h|m|lotus stalk
+Rujuta|F|h|m|honesty
+Sayali|F|h|m|a flower|S
+Gauri|F|h|m|Parvati
+Mahi|F|h|m|earth
+Dhairya|M|h|m|patience
+Hetvi|F|h|m|love
+Jinal|F|h|m|follower of the Jina
+Krupa|F|h|m|grace
+Parth|M|h|m|Arjuna
+Twisha|F|h|m|bright
+Vraj|M|h|m|Krishna's land
+Yug|M|h|m|era
+# Odia / Assamese / North-East
+Bikram|M|h|c|valour
+Jagannath|M|h|c|lord of the universe
+Lipsa|F|h|m|desire, longing
+Sambit|M|h|m|consciousness
+Subhashree|F|h|m|auspicious
+Bihu|U|h|m|the Assamese festival
+Hiranya|U|h|m|golden
+Jonali|F|h|m|moonlit (Assamese)
+Kangkan|M|h|m|bracelet (Assamese)
+Pallab|M|h|m|new leaves
+# Unisex modern
+Aryan|M|h|m|noble
+Arin|U|h|m|modern
+Kiran|U|h|c|ray of light
+Noor|U|m|m|light
+Ira|F|h|m|earth
+Ishaan|M|h|m|lord
+Neel|M|h|m|blue
+Ojasvi|U|h|m|radiant
+Rumi|U|m|m|the poet Rumi; from Rome
+Sahaj|U|hs|m|natural, easy
+Shiv|M|h|m|auspicious
+Tej|U|h|m|radiance
+Veda|F|h|m|knowledge
+Yuva|U|h|m|youth

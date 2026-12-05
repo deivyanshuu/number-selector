@@ -1,0 +1,63 @@
+# Words that make a name unsuitable for a person (checked against the name's Sanskrit form and spellings)
+# word|kind|reason      kind: X = never for a person, G = gamer / dark stage name only
+kamadeva|X|the god of desire
+kamdev|X|the god of desire
+kaamdev|X|the god of desire
+manmatha|X|the god of desire
+madana|X|desire, the god of love
+anaṅga|X|the god of desire
+ananga|X|the god of desire
+kandarpa|X|the god of desire
+smara|X|erotic love
+ratipati|X|husband of Rati (the god of desire)
+kāmadeva|X|the god of desire
+makaradhvaja|X|the god of desire
+puṣpabāṇa|X|the god of desire
+kusumāyudha|X|the god of desire
+kāmeśvara|X|lord of desire
+kāmukī|X|lustful
+kāmuka|X|lustful
+kāminī|X|amorous woman
+śṛṅgāra|X|erotic sentiment
+mṛtyu|G|death
+mrityu|G|death
+yama|G|god of death
+yamaraja|G|king of death
+yamarāja|G|king of death
+kāla|G|time, death
+kāḷa|G|death
+mahākāla|G|great time, death
+bhairava|G|terrible
+bhairavī|G|terrible
+rākṣasa|G|demon
+asura|G|demon
+daitya|G|demon
+piśāca|G|ghoul
+preta|G|ghost
+bhūta|G|ghost
+vetāla|G|vampire
+śmaśāna|G|cremation ground
+kapāla|G|skull
+caṇḍa|G|fierce
+caṇḍī|G|fierce goddess
+cāmuṇḍā|G|fierce goddess
+karāla|G|dreadful
+ghora|G|terrible
+ugra|G|fierce
+raudra|G|wrathful
+vināśa|G|destruction
+saṃhāra|G|destruction
+pralaya|G|dissolution of the world
+tāṇḍava|G|the dance of destruction
+viṣa|G|poison
+hālāhala|G|poison
+rāvaṇa|G|the demon king
+kaṃsa|G|the tyrant Kamsa
+duryodhana|G|the Kaurava prince
+śakuni|G|the deceiver
+mahiṣa|G|buffalo demon
+narakāsura|G|demon
+hiraṇyakaśipu|G|demon king
+kāmin|X|lustful
+kāmī|X|lustful
+bandhana|G|bondage

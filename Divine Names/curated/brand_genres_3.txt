@@ -1,0 +1,61 @@
+# Fashion, jewellery & textiles
+Clothing boutique | Drape & Dhaga, Silk Route Boutique, Kurta Kahani, The Loom Room, Libaas | Drape, Dhaga, Silk, Kurta, Loom, Libaas | Boutique, Kahani, Room, Studio, House
+Saree shop | Saree Sansar, Pallu Palace, Six Yard Stories, Banarasi Bazaar | Saree, Pallu, Banarasi, Kanjivaram | Sansar, Palace, Stories, Bazaar
+Jewellery | Swarna Sutra, Moti Mahal Jewels, Kundan Kala, Gold Gully, Navratna House | Swarna, Moti, Kundan, Gold, Navratna, Heera | Sutra, Jewels, Kala, House, Mahal
+Fashion designer label | Atelier Aanya, Threadline, Seam & Story, Ekta Couture | Thread, Seam, Atelier, Couture | Line, Story, Label, Studio
+Footwear | Sole Story, Juti Junction, Kolhapuri Co, Step Style | Sole, Juti, Kolhapuri, Step | Story, Junction, Co, Style
+Handloom / weaving | Charkha Collective, Hathkargha, Weave Wala, Khadi Kraft | Charkha, Weave, Khadi, Loom | Collective, Wala, Kraft
+Streetwear / sneakers | Gully Gear, Hype Haveli, Kick Culture, Drip Desi | Gully, Hype, Kick, Drip | Gear, Haveli, Culture, Desi
+# Business, tech & professional services
+Software / IT company | Code Sutra, Byteloom, Nexa Labs, Cloud Chakra, Logic Lotus | Code, Byte, Cloud, Logic, Nexa, Data | Sutra, Loom, Labs, Chakra, Systems, Tech
+Startup (general) | Ankur Ventures, Udaan Labs, Nava Works, Kalpa Co | Ankur, Udaan, Nava, Kalpa, Spark | Ventures, Labs, Works, Co
+Digital marketing agency | Click Kraft, Buzz Bazaar, Reach Rocket, Brand Bandhan | Click, Buzz, Reach, Brand, Viral | Kraft, Bazaar, Rocket, Bandhan, Media
+Chartered accountant / tax | Ledger Lane, Tax Mitra, Balance Sheet Co, Hisaab Kitaab | Ledger, Tax, Balance, Hisaab | Lane, Mitra, Co, Associates
+Lawyer / legal firm | Nyaya Associates, Law Lantern, Vidhi Chambers, Justice Junction | Nyaya, Law, Vidhi, Justice | Associates, Lantern, Chambers, Legal
+Real estate | Ghar Dwar Realty, Key & Keys, Nest Finder, Bhoomi Estates | Ghar, Key, Nest, Bhoomi, Plot | Realty, Finder, Estates, Homes
+Architect | Space Shilpa, Blueprint Bhavan, Line & Light, Vastu Shilpi | Space, Blueprint, Line, Shilpa | Bhavan, Studio, Architects, Design
+Consulting | Clear Path Consulting, Margdarshak, Insight Ashram, Strategy Sutra | Path, Marg, Insight, Strategy | Consulting, Darshak, Ashram, Sutra
+Event management | Utsav Events, Celebration Co, Mehfil Makers, Shaadi Sutra | Utsav, Mehfil, Shaadi, Celebration | Events, Makers, Sutra, Co
+Wedding planner | Phere Planners, Mandap Magic, Vows & Varmala, Baraat Bureau | Phere, Mandap, Vows, Baraat | Planners, Magic, Bureau, Co
+Travel agency | Yatra Yogi, Safar Studio, Ghoomo India, Trip Tantra | Yatra, Safar, Ghoomo, Trip | Yogi, Studio, Tantra, Tours
+Courier & logistics | Dak Express, Parcel Pandit, Swift Seva, Doorstep Dost | Dak, Parcel, Swift, Doorstep | Express, Pandit, Seva, Dost
+Printing & stationery | Chhapa Khana, Ink Spot Press, Paper Patang, Print Pothi | Chhapa, Ink, Paper, Print | Khana, Press, Patang, Pothi
+Mobile repair | Phone Doctor, Screen Saviour, Mobile Mistri, Chip Clinic | Phone, Screen, Mobile, Chip | Doctor, Saviour, Mistri, Clinic
+Computer repair | Byte Fix, PC Pandit, Laptop Lab, Motherboard Mechanic | Byte, PC, Laptop, Motherboard | Fix, Pandit, Lab, Mechanic
+# Retail & shops
+Grocery / kirana | Kirana King, Daily Needs Bhandar, Annapurna Stores, Sabzi Mandi | Kirana, Daily, Annapurna, Sabzi | King, Bhandar, Stores, Mart
+Hardware store | Nut & Bolt, Hardware Hub, Tool Ghar, Fix It Stores | Nut, Bolt, Tool, Fix | Hub, Ghar, Stores
+Bookshop | Pothi Ghar, Page Turner, Kitab Kona, The Reading Room | Pothi, Page, Kitab, Reading | Ghar, Turner, Kona, Room
+Toy shop | Khilona Ghar, Toy Tree, Play Pitara, Fun Bazaar | Khilona, Toy, Play, Fun | Ghar, Tree, Pitara, Bazaar
+Florist | Phool Wala, Petal Post, Bloom Bagh, Gajra & Garland | Phool, Petal, Bloom, Gajra | Wala, Post, Bagh, Garland
+Gift shop | Uphaar, Gift Gully, Surprise Sandook, Little Joys | Uphaar, Gift, Surprise, Joy | Gully, Sandook, Store
+Pet shop / pet care | Paw Palace, Pet Pyaar, Tail Waggers, Furry Friends | Paw, Pet, Tail, Furry | Palace, Pyaar, Waggers, Friends
+Optician | Nazar Opticals, Clear Vision, Spectacle Spot, Eye Q | Nazar, Vision, Spectacle, Eye | Opticals, Spot, Q
+Organic / farm produce | Mitti Se, Farm Fresh Folks, Khet Ka Khazana, Green Basket | Mitti, Farm, Khet, Green | Se, Folks, Khazana, Basket
+# Crafts, home & lifestyle
+Pottery / ceramics | Mitti Mahal, Clay Kaarigar, Wheel & Kiln, Kumhar Kala | Mitti, Clay, Kiln, Kumhar | Mahal, Kaarigar, Kala, Studio
+Candles & home fragrance | Diya Dreams, Wick & Wax, Scent Sutra, Agar Aroma | Diya, Wick, Scent, Agar | Dreams, Wax, Sutra, Aroma
+Handicrafts | Hast Shilp, Kaarigar Collective, Craft Kahani, Desi Dastkari | Hast, Kaarigar, Craft, Dastkari | Shilp, Collective, Kahani
+Home decor | Ghar Sajao, Nook & Niche, Jharokha Living, Decor Dhara | Ghar, Nook, Jharokha, Decor | Sajao, Living, Dhara, Studio
+Plants & nursery | Patta Patti, Green Gully, Leafy Lane, Ankur Nursery | Patta, Green, Leafy, Ankur | Gully, Lane, Nursery
+DIY / makers channel | Jugaad Lab, Maker Mistri, Build Baba, Fix It Fauji | Jugaad, Maker, Build, Fix | Lab, Mistri, Baba, Fauji
+# Sports
+Cricket coach / academy | Cover Drive Academy, Yorker Yard, Willow Warriors, Pitch Perfect | Cover, Yorker, Willow, Pitch, Bat | Academy, Yard, Warriors, Club
+Football club | Gully Goals, Kick Off FC, Dribble Dynamos, Net Busters | Goal, Kick, Dribble, Net | FC, United, Dynamos, Club
+Martial arts | Dojo Dhara, Kalari Kshetra, Iron Fist Academy, Shaolin Shala | Dojo, Kalari, Fist, Kick | Dhara, Kshetra, Academy, Shala
+Swimming coach | Splash Shala, Lap Lords, Aqua Academy, Tairaki | Splash, Lap, Aqua, Wave | Shala, Lords, Academy
+Running / marathon club | Stride Squad, Daud Club, Pace Pathik, Mile Makers | Stride, Daud, Pace, Mile | Squad, Club, Pathik, Makers
+Wrestling / kushti | Akhada, Dangal Dham, Pehlwan Ghar, Mitti Ke Sher | Akhada, Dangal, Pehlwan, Sher | Dham, Ghar, Club
+# Agriculture & rural
+Dairy | Doodh Dhara, Gau Seva Dairy, Creamy Kamdhenu, Malai Farms | Doodh, Gau, Malai, Ghee | Dhara, Dairy, Farms
+Farm / agri brand | Khet Khalihan, Annadata Agro, Beej Bhandar, Harvest Haat | Khet, Annadata, Beej, Harvest | Khalihan, Agro, Bhandar, Haat
+Tractor & farm equipment repair | Hal Mistri, Tractor Doctor, Plough Point | Hal, Tractor, Plough | Mistri, Doctor, Point
+Beekeeping / honey | Madhu Makkhi, Hive & Honey, Shahad Shala | Madhu, Hive, Shahad | Makkhi, Honey, Shala
+# Beauty & personal care products
+Skincare brand | Tvacha, Glow Mantra, Ubtan Co, Kumkumadi Labs | Tvacha, Glow, Ubtan, Kesar | Mantra, Co, Labs
+Hair care | Kesh Kanti, Tress Tales, Jatayu Oils, Mane Matters | Kesh, Tress, Mane, Amla | Kanti, Tales, Oils, Matters
+Perfume / attar | Itr Mahal, Attar Aangan, Khushboo Kraft, Mitti Attar | Itr, Attar, Khushboo, Gulab | Mahal, Aangan, Kraft
+# Charity & social work
+NGO | Sahyog, Ummeed Foundation, Seva Setu, Haath Badhao, Roshni Trust | Sahyog, Ummeed, Seva, Roshni | Foundation, Setu, Trust
+Animal rescue | Paws & Prayers, Jeev Daya, Second Chance Shelter | Paws, Jeev, Chance | Prayers, Daya, Shelter
+Environmental group | Hara Bhara, Green Gram, Tree Tribe, Neer Nirmal | Hara, Green, Tree, Neer | Bhara, Gram, Tribe, Nirmal

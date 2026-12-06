@@ -683,7 +683,7 @@ details.kbd .kb { font-size: 13.5px; }
         <p class="note">The name directory has one entry per name. Ishaan, Ishan, Eshaan and Eeshan are one name with four spellings, so they share one card. A name spelt the same way with a different meaning, or for the other gender, has its own card. Each name carries its categories: personal name, stage or screen name, gamer tag, devotional name. Names that suit no person (the god of desire, “lustful”, demons, death) are not personal names. Some of them are gamer tags. Full names disguised as first names (Kirtivarma, Rayadevaraya) and long, rare forms are left out of personal names.</p>
         <p class="note">Styles: <b>Modern</b> means names families give today in any community (Ishaan, Sana, Aarav, Zoya, Gurleen). <b>Classic</b> means known and still used, but older in feel. <b>Traditional</b> means names from the sacred lists that are rarely given today.</p>
         <p class="note">Every spelling goes through the checks from your notes and your own sound ratings: first alphabet, the three start checks, compounds, sounds, multiplication (same letter twice in a row) and letter counts. Only first-name and full-name compounds are used. A spelling with a ✕ is left out, unless you ask to see it. Names are ranked on the compound being exactly on a master, the same single digit as a master, compound verdicts from your notes, your sound ratings and fewer cautions (!). Under “Most used today”, how many families use the name comes first.</p>
-        <p class="note">Small spelling changes are the ones families already use in India (aa / a, ee / i, oo / u, th / t, w / v, x / ksh, a final a). The first letter never changes. Doubling a vowel puts a letter twice in a row, so the multiplication rule from your notes still applies.</p>
+        <p class="note">Small spelling changes are the ones families already use in India (aa / a, ee / i, oo / u, th / t, w / v, x / ksh, a final a). The first letter never changes. Doubling a vowel puts a letter twice in a row, so the multiplication rules from your notes still apply, and no letter may come twice in a row in the first 5 places.</p>
         <p class="note">Your corrections are saved with your account: ★ shortlist, hidden names and a name's categories (“Category” on a card).</p>
       </details>
     </div>
@@ -699,7 +699,7 @@ details.kbd .kb { font-size: 13.5px; }
         </div>
       </div>
       <div class="fopts">
-        <label class="check"><input type="checkbox" id="cxDbl" checked> Allow a doubled letter (Ritika → Rittika). The multiplication rules from your notes still apply.</label>
+        <label class="check"><input type="checkbox" id="cxDbl" checked> Allow a doubled letter after the 5th place (Deivyanshu → Deivyanshuu). Never in the first 5 places; the multiplication rules from your notes still apply.</label>
         <label class="check"><input type="checkbox" id="cxLoose" checked> Allow close sounds too (i → ei, iya → ia, ch → chh, uu at the end, Arjun ↔ Arjuna)</label>
         <label class="check"><input type="checkbox" id="cxFirst"> Let the first letter change (Xitij → Kshitij, Phalguni → Falguni)</label>
       </div>
@@ -727,7 +727,8 @@ details.kbd .kb { font-size: 13.5px; }
       <div id="cxOut" class="fout"></div>
       <div id="cxSimOut" class="fout"></div>
       <details class="fdet"><summary>How the correction works</summary>
-        <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). One, two and three changes are tried together. The first letter stays unless you allow it to change.</p>
+        <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). Silent letters are tried too: an H before R at the start (Rithik → Hrithik), Rh (Ria → Rhia) and, with close sounds on, a final h (Siya → Siyah). One, two and three changes are tried together. The first letter stays unless you allow it to change; a silent H or Rh may always be added. Spellings no family would write are left out: a letter twice in a row in the first 5 places, three vowels in a row (Hreieta), a silent H together with ei.</p>
+        <p class="note">Name dasha: the running alphabet of the full name is worked out at the person's age (from the date of birth). A favourable letter running now adds 4 to the score, a mixed one takes away 1, a challenging one (C, H, L, O, Q) takes away 6. The next letter counts half of that when it starts within 5 years, a fifth otherwise. Among the middle-name options the one that gives the better dasha is picked.</p>
         <p class="note">Score: the same as the Name finder. A compound exactly on a master number adds 8, on the same single digit 4. Compound verdicts from your notes add 3 or take away 2 or 6. Your two-letter pair ratings add up. Each ✕ takes away 10 and each ! takes away 1.5. Spellings that need more changes rank a little lower.</p>
         <p class="note">Similar names: names from the name lists that share at least four sounds in a row with the name (Anshul, Anshuman and Priyansh share “ansh” with Piyanshu), plus a few made from that shared part with a common ending, marked invented. Each is scored the same way, with its own best spelling.</p>
       </details>
@@ -3736,6 +3737,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const c = r.c, n = CHALDEAN[c], dbl = c.repeat(r.k), early = r.at + r.k - 1 <= 12;
       const where = " In " + r.w + ", place " + r.at + (early ? " (inside the first 12 places; multiplying after the 12th placement is safer)." : " (after the 12th placement, which is safer).") + (dob ? (inGrid(n) ? " " + n + " is present in the DOB grid, so the effect is more pronounced." : " " + n + " is missing in the DOB grid, so the effect is milder.") : "");
       const tl = dbl + " in " + r.w;
+      // your rule: no letter twice in a row anywhere in the first 5 places of the name, Aa included
+      if (r.at <= 5) add("bad", tl + ": doubled in the first 5 places", "No double letters at the start of the name: the first 5 places are a big NO." + where, "first 5 places");
       if (r.first && c !== "A") add("bad", tl + ": first letter multiplied", "Do NOT multiply the first letter of the name, except \"Aa\"." + where, "first letter");
       if (isMB(n) && c !== "A") add("bad", tl + ": letter of your " + (n === P.M && n === P.B ? "Mulank and Bhagyank" : n === P.M ? "Mulank" : "Bhagyank") + " (" + n + ")", "NEVER multiply BN/DN letters." + where, "multiply");
       if ("MNPS".includes(c)) add("bad", tl + ": karmic letter", { M: "We do not multiply M, ever.", N: "N: absolutely not.", P: "P is karmic (16) and an 8 letter.", S: "S is varjit, only in very rare cases." }[c] + where, "karmic");
@@ -3754,6 +3757,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       else if (c === "C") add("good", tl, "CC (33) is the Laxmi lock: positive, but excessive C is avoided; handle sensitively." + where, "Laxmi");
       else if (c === "G") add("good", tl, "GG (33): positive." + where, "GG");
       else if (c === "K") add("good", tl, "KK: K is the angel letter, one of the safest to multiply." + where, "angel");
+      else if (c === "A" && r.at <= 5) { /* the first-5 rule above decides */ }
       else if (c === "A") add(isMB(1) && !r.first ? "warn" : "good", tl, "AA: very positive" + (r.first ? "; Aa is the one allowed first-letter multiplication." : ".") + (isMB(1) && !r.first ? " But 1 is your Mulank/Bhagyank, and BN/DN letters are not multiplied." : "") + where, "AA");
       else if (c === "B") add("ok", tl, "BB: neutral." + where, "B");
       else if ("UVW".includes(c)) add("warn", tl, "6 letters are gentle and can be multiplied, but prefer uw / vu / wv over uu / vv / ww (\"Gauwri\", not \"Gauuri\")." + (c === "V" ? " VV enhances self-confidence." : "") + where, "Gauwri");
@@ -5112,14 +5116,18 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     ["ph", "f", 1], ["f", "ph", 2], ["q", "k", 1], ["au", "ou", 1], ["ou", "au", 1], ["shr", "sr", 1], ["sr", "shr", 1],
     ["ai", "ay", 1, "end"], ["ay", "ai", 1, "end"], ["ay", "ey", 2, "end"], ["ey", "ay", 2, "end"], ["uu", "u", 1],
   ];
-  const CX_LOOSE = [["iya", "ia", 2], ["ia", "iya", 2], ["i", "ei", 3], ["ei", "i", 2], ["u", "uu", 2, "end"], ["ch", "chh", 2], ["chh", "ch", 2]];
+  // silent letters: the H of Hrithik and Rhea, the h of a final -ah; the first letter may change for these
+  const CX_SILENT = [["r", "hr", 2, "start"], ["hr", "r", 1, "start"], ["r", "rh", 2, "start"], ["rh", "r", 1, "start"], ["ah", "a", 1, "end"]];
+  const CX_LOOSE = [["a", "ah", 3, "end"], ["iya", "ia", 2], ["ia", "iya", 2], ["i", "ei", 3], ["ei", "i", 2], ["u", "uu", 2, "end"], ["ch", "chh", 2], ["chh", "ch", 2]];
   const isV = (ch) => !!ch && "aeiou".includes(ch);
   function cxOnce(s, o) {
     const out = [];
-    (o.loose ? CX_RULES.concat(CX_LOOSE) : CX_RULES).forEach(([a, b, tier, where]) => {
+    (o.loose ? CX_RULES.concat(CX_SILENT, CX_LOOSE) : CX_RULES.concat(CX_SILENT)).forEach(([a, b, tier, where]) => {
       for (let i = s.indexOf(a); i >= 0; i = s.indexOf(a, i + 1)) {
         if (where === "end" && i + a.length !== s.length) continue;
-        if (i === 0 && a[0] !== b[0] && !o.first) continue;
+        if (where === "start" && (i !== 0 || !isV(s[a.length]))) continue;   // Hr / Rh only before a vowel: Hrithik, Rhea
+        if (i === 0 && a[0] !== b[0] && !o.first && where !== "start") continue;
+        if (b === "ah" && !/[^aeiouh]a$/.test(s)) continue;
         if (a.length === 1 && isV(a)) {
           if (s[i - 1] === a || s[i + 1] === a) continue;                       // part of aa, ee, oo
           if (b === "ei") { if (i === 0 || isV(s[i - 1]) || isV(s[i + 1]) || s.includes("ei")) continue; }   // one ei at most
@@ -5148,7 +5156,12 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (/[^aeiouyh]a$/.test(s) && s.length >= 5) out.push([s.slice(0, -1), { lab: "final a dropped", tier: 2 }]);
     }
     const nd = (t) => (t.match(/aa|ee|oo|uu/g) || []).length;
-    return out.filter(([t]) => !/(.)\1\1/.test(t) && nd(t) <= o.nd0 + 2 && t.length <= o.len0 + 4 && !RUDE.test(t));
+    return out.filter(([t]) => cxSayable(t) && nd(t) <= o.nd0 + 2 && t.length <= o.len0 + 4 && !RUDE.test(t));
+  }
+  // a spelling a family would write: no letter twice in a row in the first 5 places (your rule), no three
+  // vowels in a row (Hreieta), no letter three times in a row, one silent h at most, one ei at most
+  function cxSayable(t) {
+    return !/(.)\1/.test(t.slice(0, 6)) && !/(.)\1\1/.test(t) && !/[aeiou]{3}/.test(t) && !/^(hr|rh).*(ah$|ei)/.test(t) && !/ei.*ei/.test(t);
   }
   // the person card's name, date of birth and masters; only the first name changes
   function cxCtx() {
@@ -5177,7 +5190,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     }
     const k = {
       base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF.length ? tF : P.masters.slice(), mastL: tL.length ? tL : P.masters.slice(), exact: hasT, showFlags: true,
-      needFirst: false, needOn: () => true, repeatOk: () => true, tails, word, rest, sur, mids, tF, tL, hasT, only: hasT && $("cxOnly").checked, memo: new Map(),
+      needFirst: false, needOn: () => true, repeatOk: () => true, age: P.ageObj ? P.ageObj.age : null, tails, word, rest, sur, mids, tF, tL, hasT, only: hasT && $("cxOnly").checked, memo: new Map(),
     };
     return k;
   }
@@ -5190,15 +5203,27 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const r = evalSpelling(cap(low), tails, k);
       // a full name that reaches the target comes first, then the score
       const okF = !k.tF.length || masterHits(r.fc, k.tF, true).lvl === 2;
-      const fits = r.fits.map((f) => Object.assign({}, f, { okL: !k.tL.length || masterHits(f.fullC, k.tL, true).lvl === 2 }));
-      fits.sort((a, b) => b.okL - a.okL || b.score - a.score);
+      const fits = r.fits.map((f) => Object.assign({}, f, { okL: !k.tL.length || masterHits(f.fullC, k.tL, true).lvl === 2, ds: cxDasha(f.full, k.age) }));
+      fits.sort((a, b) => b.okL - a.okL || (b.score + b.ds.pts) - (a.score + a.ds.pts));
       const b = fits[0];
       const tl = tails.find((t) => (t.t ? cap(low) + " " + t.t : cap(low)) === b.full) || {};
-      v = { low, s: cap(low), r, b, full: b.full, score: b.score, bad: b.t.bad, warn: b.t.warn, okF, okL: b.okL, reach: okF && b.okL, tail: tl,
+      v = { low, s: cap(low), r, b, full: b.full, nscore: b.score, ds: b.ds, score: b.score + b.ds.pts, bad: b.t.bad, warn: b.t.warn, okF, okL: b.okL, reach: okF && b.okL, tail: tl,
         tb: (k.tF.length ? (okF ? 25 : 0) : 0) + (k.tL.length ? (b.okL ? 25 : 0) : 0) };
       k.memo.set(mk, v);
     }
     return v;
+  }
+  // the running alphabet (name dasha) of the full name at the person's age, and the one after it: a favourable
+  // one now adds, a challenging one now takes away; the next one counts half when it starts within 5 years
+  const CX_DV = { good: 4, ok: 0, warn: -1, bad: -6 };
+  function cxDasha(full, age) {
+    const r = age == null ? null : dashaPeriods(full, age, false);
+    const cur = r && r.periods.find((p) => age >= p.start && age < p.end);
+    if (!cur) return { pts: 0 };
+    const nx = r.periods[r.periods.indexOf(cur) + 1];
+    const val = (p) => p && RUN[p.l] ? CX_DV[RUN[p.l][0]] : 0;
+    const left = cur.end - age, soon = nx && left < 5;
+    return { cur, nx, left, pts: val(cur) + (nx ? (soon ? 0.5 : 0.2) * val(nx) : 0) };
   }
   const cxRank = (v) => v.score - 1.2 * (v.cost || 0) + (v.tb || 0);
   // runs the evaluations in slices so the page stays responsive
@@ -5263,7 +5288,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const ends = g ? CX_ENDS[g] : CX_ENDS.M.concat(CX_ENDS.F);
     parts.filter((p) => p.length >= 3 && skey(p).length >= 3).forEach((p) => ends.forEach((e) => {
       let w = isV(p[p.length - 1]) && isV(e[0]) ? p.slice(0, -1) + e : p + e;
-      if (w.length < 4 || w.length > 9 || RUDE.test(w) || !smooth(w) || /(.)\1\1/.test(w) || !/^[^aeiou]?[^aeiou]?[aeiou]/.test(w)) return;
+      if (w.length < 4 || w.length > 9 || RUDE.test(w) || !smooth(w) || !cxSayable(w) || !/^[^aeiou]?[^aeiou]?[aeiou]/.test(w)) return;
       if (/[^aeiou][^aeiou]$/.test(w) && !/(sh|nsh|ksh|nt|nk|nd|rsh|rth|sht)$/.test(w)) return;
       if (!out.has(w)) out.set(w, p);
     }));
@@ -5404,12 +5429,22 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     vl.append(vdPill(v.b.sc < 0 ? "bad" : v.b.sc > 0 ? "good" : "ok", "Sound " + (v.b.sc > 0 ? "+" : "") + v.b.sc), vdPill(v.bad ? "bad" : v.warn ? "warn" : "good", v.bad + " ✕ · " + v.warn + " !"));
     if (k.tF.length) vl.appendChild(vdPill(v.okF ? "good" : "bad", "First name target " + k.tF.join("/") + (v.okF ? " ✓" : " ✗")));
     if (k.tL.length) vl.appendChild(vdPill(v.okL ? "good" : "bad", "Full name target " + k.tL.join("/") + (v.okL ? " ✓" : " ✗")));
+    if (v.ds && v.ds.cur) {
+      const rv = (l) => RUN[l] ? RUN[l][0] : "ok", lab = { good: "favourable", warn: "mixed", bad: "challenging", ok: "neutral" };
+      const p = vdPill(rv(v.ds.cur.l), "Dasha now " + v.ds.cur.l);
+      p.title = (RUN[v.ds.cur.l] || [, ""])[1];
+      vl.appendChild(p);
+    }
     const sc = el("span", "cxscore", "Score " + fmtS(v.score));
     if (!opt.orig) { const d = v.score - base.score; sc.appendChild(el("span", d > 0 ? "up" : d < 0 ? "down" : "", " (" + (d > 0 ? "+" : "") + fmtS(d) + ")")); }
     vl.appendChild(sc);
     bx.appendChild(vl);
     if (v.tail && v.tail.mid) bx.appendChild(el("div", "fmeta", "Middle name: " + v.tail.mid + (v.tail.from ? " (" + v.tail.from + " respelt, same sound)" : "")));
     else if (k.mids && k.mids.length && v.tail && v.tail.t === k.sur && k.rest !== k.sur) bx.appendChild(el("div", "fmeta", "Without a middle name"));
+    if (v.ds && v.ds.cur) {
+      const d = v.ds, lab = (l) => l + " (" + ({ good: "favourable", warn: "mixed", bad: "challenging", ok: "neutral" }[RUN[l] ? RUN[l][0] : "ok"]) + ")";
+      bx.appendChild(el("div", "fmeta", "Name dasha at age " + fmtAge(k.age) + ": " + lab(d.cur.l) + " until " + fmtAge(d.cur.end) + (d.nx ? ", then " + lab(d.nx.l) + " for " + d.nx.yrs + " yr" + (d.nx.yrs > 1 ? "s" : "") : "") + " · " + (d.pts > 0 ? "+" : "") + fmtS(d.pts) + " in the score"));
+    }
     if (v.edits && v.edits.length) bx.appendChild(el("div", "fmeta", (opt.sim ? "Its spelling: " : "Changes: ") + v.edits.map((e) => e.lab).join(", ") + (v.edits.some((e) => e.tier > 1) ? " (close sound)" : "")));
     if (!opt.orig) bx.appendChild(cxDiff(v, base, k, opt.sim));
     card.appendChild(bx);

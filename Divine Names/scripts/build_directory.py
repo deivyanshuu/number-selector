@@ -404,6 +404,18 @@ def guess_comm(w):
     pr = math.exp(mx) / sum(math.exp(v) for v in sc.values()) if mx > -700 else 1.0
     z = sum(math.exp(v - mx) for v in sc.values())
     return best if 1 / z >= 0.97 else None
+INDIC_ORG = ("sanskrit", "hindi", "indic", "tamil", "telugu", "bengali", "punjabi", "gujarati", "marathi")
+MUSLIM_ORG = ("arabic", "persian", "urdu", "turkish")
+RUDE_REG = re.compile(r"fuck|shit|cunt|porn|nazi|hitler|slut|whore|piss|sex|bitch|bastard|satan|lucifer|devil|"
+                      r"cocaine|heroin|weed|vodka|whisk|beer|gun|bomb|kill|^ass|ass$|^dick|^cock|^poo|^pee|^fart")
+# words that are never a person's name on their own (God's name, a faith, a title)
+NOT_NAMES = {"allah", "allahu", "muslim", "muslima", "islam", "quran", "bab", "babu", "baba", "bibi", "begum", "sahib",
+             "god", "jesus", "christ", "hindu", "sikh", "khalsa", "guru", "rabbi", "imam", "mullah", "sheikh", "sultan",
+             "lord", "saint", "prophet", "yhwh", "jehovah", "yahweh", "elohim", "satan", "lucifer"}
+def plausible(k):
+    """a rarely given name: no rude word, sayable, not too long"""
+    return (k not in NOT_NAMES and not RUDE_REG.search(k) and re.search(r"[aeiouy]", k) and not re.search(r"(.)", k)
+            and not re.search(r"[^aeiouy]{4}", k) and syllables(k) <= 4)
 reg_added = 0
 reg_by_norm = {}
 for k, v in sorted(USAGE.items(), key=lambda kv: -max(kv[1].get("M", 0), kv[1].get("F", 0))):
@@ -411,9 +423,14 @@ for k, v in sorted(USAGE.items(), key=lambda kv: -max(kv[1].get("M", 0), kv[1].g
         continue
     for g in ("M", "F"):
         c, other = v.get(g, 0), v.get("F" if g == "M" else "M", 0)
-        # Indian names are rarer abroad: 5 babies are enough when the spelling is a known Indian name
-        if c < (5 if k in IND_SP else 10) or c * 3 < other:
+        # Indian and Muslim names are rarer abroad: 3 babies are enough for them, 5 for any other name
+        if c < 3 or c * 3 < other:
             continue
+        if c < 5 or (c < 10 and k not in IND_SP):
+            org0 = ((WMEAN.get(k) or {}).get("origin") or "").lower()
+            indian = k in IND_SP or org0 in INDIC_ORG or org0 in MUSLIM_ORG or (not org0 and guess_comm(k) in ("h", "m", "s"))
+            if (c < 5 and not indian) or not plausible(k):
+                continue
         sp = [k.capitalize()]
         if find(sp, g):
             n = find(sp, g)
@@ -423,9 +440,9 @@ for k, v in sorted(USAGE.items(), key=lambda kv: -max(kv[1].get("M", 0), kv[1].g
             continue
         wm = WMEAN.get(k) or {}
         org = (wm.get("origin") or "").lower()
-        if org in ("arabic", "persian", "urdu", "turkish"):
+        if org in MUSLIM_ORG:
             comm = {"m"}
-        elif org in ("sanskrit", "hindi", "indic", "tamil", "telugu", "bengali", "punjabi", "gujarati", "marathi") or k in IND_SP:
+        elif org in INDIC_ORG or k in IND_SP:
             comm = {"s", "h"} if SIKH_END.search(k) else {"h"}
         elif SIKH_END.search(k) and org in ("", "none"):
             comm = {"s"}
@@ -449,6 +466,40 @@ for k, v in sorted(USAGE.items(), key=lambda kv: -max(kv[1].get("M", 0), kv[1].g
         reg_by_norm[key] = n
         reg_added += 1
 print(f"register names added: {reg_added}")
+
+# ---------------------------------------------------------------- 3c. given names recorded in Wiktionary
+# Names that Wiktionary lists as a given name in an Indian, Muslim, Jewish or Parsi tradition, with no baby counts
+# (Stuti, Savyasachi, Afsaneh). Biblical, Greek and Latin entries are left out: mostly people of old texts.
+WRAW = json.load(open(os.path.join(WORK, "world_names_raw.json"), encoding="utf-8"))
+WK_LANG = {"Arabic", "Sanskrit", "Hebrew", "Persian", "Malayalam", "Hindi", "Telugu", "Tamil", "Turkish", "Bengali",
+           "Gujarati", "India", "Marathi", "Punjabi", "Urdu", "Hindustani", "Nepali", "Odia", "Iranian Persian",
+           "Kannada", "Assamese"}
+WK_COMM = {"hindu": "h", "muslim": "m", "sikh": "s", "christian": "c", "jewish": "e", "parsi": "p"}
+wk_added = 0
+for x in WRAW:
+    g = x.get("g")
+    if g not in ("M", "F") or x.get("lang") not in WK_LANG or "given name" not in (x.get("gloss") or ""):
+        continue
+    sp = [s0 for s0 in x.get("sp") or [] if re.fullmatch(r"[A-Z][a-z]{2,13}", s0)][:6]
+    if not sp or not plausible(sp[0].lower()) or syllables(sp[0]) < 2 or re.match(r"[^aeiouy][^aeiouyhrlvw]", sp[0].lower()):
+        continue
+    # a spelling that is mostly the other gender's name abroad (Karen for a boy) would confuse
+    if max(total(s0, "F" if g == "M" else "M") for s0 in sp) >= 50:
+        continue
+    if find(sp, g):
+        continue
+    if avoid_kind(sp[0].lower(), sp):
+        continue
+    comm = {WK_COMM[c0] for c0 in x.get("comm") or [] if c0 in WK_COMM} or {"w"}
+    if x.get("lang") in ("Hebrew",):
+        comm = {"e", "c"}
+    n = Name(sp, g)
+    n.comm, n.cats, n.usage, n.style = comm, {"P", "S"}, 0, "c"
+    n.meaning = clip(x.get("m") or "", 120)
+    n.src = "Given name recorded in Wiktionary (%s)" % x.get("lang")
+    register(n)
+    wk_added += 1
+print(f"wiktionary given names added: {wk_added}")
 
 # ---------------------------------------------------------------- 4. tidy and write
 # dictionary glosses carry grammar notes and odd senses ("a mare,, Sch."): keep only plain senses

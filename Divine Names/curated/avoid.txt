@@ -67,3 +67,20 @@ upadhyaya|X|a title and surname (teacher), not a first name
 upakāra|X|a word (help, favour), not a name
 upakaara|X|a word (help, favour), not a name
 upakara|X|a word (help, favour), not a name
+# words in the baby registers that are not names to offer (days, places, objects)
+monday|X|a day of the week
+tuesday|X|a day of the week
+wednesday|X|a day of the week
+thursday|X|a day of the week
+friday|X|a day of the week
+saturday|X|a day of the week
+sunday|X|a day of the week
+malaysia|X|a country
+mecca|X|a holy city
+madinah|X|a holy city
+america|X|a country
+africa|X|a continent
+england|X|a country
+canada|X|a country
+egypt|X|a country
+bugsy|X|a nickname

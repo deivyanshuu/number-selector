@@ -1,0 +1,237 @@
+# Regional Indian names in use (Bengali, Odia, Assamese, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati),
+# added 2026-12-06. Format: see README.md
+# Bengali / Odia / Assamese girls
+Aatreyee/Atreyi|F|h|m|a river of Bengal
+Adwitiya|F|h|m|unique, one without a second
+Agnimitra|F|h|c|friend of fire
+Ahona|F|h|m|first light of day
+Aindrila|F|h|c|daughter of Indra
+Anindita|F|h|c|flawless, beyond reproach
+Anusree|F|h|m|beautiful, of Lakshmi (popularly)
+Ashmita|F|h|m|very tough, rock-born
+Bandita|F|h|c|worshipped
+Barnali|F|h|c|colourful
+Basabdatta|F|h|c|given by Indra
+Bidisha|F|h|c|a direction; an ancient city
+Bijaya|F|h|c|victory; Durga
+Bipasha|F|h|c|a river (the Beas)
+Bornali/Barnali|F|h|c|colourful
+Barasha|F|h|m|rain (Assamese)
+Chaiti|F|h|c|born in Chaitra
+Chandreyee|F|h|m|moonlit (popularly)
+Chandrima|F|h|c|moon
+Chayanika|F|h|c|an anthology, a collection
+Debarati|F|h|c|a devotee of the gods
+Debasmita|F|h|m|with a divine smile
+Debjani|F|h|c|known by the gods
+Dikshita|F|h|m|initiated
+Dipannita|F|h|m|lit by lamps
+Dipshikha|F|h|c|flame of a lamp
+Dola|F|h|c|a swing
+Durba|F|h|c|sacred grass
+Itishree|F|h|m|beauty of the end (popularly)
+Junali|F|h|m|moonlight (Assamese)
+Kaberi|F|h|c|the Kaveri river
+Kakoli|F|h|c|the call of a bird
+Koel|F|h|c|cuckoo
+Labanya|F|h|c|grace, beauty
+Madhusmita|F|h|m|sweet smile
+Mahua|F|h|c|a flowering tree
+Mohor|F|h|m|gold coin
+Mou|F|h|c|honey
+Mridusmita|F|h|m|gentle smile
+Nabanita|F|h|c|fresh butter; ever new
+Nibedita/Nivedita|F|h|c|dedicated
+Nilanjana|F|h|c|blue-eyed; dark
+Pallabi|F|h|c|new leaves
+Paromita|F|h|c|perfection
+Payel|F|h|c|anklet
+Piyali|F|h|c|a tree
+Poulomi|F|h|c|wife of Indra
+Pragyan|F|h|m|wisdom
+Rasmita|F|h|m|a happy smile (popularly)
+Rituparna|F|h|c|leaf of the season
+Rupkatha|F|h|m|fairy tale
+Rupsa|F|h|m|beautiful (popularly)
+Sanchari|F|h|c|a raga; one who travels
+Sasmita|F|h|c|smiling
+Sayani|F|h|c|evening
+Shreemoyee|F|h|m|full of grace
+Srabanti|F|h|c|born in Shravana
+Sreeja|F|h|m|Lakshmi; born of grace
+Sreelekha|F|h|c|a line of beauty
+Srijani|F|h|m|creative
+Sudeshna|F|h|c|a queen of the Mahabharata
+Sudipta|F|h|c|bright
+Suparna|F|h|c|with beautiful leaves
+Titir|F|h|m|a bird
+Urmimala|F|h|c|a garland of waves
+# Tamil / Telugu / Kannada / Malayalam girls
+Aalaya|F|h|m|temple, abode (popularly)
+Akhila|F|h|c|complete, whole
+Amudha|F|h|c|nectar (Tamil)
+Bhuvana|F|h|c|the world
+Devananda|F|h|m|joy of the gods
+Dharshini|F|h|c|seen, blessed
+Haarika|F|h|m|a name of Durga (Telugu, popularly)
+Indulekha|F|h|c|the crescent moon
+Inba|F|h|m|happiness (Tamil)
+Kalaivani|F|h|c|Saraswati, goddess of the arts
+Kaviya|F|h|m|poem (Tamil)
+Krithika/Kruthika|F|h|c|the Pleiades
+Kruthi/Kriti|F|h|m|creation
+Lakshmipriya|F|h|c|beloved of Lakshmi
+Malar|F|h|c|flower (Tamil)
+Nikitha|F|h|c|earth (popularly)
+Pavithra|F|h|c|pure
+Pranathi|F|h|m|prayer, salutation
+Rakshitha|F|h|c|protected
+Roja|F|h|c|rose
+Sinchana|F|h|m|sprinkling of water
+Spoorthi|F|h|m|inspiration
+Sravya|F|h|m|melodious
+Sushmitha|F|h|c|with a lovely smile
+Tamizh|F|h|m|Tamil
+Tejaswi|F|h|m|radiant
+Thamarai|F|h|c|lotus (Tamil)
+Thenmozhi|F|h|c|sweet speech (Tamil)
+Uthara|F|h|c|daughter of Virata
+Varshini|F|h|m|rain
+# Marathi / Gujarati girls
+Aboli|F|h|c|a flower (Marathi)
+Bansari|F|h|c|flute (Gujarati)
+Foram|F|h|m|fragrance (Gujarati)
+Haripriya|F|h|c|beloved of Vishnu
+Jaini|F|hj|m|a follower of the Jinas (popularly)
+Jayashri|F|h|c|goddess of victory
+Khushali|F|h|m|happiness
+Kinjal|F|h|c|a river bank (Gujarati)
+Krupali|F|h|m|merciful (Gujarati)
+Madhura|F|h|c|sweet
+Mrunmayee/Mrinmayee|F|h|c|of the earth
+Nishi|F|h|c|night
+Pranjali|F|h|c|folded hands in greeting
+Rasika|F|h|c|connoisseur
+Saee/Sai|F|h|m|flower; friend (Marathi)
+Vrushali|F|h|c|wife of Karna
+Priyamvada|F|h|c|sweet-spoken
+Sukriti|F|h|m|good deed
+Shravani|F|h|c|born in Shravana
+Poorvi|F|h|m|eastern; a raga
+Vanshi|F|h|m|flute
+Ojal|F|h|m|vision
+Ritvi|F|h|m|speech (popularly)
+Kashika|F|h|m|shining; of Kashi
+Mithila|F|h|c|the kingdom of Sita
+Jhilmil|F|h|c|sparkling
+Tisya|F|h|m|auspicious
+Dhrishti/Drishti|F|h|m|sight, vision
+Bhavisha|F|h|m|future (popularly)
+Lavya|F|h|m|worthy of praise (popularly)
+# Muslim girls
+Anjuman|F|m|c|gathering
+Gulnaz|F|m|c|delicate as a flower
+Gulshan|F|m|c|garden
+Sameena|F|m|c|precious
+Shaheen|F|m|c|falcon
+Tarannum|F|m|c|melody
+Ezza|F|m|m|honour, might
+Mahnoor|F|m|m|light of the moon
+Rukhsar|F|m|c|cheek; face
+Shabnam|F|m|c|dew
+Tabassum|F|m|c|smile
+Firdaus|F|m|c|paradise
+Ishrat|F|m|c|joy
+Kausar|F|m|c|a river of paradise
+Nargis|F|m|c|narcissus
+Sultana|F|m|c|queen
+# Bengali / Odia / Assamese boys
+Abhra|M|h|c|cloud
+Agnibha|M|h|m|bright as fire
+Amitava|M|h|c|boundless light; the Buddha
+Anirban|M|h|c|undying flame
+Arijit|M|h|c|conqueror of enemies
+Arnab|M|h|c|ocean
+Avijit|M|h|c|victorious
+Biswajit|M|h|c|conqueror of the world
+Bidyut|M|h|c|lightning
+Debanjan|M|h|c|the gods' kohl
+Debasish/Debashish|M|h|c|blessing of the gods
+Debojyoti|M|h|c|divine light
+Dhrubajyoti|M|h|c|light of the pole star
+Dipankar|M|h|c|one who lights lamps; a Buddha
+Gourab|M|h|c|pride
+Himangshu|M|h|c|the moon
+Joydeep|M|h|c|lamp of victory
+Jyotirmoy|M|h|c|full of light
+Kaustav|M|h|c|a jewel of Vishnu
+Mainak|M|h|c|a mountain
+Nilanjan|M|h|c|blue kohl
+Prasanjit|M|h|c|a king of Kosala
+Rajarshi|M|h|c|a royal sage
+Ritwik|M|h|c|a priest
+Saptarshi|M|h|c|the seven sages; the Great Bear
+Soumya|M|h|c|gentle
+Subhojit|M|h|c|auspicious victory
+Subhransu|M|h|c|the moon
+Tathagata|M|hb|c|the Buddha
+Tirthankar|M|hj|c|a Jain saint
+Ujjal|M|h|c|bright
+# Tamil / Telugu / Kannada / Malayalam boys
+Aravindan|M|h|c|lotus
+Bharathi|M|h|c|of India; the poet Bharathi
+Devadath|M|h|c|given by the gods
+Ezhil|M|h|m|beauty (Tamil)
+Gowtham|M|h|c|Gautama
+Inbaraj|M|hc|c|king of joy (Tamil)
+Jaswanth|M|h|m|famous
+Krishnadas|M|h|c|servant of Krishna
+Nagarjuna|M|hb|c|a Buddhist sage
+Nilavan|M|h|m|moon (Tamil)
+Sharath|M|h|c|autumn
+Sivakumar|M|h|c|son of Shiva
+Thiru|M|h|c|sacred (Tamil)
+Vamsi|M|h|m|flute
+Yaswanth|M|h|m|famous
+Sumedh|M|h|c|wise
+Ambarish|M|h|c|a king, a devotee of Vishnu
+# Marathi / Gujarati boys
+Aalap|M|h|m|the opening of a raga
+Anikesh|M|h|m|lord of all (popularly)
+Chintan|M|h|c|reflection
+Darshit|M|h|m|displayed, shown
+Dhruvil|M|h|m|steady, like the pole star (Gujarati)
+Kalp|M|h|m|an age; perfect
+Kenil|M|h|m|modern coinage (Gujarati)
+Malhar|M|h|c|a monsoon raga
+Manthan|M|h|m|churning; deep thought
+Pranjal|M|h|m|simple, honest
+Prathamesh|M|h|c|Ganesha, the first lord
+Shardul|M|h|c|tiger
+Abhijay|M|h|m|victorious (popularly)
+Ahir|M|h|c|a cowherd; a raga
+Anik|M|h|m|soldier (popularly)
+Sanay|M|h|m|ancient, eternal (popularly)
+Shanay|M|h|m|Saturn (popularly)
+Ridit|M|h|m|famous (popularly)
+Rajvansh|M|h|m|of a royal line
+Tushit|M|h|m|satisfied
+# Muslim boys
+Huzaif/Huzaifa|M|m|c|a companion of the Prophet
+Arbaaz|M|m|m|eagle; brave
+Kamran|M|m|c|successful
+Nadeem|M|m|c|companion
+Naveed|M|m|c|good news
+Rizwan|M|m|c|the guardian of paradise
+Saqib|M|m|c|bright star
+Shoaib|M|m|c|a prophet
+Sohail|M|m|c|a star (Canopus)
+Tabish|M|m|m|warmth, radiance
+Wasim|M|m|c|handsome
+Zaheer|M|m|c|helper
+Areeb|M|m|m|skilful, wise
+Azaan|M|m|m|the call to prayer
+Arhaan|M|m|m|king, ruler (popularly)
+Ibaad|M|m|m|worshippers of God
+Zidan|M|m|m|growth (popularly)
+Ehan|M|m|m|expected (popularly)

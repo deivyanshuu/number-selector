@@ -248,6 +248,7 @@ curated_count = len(ALL)
 IND = read_lines_json(os.path.join(DATA, "names-indic.json"))
 SOURCE[0] = "ind"
 dropped = {"avoid": 0, "negative": 0, "long or rare": 0}
+IND_SP = set()   # every spelling of an Indic name, kept or not: tells the register step a name is Indian
 for r in IND:
     iast, g, ev, nl, sah, tg, direct, linked, meaning, who, where, abroad, babies = r
     if g not in ("M", "F"):
@@ -257,6 +258,7 @@ for r in IND:
     std = list(sp_map.keys())
     short = [s for s, c in sp_map.items() if set(c) <= {"H"}]  # standard and Hindi short form
     used_sp = [s for s in abroad.split("|") if s] if abroad else []
+    IND_SP.update(x.lower() for x in list(sp_map.keys()) + used_sp)
     sp = list(dict.fromkeys(used_sp + short + [s for s, c in sp_map.items() if set(c) <= {"H", "A", "X", "T"}]))[:8]
     if not sp:
         continue
@@ -286,9 +288,9 @@ for r in IND:
     cats = set()
     if used and kind != "G":
         cats |= {"P", "S"}
-    elif (not negative and not comp and 2 <= syl <= 3 and kind != "G" and not (t & T_LOVE) and ev in ("L3", "W")
-          and {GROUP[x] for x in t} & GOOD_GROUPS):
-        cats |= {"P", "S"}  # traditional: a verified sacred-list name, short, with a positive meaning
+    elif (not negative and not comp and 2 <= syl <= 4 and kind != "G" and not (t & T_LOVE) and ev in ("L3", "L2", "W")
+          and {GROUP[x] for x in t} & GOOD_GROUPS and len(sp[0]) <= 11):
+        cats |= {"P", "S"}  # traditional: a verified sacred-list name, not long, with a positive meaning
     if fierce and not negative:
         cats.add("G")
     if arts and not negative and syl <= 5 and not cats & {"P"}:
@@ -361,6 +363,92 @@ for r in WOR:
             n = Name(sp, gg)
             n.comm, n.cats, n.usage, n.style, n.meaning, n.src, n.groups = comm, cats, b, style, clip(meaning, 120), src, groups
             register(n)
+
+# ---------------------------------------------------------------- 3b. every name families register (England & Wales, Ontario)
+# Names given to at least 10 babies of a gender that no other source has (Harry, Charlotte, Reyansh, Harjot …).
+# Spellings of one name share a card (Jayden / Jaiden); the community comes from the name's origin.
+WMEAN = json.load(open(os.path.join(WORK, "world_meanings.json"), encoding="utf-8"))
+SIKH_END = re.compile(r"(preet|jot|deep|leen|jeet|inder|winder|want|meet|noor|kirat|bir|vir)$")
+SOURCE[0] = "reg"
+# names with no recorded origin: guess Hindu / Muslim / Sikh / Western from how the name is spelt, with letter
+# patterns learnt from the names whose community is known (a small naive Bayes on letter triples)
+import math
+from collections import Counter
+NB_CLS = {"h": "h", "m": "m", "s": "s", "w": "w", "c": "w", "e": "w"}
+nb_cnt, nb_tot, nb_docs = {}, Counter(), Counter()
+def tri(w):
+    w = "^" + w.lower() + "$"
+    return [w[i:i + 3] for i in range(len(w) - 2)]
+for n0 in ALL:
+    cl = {NB_CLS[c] for c in n0.comm if c in NB_CLS}
+    if len(cl) != 1 or "P" not in n0.cats:
+        continue
+    cl = cl.pop()
+    nb_docs[cl] += 1
+    for sp0 in n0.sp[:2]:
+        for t3 in tri(sp0):
+            nb_cnt.setdefault(cl, Counter())[t3] += 1
+            nb_tot[cl] += 1
+NB_V = len({t3 for c in nb_cnt.values() for t3 in c})
+def guess_comm(w):
+    if not nb_docs:
+        return None
+    sc = {}
+    for cl in nb_docs:
+        lp = math.log(nb_docs[cl] / sum(nb_docs.values()))
+        for t3 in tri(w):
+            lp += math.log((nb_cnt[cl][t3] + 1) / (nb_tot[cl] + NB_V))
+        sc[cl] = lp
+    best = max(sc, key=sc.get)
+    mx = sc[best]
+    pr = math.exp(mx) / sum(math.exp(v) for v in sc.values()) if mx > -700 else 1.0
+    z = sum(math.exp(v - mx) for v in sc.values())
+    return best if 1 / z >= 0.97 else None
+reg_added = 0
+reg_by_norm = {}
+for k, v in sorted(USAGE.items(), key=lambda kv: -max(kv[1].get("M", 0), kv[1].get("F", 0))):
+    if not re.fullmatch(r"[a-z]{3,14}", k):
+        continue
+    for g in ("M", "F"):
+        c, other = v.get(g, 0), v.get("F" if g == "M" else "M", 0)
+        # Indian names are rarer abroad: 5 babies are enough when the spelling is a known Indian name
+        if c < (5 if k in IND_SP else 10) or c * 3 < other:
+            continue
+        sp = [k.capitalize()]
+        if find(sp, g):
+            n = find(sp, g)
+            merge(n, sp, usage=max(n.usage, c))
+            continue
+        if avoid_kind(k, sp):
+            continue
+        wm = WMEAN.get(k) or {}
+        org = (wm.get("origin") or "").lower()
+        if org in ("arabic", "persian", "urdu", "turkish"):
+            comm = {"m"}
+        elif org in ("sanskrit", "hindi", "indic", "tamil", "telugu", "bengali", "punjabi", "gujarati", "marathi") or k in IND_SP:
+            comm = {"s", "h"} if SIKH_END.search(k) else {"h"}
+        elif SIKH_END.search(k) and org in ("", "none"):
+            comm = {"s"}
+        elif org == "hebrew":
+            comm = {"e", "c"}
+        else:
+            gc = guess_comm(k)
+            comm = {"s", "h"} if gc == "s" else {gc} if gc in ("h", "m") else {"w"}
+        key = (norm(k), g)
+        n = reg_by_norm.get(key)
+        if n:   # another spelling of a name already added from the registers
+            merge(n, sp, usage=max(n.usage, c))
+            n.src = re.sub(r"\(\d+ babies\)", "(%d babies)" % n.usage, n.src)
+            continue
+        n = Name(sp, g)
+        n.comm, n.cats, n.usage = comm, {"P", "S"}, c
+        n.style = "m" if v.get("recent", 0) >= 30 else "c"
+        n.meaning = clip(wm.get("m") or "", 120)
+        n.src = "Used by families in the UK / Canada (%d babies)" % c + (" · community guessed from the spelling" if not org and comm != {"w"} else "")
+        register(n)
+        reg_by_norm[key] = n
+        reg_added += 1
+print(f"register names added: {reg_added}")
 
 # ---------------------------------------------------------------- 4. tidy and write
 # dictionary glosses carry grammar notes and odd senses ("a mare,, Sch."): keep only plain senses

@@ -4255,7 +4255,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     });
   }
   // bump when the data files change, so browsers don't keep an old copy of the name list
-  const DATA_V = "2026-12-06";
+  const DATA_V = "2026-12-06c";
   async function fetchJson(path, label) {
     if (location.protocol === "file:") return scriptData(path, label);
     let r = null, err = null;
@@ -4872,6 +4872,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       tag(x.syl + (x.syl === 1 ? " syllable" : " syllables"));
       effCats(x).split("").forEach((k) => tag(CAT_LAB[k]));
       if (x.use) tag(x.use.toLocaleString() + " babies in UK / Canada registers");
+      if (/guessed/.test(x.src || "")) tag("community guessed from the spelling");
       else if (x.src && !/^Used by/.test(x.src)) tag(x.src);
     } else (it.tags || [it.mean]).forEach(tag);
     card.appendChild(tags);

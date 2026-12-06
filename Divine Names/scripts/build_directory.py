@@ -606,14 +606,17 @@ for n in ALL:
 # a boy's name keeps no spelling that is a girl's name in use, and the other way round (Kartik: not Kaarthika,
 # Sameer: not Samira), and no spelling that reads as a rude English word (Anus for Anush)
 GKEYS = {"M": set(), "F": set()}
+CKEYS = {"M": set(), "F": set()}   # curated names: a curated spelling is lost only to another curated name
 for n in ALL:
     if "P" in n.cats and n.g in GKEYS:
         GKEYS[n.g].update(nk(s0) for s0 in n.sp[:1])
+        if n.curated:
+            CKEYS[n.g].update(nk(s0) for s0 in n.sp[:1])
 RUDE_SP = {"anus", "sex", "sexy", "porn", "rape", "kill", "dick", "cock", "piss", "shit", "fart", "butt", "bum",
            "nazi", "slut", "fuk", "fuck", "damn", "hell", "satan", "nude", "boob", "tit", "tits", "pee", "poo", "gay"}
 for n in ALL:
     if n.g in GKEYS:
-        oth = GKEYS["F" if n.g == "M" else "M"]
+        oth = (CKEYS if n.curated else GKEYS)["F" if n.g == "M" else "M"]
         keep = [s0 for i, s0 in enumerate(n.sp) if i == 0 or (nk(s0) not in oth and s0.lower() not in RUDE_SP)]
         n.sp = keep
 out = []

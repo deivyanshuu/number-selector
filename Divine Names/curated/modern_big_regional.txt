@@ -79,7 +79,7 @@ Inba|F|h|m|happiness (Tamil)
 Kalaivani|F|h|c|Saraswati, goddess of the arts
 Kaviya|F|h|m|poem (Tamil)
 Krithika/Kruthika|F|h|c|the Pleiades
-Kruthi/Kriti|F|h|m|creation
+Kriti/Kruthi|F|h|m|creation
 Lakshmipriya|F|h|c|beloved of Lakshmi
 Malar|F|h|c|flower (Tamil)
 Nikitha|F|h|c|earth (popularly)

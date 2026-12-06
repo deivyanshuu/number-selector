@@ -704,6 +704,17 @@ details.kbd .kb { font-size: 13.5px; }
         <label class="check"><input type="checkbox" id="cxFirst"> Let the first letter change (Xitij → Kshitij, Phalguni → Falguni)</label>
       </div>
       <div class="frow">
+        <div class="field"><label for="cxTF">Target compound: first name</label><input type="text" id="cxTF" class="mono" placeholder="e.g. 23 or 5" autocomplete="off"></div>
+        <div class="field"><label for="cxTL">Target compound: full name</label><input type="text" id="cxTL" class="mono" placeholder="e.g. 41 or 5" autocomplete="off"></div>
+        <div class="field wide"><label for="cxMid">Possible middle names</label><input type="text" id="cxMid" placeholder="e.g. Kumar, Raj, Prasad" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <p class="note">A two-digit target is that compound exactly (23 = 23 only). A single digit is any compound that adds up to it (5 = 14, 23, 32, 41, 50 …). Several are fine (23, 32, 5). Empty: the master numbers from the person card count, but are not required.</p>
+      <div class="fopts">
+        <label class="check"><input type="checkbox" id="cxOnly" checked> Only show spellings and names that reach the target</label>
+        <label class="check"><input type="checkbox" id="cxMidSp" checked> Also try same-sound respellings of the middle names (Kumar → Kumaar)</label>
+        <label class="check"><input type="checkbox" id="cxNoMid" checked> Also try the name without a middle name</label>
+      </div>
+      <div class="frow">
         <div class="field"><label for="cxGender">Similar names for</label>
           <select id="cxGender"><option value="">Boy or girl: from the name lists</option><option value="M">Boy</option><option value="F">Girl</option></select></div>
       </div>
@@ -4302,7 +4313,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     });
   }
   // bump when the data files change, so browsers don't keep an old copy of the name list
-  const DATA_V = "2026-12-06e";
+  const DATA_V = "2026-12-06f";
   async function fetchJson(path, label) {
     if (location.protocol === "file:") return scriptData(path, label);
     let r = null, err = null;
@@ -5146,25 +5157,50 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const toks = nameIn.value.trim().split(/\s+/).filter((t) => /[A-Za-z]/.test(t));
     const word = toks.length ? toks[0].replace(/[^A-Za-z]/g, "") : "";
     if (word.length < 2) return { err: "Type the name in the person card at the top." };
-    const rest = toks.slice(1).join(" ");
+    const rest = toks.slice(1).join(" "), sur = toks.length > 1 ? toks[toks.length - 1] : "";
+    const tF = parseMasters($("cxTF").value), tL = parseMasters($("cxTL").value), hasT = tF.length + tL.length > 0;
+    // the name as typed, then each possible middle name (and its same-sound respellings) before the surname
+    const tails = [], seenT = new Set();
+    const addT = (t, mid, from) => { const key = t.toLowerCase(); if (seenT.has(key)) return; seenT.add(key); tails.push({ t, c: t ? sumChald(t) : 0, mid, from }); };
+    addT(rest, "", "");
+    const mids = listOf($("cxMid").value);
+    if (mids.length) {
+      if ($("cxNoMid").checked) addT(sur, "", "");
+      mids.forEach((m) => {
+        const w = m.replace(/\s+/g, " ");
+        addT([w, sur].filter(Boolean).join(" "), w, "");
+        if ($("cxMidSp").checked && !/\s/.test(w)) {
+          const low = w.toLowerCase(), o = { dbl: false, loose: false, first: false, g: "", nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length };
+          cxOnce(low, o).slice(0, 8).forEach(([t]) => addT([cap(t), sur].filter(Boolean).join(" "), cap(t), w));
+        }
+      });
+    }
     const k = {
-      base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: P.masters.slice(), mastL: P.masters.slice(), exact: false, showFlags: true,
-      needFirst: false, needOn: () => true, repeatOk: () => true, tails: [{ t: rest, c: rest ? sumChald(rest) : 0 }], word, rest, memo: new Map(),
+      base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF.length ? tF : P.masters.slice(), mastL: tL.length ? tL : P.masters.slice(), exact: hasT, showFlags: true,
+      needFirst: false, needOn: () => true, repeatOk: () => true, tails, word, rest, sur, mids, tF, tL, hasT, only: hasT && $("cxOnly").checked, memo: new Map(),
     };
     return k;
   }
   // one spelling, scored once
-  function cxEval(s, k) {
-    const low = s.toLowerCase();
-    let v = k.memo.get(low);
+  function cxEval(s, k, only) {   // only: just these tails (the name as typed)
+    const low = s.toLowerCase(), mk = only ? low + "|typed" : low;
+    let v = k.memo.get(mk);
     if (!v) {
-      const r = evalSpelling(cap(low), k.tails, k.c || k), b = r.best;
-      v = { low, s: cap(low), r, b, full: b.full, score: b.score, bad: b.t.bad, warn: b.t.warn };
-      k.memo.set(low, v);
+      const tails = only || k.tails;
+      const r = evalSpelling(cap(low), tails, k);
+      // a full name that reaches the target comes first, then the score
+      const okF = !k.tF.length || masterHits(r.fc, k.tF, true).lvl === 2;
+      const fits = r.fits.map((f) => Object.assign({}, f, { okL: !k.tL.length || masterHits(f.fullC, k.tL, true).lvl === 2 }));
+      fits.sort((a, b) => b.okL - a.okL || b.score - a.score);
+      const b = fits[0];
+      const tl = tails.find((t) => (t.t ? cap(low) + " " + t.t : cap(low)) === b.full) || {};
+      v = { low, s: cap(low), r, b, full: b.full, score: b.score, bad: b.t.bad, warn: b.t.warn, okF, okL: b.okL, reach: okF && b.okL, tail: tl,
+        tb: (k.tF.length ? (okF ? 25 : 0) : 0) + (k.tL.length ? (b.okL ? 25 : 0) : 0) };
+      k.memo.set(mk, v);
     }
     return v;
   }
-  const cxRank = (v) => v.score - 1.2 * (v.cost || 0);
+  const cxRank = (v) => v.score - 1.2 * (v.cost || 0) + (v.tb || 0);
   // runs the evaluations in slices so the page stays responsive
   function cxBatch(list, fn, run, prog) {
     return new Promise((res) => {
@@ -5236,8 +5272,10 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   function cxGenderOf(word) {
     if (!FD.dir) return "";
     // the gender most people with this spelling have (Priya is in the lists for both, nearly always a girl)
-    const w = word.toLowerCase(), wt = { M: 0, F: 0 };
-    FD.dir.forEach((x) => { if (effCats(x).includes("P") && wt[x.g] !== undefined && x.sp.some((s) => s.toLowerCase() === w)) wt[x.g] += (x.use || 0) + (x.cur ? 1000 : 0) + 1; });
+    // a curated entry decides; otherwise the voter-roll counts
+    const w = word.toLowerCase(), wt = { M: 0, F: 0 }, cur = { M: 0, F: 0 };
+    FD.dir.forEach((x) => { if (effCats(x).includes("P") && wt[x.g] !== undefined && x.sp.some((s) => s.toLowerCase() === w)) { wt[x.g] += (x.use || 0) + 1; if (x.cur) cur[x.g]++; } });
+    if (cur.M !== cur.F && !(cur.M && cur.F)) return cur.M ? "M" : "F";
     const sum = wt.M + wt.F;
     if (sum) return wt.M / sum >= 0.8 ? "M" : wt.F / sum >= 0.8 ? "F" : "";
     // not in the lists: names with the same ending (-anshu, -preet, -ika) mostly belong to one gender
@@ -5282,13 +5320,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const vs = sps.map((s) => Object.assign({}, cxEval(s, k), { edits: [], cost: 0 }));
       vs.sort((a, b) => b.score - a.score);
       c.v = vs[0];
-      c.fit = c.v.score + 10 * c.sim + cxPop(c);
+      c.fit = c.v.score + c.v.tb + 10 * c.sim + cxPop(c);
       res.push(c);
     };
     if (!(await cxBatch(items, one, run, (f) => prog(0.7 * f)))) return null;
     res.sort((a, b) => b.fit - a.fit);
     // the best of them also get their own spelling corrections
-    const top = res.slice(0, 30);
+    const top = res.slice(0, k.hasT ? 160 : 30);   // a target is often reached only by a small respelling
     const o1 = Object.assign({}, o, { first: false, loose: false });   // only changes said exactly the same
     const better = (c) => {
       const lo = c.v.low, seen = new Map([[lo, { edits: [], cost: 0 }]]);
@@ -5301,7 +5339,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     };
     if (!(await cxBatch(top, better, run, (f) => prog(0.7 + 0.3 * f)))) return null;
     res.sort((a, b) => b.fit - a.fit);
-    return { res: res.filter((c) => c.v.score > origV.score || c.v.bad < origV.bad).slice(0, 24), n: items.length, ninv: inv.length };
+    const keep = (c) => k.only ? c.v.reach : (k.hasT && c.v.reach) || c.v.score > origV.score || c.v.bad < origV.bad;
+    return { res: res.filter(keep).slice(0, 24), n: items.length, ninv: inv.length };
   }
 
   // ---- display
@@ -5363,10 +5402,14 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     vl.appendChild(fCompoundPill("First name", v.r.fc, v.r.hf, k.mastF));
     if (v.full !== v.s) vl.appendChild(fCompoundPill("Full name", v.b.fullC, v.b.hF, k.mastL));
     vl.append(vdPill(v.b.sc < 0 ? "bad" : v.b.sc > 0 ? "good" : "ok", "Sound " + (v.b.sc > 0 ? "+" : "") + v.b.sc), vdPill(v.bad ? "bad" : v.warn ? "warn" : "good", v.bad + " ✕ · " + v.warn + " !"));
+    if (k.tF.length) vl.appendChild(vdPill(v.okF ? "good" : "bad", "First name target " + k.tF.join("/") + (v.okF ? " ✓" : " ✗")));
+    if (k.tL.length) vl.appendChild(vdPill(v.okL ? "good" : "bad", "Full name target " + k.tL.join("/") + (v.okL ? " ✓" : " ✗")));
     const sc = el("span", "cxscore", "Score " + fmtS(v.score));
     if (!opt.orig) { const d = v.score - base.score; sc.appendChild(el("span", d > 0 ? "up" : d < 0 ? "down" : "", " (" + (d > 0 ? "+" : "") + fmtS(d) + ")")); }
     vl.appendChild(sc);
     bx.appendChild(vl);
+    if (v.tail && v.tail.mid) bx.appendChild(el("div", "fmeta", "Middle name: " + v.tail.mid + (v.tail.from ? " (" + v.tail.from + " respelt, same sound)" : "")));
+    else if (k.mids && k.mids.length && v.tail && v.tail.t === k.sur && k.rest !== k.sur) bx.appendChild(el("div", "fmeta", "Without a middle name"));
     if (v.edits && v.edits.length) bx.appendChild(el("div", "fmeta", (opt.sim ? "Its spelling: " : "Changes: ") + v.edits.map((e) => e.lab).join(", ") + (v.edits.some((e) => e.tier > 1) ? " (close sound)" : "")));
     if (!opt.orig) bx.appendChild(cxDiff(v, base, k, opt.sim));
     card.appendChild(bx);
@@ -5409,31 +5452,50 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const got = await cxSpellings(k.word, k, o, run, (f) => { prog.firstElementChild.style.width = Math.round(f * 100) + "%"; });
     if (!got) return;
     prog.hidden = true;
-    const orig = got.orig;
+    // the name exactly as typed is the starting point; the same spelling with a middle name is a suggestion
+    const orig = Object.assign({}, cxEval(k.word, k, [k.tails[0]]), { edits: [], cost: 0 });
     // one card per distinct result: the fewest changes win a tie
-    const better = got.all.filter((v) => v.score > orig.score + 0.4 || v.bad < orig.bad)
+    // with a target: the spellings (and the name as it is, with a middle name) that reach it; without one: the ones that score higher
+    const pool = got.all.concat(got.orig.full !== orig.full ? [got.orig] : []);
+    const better = pool.filter((v) => k.only ? v.reach : v.reach && k.hasT || v.score > orig.score + 0.4 || v.bad < orig.bad)
       .sort((a, b) => cxRank(b) - cxRank(a) || a.cost - b.cost);
     const top = better.slice(0, 12);
     const best = top[0] || orig;
-    const mb = "Moolank " + k.base.M + " · Bhagyank " + k.base.B + (k.mastF.length ? " · masters " + k.mastF.join(", ") : " · no master numbers entered");
-    info.textContent = mb + " · " + (got.all.length + 1).toLocaleString() + " spellings of " + k.word + " checked" + (k.rest ? ", each with " + k.rest : "") + ".";
+    const tgt = cxTargetText(k);
+    const mb = "Moolank " + k.base.M + " · Bhagyank " + k.base.B + (tgt ? " · target " + tgt : k.mastF.length ? " · masters " + k.mastF.join(", ") : " · no master numbers entered");
+    info.textContent = mb + " · " + (got.all.length + 1).toLocaleString() + " spellings of " + k.word + " checked" + (k.tails.length > 1 ? " with " + k.tails.length + " middle name and surname options" : k.rest ? ", each with " + k.rest : "") + ".";
     cxHead(out, "As it is spelt now", null);
+    const reached = got.all.filter((v) => v.reach).length;
     out.appendChild(cxCard(orig, k, orig, { orig: true, tags: [orig.bad + " ✕ and " + orig.warn + " ! from your notes"] }));
     if (top.length) {
-      cxHead(out, "Same sound, better spelling", top.length + " of the " + better.length.toLocaleString() + " spellings that score higher than " + orig.s + ", best first. The changed letters are marked.");
-      top.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { rank: i + 1, sub: "said like " + orig.s })));
+      cxHead(out, k.hasT ? "Same sound, on the target" : "Same sound, better spelling",
+        k.hasT ? top.length + " of the " + better.length.toLocaleString() + " spellings " + (k.only ? "that reach " : "that reach or come closest to ") + tgt + ", best first. The changed letters are marked."
+          : top.length + " of the " + better.length.toLocaleString() + " spellings that score higher than " + orig.s + ", best first. The changed letters are marked.");
+      top.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { rank: i + 1, sub: v === got.orig ? "spelling unchanged" : "said like " + orig.s })));
+    } else if (k.hasT) {
+      // the arithmetic: the surname's share of a two-digit full-name target
+      const exactL = k.tL.filter((t) => t > 9), sc = k.sur ? sumChald(k.sur) : 0;
+      if (exactL.length && k.sur) out.appendChild(el("p", "note", exactL.map((t) => "With " + k.sur + " (" + sc + "), a full name of " + t + " needs the first " + (k.mids.length ? "and middle names" : "name") + " to add up to " + (t - sc) + (t - sc < 12 ? ", which a first name can hardly do" : "") + ".").join(" ") + " First names usually come to 15–45 in Chaldean."));
+      // both targets: the digit the middle name has to bring (first + middle + surname = full)
+      if (k.tF.length && k.tL.length) {
+        const need = new Set();
+        k.tF.forEach((f) => k.tL.forEach((l) => need.add(((reduce1(l) - reduce1(f) - (sc ? reduce1(sc) : 0)) % 9 + 9) % 9 || 9)));
+        const mid = [...need].sort();
+        out.appendChild(el("p", "note", "For the first name on " + k.tF.join("/") + " and the full name on " + k.tL.join("/") + (k.sur ? " with " + k.sur : "") + ", the middle name has to add up to " + mid.join(" or ") + (mid.includes(9) ? " (9: or no middle name)" : "") + (k.mids.length ? ". Your middle names: " + k.mids.map((m) => m + " " + reduce1(sumChald(m))).join(", ") + "." : ".")));
+      }
+      out.appendChild(el("p", "note", "No spelling of " + orig.s + " that keeps the sound reaches " + tgt + (k.tails.length > 1 ? " with these middle names" : "") + ". " + (k.tL.length && !k.mids.length ? "Add possible middle names to bring the full name onto the target, " : "Try more middle names, ") + "tick “Allow close sounds” or “Let the first letter change”, or use a single-digit target. Similar names are below."));
     } else {
       out.appendChild(el("p", "note", orig.bad || orig.warn ? "No spelling of " + orig.s + " that keeps the sound scores higher than the one you have." : orig.s + " already passes every check from your notes, and no respelling scores higher."));
     }
-    cxState = { k, o, orig, best, dob: dobIn.value, mast: masterIn.value };
-    // spelling alone can't clear it: show names that keep part of the sound
-    const stuck = best.bad >= 1 || (best.bad + best.warn >= 4 && best.score < 0);
+    cxState = { k, o, orig, best, sig: cxSig() };
+    // spelling alone can't clear it, or can't reach the target: show names that keep part of the sound
+    const stuck = best.bad >= 1 || (best.bad + best.warn >= 4 && best.score < 0) || (k.hasT && !best.reach);
     if (stuck || wantSim) cxSim(stuck);
     else $("cxSimOut").appendChild(el("p", "note", "The best spelling clears the ✕. Press “Suggest similar names” to see names that keep part of the sound as well."));
   }
   async function cxSim(auto) {
     const now = cxCtx();
-    if (!cxState || now.err || cxState.k.word !== now.word || cxState.k.rest !== now.rest || dobIn.value !== cxState.dob || masterIn.value !== cxState.mast) { cxRun(true); return; }
+    if (!cxState || now.err || cxState.sig !== cxSig()) { cxRun(true); return; }
     const run = cxRunN, out = $("cxSimOut"), prog = $("cxProg");
     const { k, o, orig, best } = cxState;
     out.textContent = "";
@@ -5445,9 +5507,10 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     prog.hidden = true;
     out.textContent = "";
     if (got.err) { out.appendChild(el("p", "note", got.err)); return; }
-    const why = auto ? "Spelling changes alone leave " + (best.bad ? best.bad + " ✕" : best.warn + " !") + " in the best spelling, " + best.s + ". " : "";
-    cxHead(out, "Similar names", why + got.res.length + " names that share a run of sounds with " + orig.s + " and score higher" + (o2.g ? " (" + (o2.g === "M" ? "boys'" : "girls'") + " names)" : "") + ", from " + got.n.toLocaleString() + " looked at.");
-    if (!got.res.length) { out.appendChild(el("p", "note", "None of them scores higher than " + orig.s + ".")); return; }
+    const tgt = cxTargetText(k);
+    const why = !auto ? "" : k.hasT && !best.reach ? "No spelling of " + orig.s + " reaches " + tgt + ". " : "Spelling changes alone leave " + (best.bad ? best.bad + " ✕" : best.warn + " !") + " in the best spelling, " + best.s + ". ";
+    cxHead(out, "Similar names", why + got.res.length + " names that share a run of sounds with " + orig.s + (k.only ? " and reach " + tgt : k.hasT ? ", those on " + tgt + " first" : " and score higher") + (o2.g ? " (" + (o2.g === "M" ? "boys'" : "girls'") + " names)" : "") + ", from " + got.n.toLocaleString() + " looked at.");
+    if (!got.res.length) { out.appendChild(el("p", "note", k.only ? "None of them reaches " + tgt + ". Untick “Only show … reach the target” to see the closest." : "None of them scores higher than " + orig.s + ".")); return; }
     got.res.forEach((c, i) => {
       const x = c.x, tags = [];
       tags.push("keeps “" + c.part + "” from " + orig.s);
@@ -5459,6 +5522,15 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       out.appendChild(cxCard(c.v, k, orig, { rank: i + 1, sim: true, sub: x ? x.mean || "" : "", tags }));
     });
   }
+  // what the results depend on: a change means a fresh search
+  const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender"].map((id) => $(id).value), ["cxOnly", "cxMidSp", "cxNoMid", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));
+  function cxTargetText(k) {
+    const f = (ts) => ts.map((t) => t > 9 ? String(t) : t + " (any compound of " + t + ")").join(" or ");
+    return [k.tF.length ? "first name " + f(k.tF) : "", k.tL.length ? "full name " + f(k.tL) : ""].filter(Boolean).join(", ");
+  }
+  // the targets and middle names are kept for the next visit
+  ["cxTF", "cxTL", "cxMid"].forEach((id) => { const v = lsGet("lpv-" + id); if (v !== null) $(id).value = v; $(id).addEventListener("change", () => lsSet("lpv-" + id, $(id).value)); });
+  [$("cxTF"), $("cxTL"), $("cxMid")].forEach((inp) => inp.addEventListener("keydown", (e) => { if (e.key === "Enter") cxRun(false); }));
   $("cxGo").addEventListener("click", () => cxRun(false));
   $("cxSim").addEventListener("click", () => cxSim(false));
 

@@ -454,6 +454,14 @@ details.kbd .kb { font-size: 13.5px; }
 .cxscore .up { color: var(--vp1-fg); }
 .cxscore .down { color: var(--vn2); }
 .cxdiff { display: grid; gap: 2px; }
+.cxcmp { width: 100%; border-collapse: collapse; margin: var(--s3) 0; font-size: 14px; }
+.cxcmp th, .cxcmp td { text-align: left; padding: 6px var(--s3) 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cxcmp th { font-weight: 500; color: var(--faint); font-size: 12px; }
+.cxcmp td.mono { font-family: var(--mono); }
+.cxcmp tr.dif td { font-weight: 600; }
+.cxcmp .up { color: var(--vp1-fg); }
+.cxcmp .down { color: var(--vn2); }
+#cxSurMode { width: auto; }
 .cxdiff b { font-weight: 600; color: var(--fg); }
 .frank { font: 400 15px var(--mono); color: var(--faint); order: -1; }
 .fhead > div { min-width: 0; }
@@ -713,6 +721,7 @@ details.kbd .kb { font-size: 13.5px; }
         <label class="check"><input type="checkbox" id="cxOnly" checked> Only show spellings and names that reach the target</label>
         <label class="check"><input type="checkbox" id="cxMidSp" checked> Also try same-sound respellings of the middle names (Kumar → Kumaar)</label>
         <label class="check"><input type="checkbox" id="cxNoMid" checked> Also try the name without a middle name</label>
+        <label class="check"><input type="checkbox" id="cxSurSp" checked> Also respell the surname, same sound (Thakur → Thaakur, Sharma → Sharmaa)</label>
       </div>
       <div class="frow">
         <div class="field"><label for="cxGender">Similar names for</label>
@@ -721,13 +730,26 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="fbar fgo">
         <button class="btn primary" id="cxGo" type="button">Correct the spelling</button>
         <button class="btn" id="cxSim" type="button">Suggest similar names</button>
+        <button class="btn" id="cxSurBtn" type="button">Suggest surnames</button>
+        <select id="cxSurMode" aria-label="Which surnames"><option value="sim">Surnames that sound like it</option><option value="any">Any common Indian surname</option></select>
       </div>
       <div class="fprog" id="cxProg" hidden><span></span></div>
       <p class="fsum" id="cxInfo" aria-live="polite"></p>
       <div id="cxOut" class="fout"></div>
       <div id="cxSimOut" class="fout"></div>
+      <div id="cxSurOut" class="fout"></div>
+      <div class="cxh"><h3>Compare two names</h3>
+        <p class="note">Type a card's number from the results above (3 for spelling 3, S2 for similar name 2, N4 for surname 4, 0 for the name as typed) or any full name, and see what changes between the two.</p></div>
+      <div class="frow">
+        <div class="field wide"><label for="cxCA">First</label><input type="text" id="cxCA" placeholder="0, 3, S2, N4 or a full name" autocomplete="off" spellcheck="false"></div>
+        <div class="field wide"><label for="cxCB">Second</label><input type="text" id="cxCB" placeholder="0, 3, S2, N4 or a full name" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="fbar fgo"><button class="btn" id="cxCmp" type="button">Compare</button></div>
+      <div id="cxCmpOut"></div>
       <details class="fdet"><summary>How the correction works</summary>
         <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). Silent letters are tried too: an H before R at the start (Rithik → Hrithik), Rh (Ria → Rhia) and, with close sounds on, a final h (Siya → Siyah). One, two and three changes are tried together. The first letter stays unless you allow it to change; a silent H or Rh may always be added. Spellings no family would write are left out: a letter twice in a row in the first 5 places, three vowels in a row (Hreieta), a silent H together with ei.</p>
+        <p class="note">Surname: with “Also respell the surname” on, the surname is respelt with the same rules (Sharma → Sharmaa), so a suggestion can change the first name and the surname together. A surname's opening Th stays (Thakur, not Takur). “Suggest surnames” tries other Indian surnames with the first name as typed and its best spellings: ones that open with the same sounds (Thakur → Thakkar, Thakore), or any of about 350 common surnames from every region. They are numbered N1, N2 …</p>
+        <p class="note">Compare: type two card numbers (0 is the name as typed, 1, 2 … the spellings, S1 … the similar names, N1 … the surnames) or any full names. The table shows both side by side with the difference, and below it which ✕ and ! go, stay and come new.</p>
         <p class="note">Name dasha: the running alphabet of the full name is worked out at the person's age (from the date of birth). A favourable letter running now adds 4 to the score, a mixed one takes away 1, a challenging one (C, H, L, O, Q) takes away 6. The next letter counts half of that when it starts within 5 years, a fifth otherwise. Among the middle-name options the one that gives the better dasha is picked.</p>
         <p class="note">Score: the same as the Name finder. A compound exactly on a master number adds 8, on the same single digit 4. Compound verdicts from your notes add 3 or take away 2 or 6. Your two-letter pair ratings add up. Each ✕ takes away 10 and each ! takes away 1.5. Spellings that need more changes rank a little lower.</p>
         <p class="note">Similar names: names from the name lists that share at least four sounds in a row with the name (Anshul, Anshuman and Priyansh share “ansh” with Piyanshu), plus a few made from that shared part with a common ending, marked invented. Each is scored the same way, with its own best spelling.</p>
@@ -5174,44 +5196,53 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const tF = parseMasters($("cxTF").value), tL = parseMasters($("cxTL").value), hasT = tF.length + tL.length > 0;
     // the name as typed, then each possible middle name (and its same-sound respellings) before the surname
     const tails = [], seenT = new Set();
-    const addT = (t, mid, from) => { const key = t.toLowerCase(); if (seenT.has(key)) return; seenT.add(key); tails.push({ t, c: t ? sumChald(t) : 0, mid, from }); };
-    addT(rest, "", "");
+    const addT = (t, mid, from, sv) => { const key = t.toLowerCase(); if (seenT.has(key)) return; seenT.add(key); tails.push({ t, c: t ? sumChald(t) : 0, mid, from, sur: sv ? sv.s : sur, sfrom: sv ? sv.from : "" }); };
+    const sameSound = (w, n) => { const low = w.toLowerCase(), o = { dbl: false, loose: false, first: false, g: "", nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length }; return cxOnce(low, o).slice(0, n).map(([t]) => cap(t)); };
+    // the surname as typed first, then its same-sound respellings (Thakur → Thaakur)
+    const surVars = [{ s: sur, from: "" }];
+    // a surname's opening Th is said with breath (Thakur, not Takur), so it stays
+    if (sur && $("cxSurSp").checked) sameSound(sur, 8).filter((t) => !(/^th/i.test(sur) && !/^th/i.test(t))).slice(0, 6).forEach((t) => surVars.push({ s: t, from: sur }));
+    const typedMid = toks.slice(1, -1).join(" "), j = (a, b) => [a, b].filter(Boolean).join(" ");
+    surVars.forEach((sv) => addT(j(typedMid, sv.s), "", "", sv));
     const mids = listOf($("cxMid").value);
     if (mids.length) {
-      if ($("cxNoMid").checked) addT(sur, "", "");
+      if ($("cxNoMid").checked) surVars.forEach((sv) => addT(sv.s, "", "", sv));
       mids.forEach((m) => {
         const w = m.replace(/\s+/g, " ");
-        addT([w, sur].filter(Boolean).join(" "), w, "");
-        if ($("cxMidSp").checked && !/\s/.test(w)) {
-          const low = w.toLowerCase(), o = { dbl: false, loose: false, first: false, g: "", nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length };
-          cxOnce(low, o).slice(0, 8).forEach(([t]) => addT([cap(t), sur].filter(Boolean).join(" "), cap(t), w));
-        }
+        surVars.forEach((sv) => addT(j(w, sv.s), w, "", sv));
+        if ($("cxMidSp").checked && !/\s/.test(w)) sameSound(w, 8).forEach((t) => addT(j(t, sur), t, w));
       });
     }
     const k = {
       base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF.length ? tF : P.masters.slice(), mastL: tL.length ? tL : P.masters.slice(), exact: hasT, showFlags: true,
-      needFirst: false, needOn: () => true, repeatOk: () => true, age: P.ageObj ? P.ageObj.age : null, tails, word, rest, sur, mids, tF, tL, hasT, only: hasT && $("cxOnly").checked, memo: new Map(),
+      needFirst: false, needOn: () => true, repeatOk: () => true, age: P.ageObj ? P.ageObj.age : null, tails, word, rest, sur, mids, typedMid, tF, tL, hasT, only: hasT && $("cxOnly").checked, memo: new Map(),
     };
     return k;
   }
   // one spelling, scored once
   function cxEval(s, k, only) {   // only: just these tails (the name as typed)
-    const low = s.toLowerCase(), mk = only ? low + "|typed" : low;
+    const low = s.toLowerCase(), mk = only ? low + "|" + only.map((t) => t.t).join("/") : low;
     let v = k.memo.get(mk);
     if (!v) {
       const tails = only || k.tails;
       const r = evalSpelling(cap(low), tails, k);
-      // a full name that reaches the target comes first, then the score
-      const okF = !k.tF.length || masterHits(r.fc, k.tF, true).lvl === 2;
-      const fits = r.fits.map((f) => Object.assign({}, f, { okL: !k.tL.length || masterHits(f.fullC, k.tL, true).lvl === 2, ds: cxDasha(f.full, k.age) }));
-      fits.sort((a, b) => b.okL - a.okL || (b.score + b.ds.pts) - (a.score + a.ds.pts));
-      const b = fits[0];
-      const tl = tails.find((t) => (t.t ? cap(low) + " " + t.t : cap(low)) === b.full) || {};
-      v = { low, s: cap(low), r, b, full: b.full, nscore: b.score, ds: b.ds, score: b.score + b.ds.pts, bad: b.t.bad, warn: b.t.warn, okF, okL: b.okL, reach: okF && b.okL, tail: tl,
-        tb: (k.tF.length ? (okF ? 25 : 0) : 0) + (k.tL.length ? (b.okL ? 25 : 0) : 0) };
+      v = cxPick(r, r.fits, tails, k, low);
       k.memo.set(mk, v);
     }
     return v;
+  }
+  // the best of a spelling's full names: the one on the target first, then the score with the dasha
+  function cxPick(r, rfits, tails, k, low) {
+    {
+      // a full name that reaches the target comes first, then the score
+      const okF = !k.tF.length || masterHits(r.fc, k.tF, true).lvl === 2;
+      const fits = rfits.map((f) => Object.assign({}, f, { okL: !k.tL.length || masterHits(f.fullC, k.tL, true).lvl === 2, ds: cxDasha(f.full, k.age) }));
+      fits.sort((a, b) => b.okL - a.okL || (b.score + b.ds.pts) - (a.score + a.ds.pts));
+      const b = fits[0];
+      const tl = tails.find((t) => (t.t ? cap(low) + " " + t.t : cap(low)) === b.full) || {};
+      return { low, s: cap(low), r, b, full: b.full, nscore: b.score, ds: b.ds, score: b.score + b.ds.pts, bad: b.t.bad, warn: b.t.warn, okF, okL: b.okL, reach: okF && b.okL, tail: tl,
+        tb: (k.tF.length ? (okF ? 25 : 0) : 0) + (k.tL.length ? (b.okL ? 25 : 0) : 0) };
+    }
   }
   // the running alphabet (name dasha) of the full name at the person's age, and the one after it: a favourable
   // one now adds, a challenging one now takes away; the next one counts half when it starts within 5 years
@@ -5416,7 +5447,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const head = el("div", "fhead"), nm = el("div");
     const fn = el("span", "fname"); fn.appendChild(opt.orig ? document.createTextNode(v.s) : opt.sim ? document.createTextNode(v.s) : cxMarked(base.s, v.s));
     nm.append(fn, el("span", "fmean", opt.sub || ""));
-    head.append(el("span", "frank", opt.rank ? String(opt.rank).padStart(2, "0") : "—"), nm);
+    const lab = opt.label || (opt.rank ? String(opt.rank) : opt.orig ? "0" : "");
+    if (lab && cxState) cxState.cards.set(lab.toUpperCase(), v);
+    head.append(el("span", "frank", lab ? (/^\d+$/.test(lab) ? lab.padStart(2, "0") : lab) : "—"), nm);
     card.appendChild(head);
     const tags = el("div", "ftags");
     (opt.tags || []).forEach((t) => tags.appendChild(el("span", "ftag", t)));
@@ -5439,6 +5472,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (!opt.orig) { const d = v.score - base.score; sc.appendChild(el("span", d > 0 ? "up" : d < 0 ? "down" : "", " (" + (d > 0 ? "+" : "") + fmtS(d) + ")")); }
     vl.appendChild(sc);
     bx.appendChild(vl);
+    if (v.tail && v.tail.sfrom) bx.appendChild(el("div", "fmeta", "Surname: " + v.tail.sur + " (" + v.tail.sfrom + " respelt, same sound)"));
+    if (v.tail && v.tail.snew) bx.appendChild(el("div", "fmeta", "Surname: " + v.tail.sur + " in place of " + k.sur));
     if (v.tail && v.tail.mid) bx.appendChild(el("div", "fmeta", "Middle name: " + v.tail.mid + (v.tail.from ? " (" + v.tail.from + " respelt, same sound)" : "")));
     else if (k.mids && k.mids.length && v.tail && v.tail.t === k.sur && k.rest !== k.sur) bx.appendChild(el("div", "fmeta", "Without a middle name"));
     if (v.ds && v.ds.cur) {
@@ -5476,7 +5511,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   }
   async function cxRun(wantSim) {
     const run = ++cxRunN, out = $("cxOut"), info = $("cxInfo"), prog = $("cxProg");
-    out.textContent = ""; $("cxSimOut").textContent = ""; cxState = null;
+    out.textContent = ""; $("cxSimOut").textContent = ""; $("cxSurOut").textContent = ""; $("cxCmpOut").textContent = ""; cxState = null;
     const k = cxCtx();
     if (k.err) { info.textContent = k.err; return; }
     info.textContent = "Trying spellings of " + k.word + "…";
@@ -5499,6 +5534,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const tgt = cxTargetText(k);
     const mb = "Moolank " + k.base.M + " · Bhagyank " + k.base.B + (tgt ? " · target " + tgt : k.mastF.length ? " · masters " + k.mastF.join(", ") : " · no master numbers entered");
     info.textContent = mb + " · " + (got.all.length + 1).toLocaleString() + " spellings of " + k.word + " checked" + (k.tails.length > 1 ? " with " + k.tails.length + " middle name and surname options" : k.rest ? ", each with " + k.rest : "") + ".";
+    cxState = { k, cards: new Map() };
     cxHead(out, "As it is spelt now", null);
     const reached = got.all.filter((v) => v.reach).length;
     out.appendChild(cxCard(orig, k, orig, { orig: true, tags: [orig.bad + " ✕ and " + orig.warn + " ! from your notes"] }));
@@ -5506,7 +5542,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       cxHead(out, k.hasT ? "Same sound, on the target" : "Same sound, better spelling",
         k.hasT ? top.length + " of the " + better.length.toLocaleString() + " spellings " + (k.only ? "that reach " : "that reach or come closest to ") + tgt + ", best first. The changed letters are marked."
           : top.length + " of the " + better.length.toLocaleString() + " spellings that score higher than " + orig.s + ", best first. The changed letters are marked.");
-      top.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { rank: i + 1, sub: v === got.orig ? "spelling unchanged" : "said like " + orig.s })));
+      top.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { rank: i + 1, sub: v.low === orig.low ? "first name unchanged" : "said like " + orig.s })));
     } else if (k.hasT) {
       // the arithmetic: the surname's share of a two-digit full-name target
       const exactL = k.tL.filter((t) => t > 9), sc = k.sur ? sumChald(k.sur) : 0;
@@ -5522,7 +5558,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     } else {
       out.appendChild(el("p", "note", orig.bad || orig.warn ? "No spelling of " + orig.s + " that keeps the sound scores higher than the one you have." : orig.s + " already passes every check from your notes, and no respelling scores higher."));
     }
-    cxState = { k, o, orig, best, sig: cxSig() };
+    cxState = Object.assign(cxState, { k, o, orig, best, top, sig: cxSig() });
     // spelling alone can't clear it, or can't reach the target: show names that keep part of the sound
     const stuck = best.bad >= 1 || (best.bad + best.warn >= 4 && best.score < 0) || (k.hasT && !best.reach);
     if (stuck || wantSim) cxSim(stuck);
@@ -5530,7 +5566,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   }
   async function cxSim(auto) {
     const now = cxCtx();
-    if (!cxState || now.err || cxState.sig !== cxSig()) { cxRun(true); return; }
+    if (!cxState || !cxState.sig || now.err || cxState.sig !== cxSig()) { cxRun(true); return; }
     const run = cxRunN, out = $("cxSimOut"), prog = $("cxProg");
     const { k, o, orig, best } = cxState;
     out.textContent = "";
@@ -5554,15 +5590,96 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         [...x.comm].slice(0, 2).forEach((q) => COMM_LAB[q] && tags.push(COMM_LAB[q]));
         if (/^Used in India/.test(x.src || "")) tags.push(x.src.replace(/ · .*$/, "").replace(/, most in.*$/, ""));
       } else tags.push("Invented: not in the name lists");
-      out.appendChild(cxCard(c.v, k, orig, { rank: i + 1, sim: true, sub: x ? x.mean || "" : "", tags }));
+      out.appendChild(cxCard(c.v, k, orig, { label: "S" + (i + 1), sim: true, sub: x ? x.mean || "" : "", tags }));
     });
   }
   // what the results depend on: a change means a fresh search
-  const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender"].map((id) => $(id).value), ["cxOnly", "cxMidSp", "cxNoMid", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));
+  const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender"].map((id) => $(id).value), ["cxOnly", "cxMidSp", "cxNoMid", "cxSurSp", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));
   function cxTargetText(k) {
     const f = (ts) => ts.map((t) => t > 9 ? String(t) : t + " (any compound of " + t + ")").join(" or ");
     return [k.tF.length ? "first name " + f(k.tF) : "", k.tL.length ? "full name " + f(k.tL) : ""].filter(Boolean).join(", ");
   }
+  // ---- other surnames: common Indian surnames from every region, tried with the first name and its best spellings
+  const CX_SURNAMES = [...new Set(("Sharma Verma Varma Gupta Agarwal Aggarwal Agrawal Bansal Goyal Goel Garg Mittal Singhal Jindal Goenka Jain Saxena Srivastava Shrivastava Mathur Nigam Tiwari Tewari Tripathi Dwivedi Trivedi Chaturvedi Pandey Mishra Shukla Dubey Upadhyay Pathak Bajpai Awasthi Dixit Dikshit Ojha Jha Thakur Thakkar Thakore Chauhan Rathore Rathod Rajput Solanki Parmar Chandel Tomar Sisodia Shekhawat Rawat Negi Bisht Joshi Pant Bhatt Bhat Bhatia Bhalla Kapoor Kapur Khanna Malhotra Mehra Mehrotra Arora Ahuja Chawla Chopra Kohli Sethi Suri Puri Tandon Oberoi Bedi Gill Sandhu Sidhu Dhillon Grewal Brar Bajwa Virk Randhawa Cheema Kang Mann Sodhi Ahluwalia Walia Anand Sood Sehgal Sahni Sawhney Talwar Bakshi Grover Dhawan Khurana Luthra Madan Nanda Narang Taneja Wadhwa Kalra Gulati Batra Bajaj Ghai Handa Juneja Kakkar Sachdeva Vohra Yadav Kushwaha Maurya Patel Prajapati Chaudhary Choudhary Malik Dahiya Hooda Rana Katoch Prasad Sinha Singh Kumar Lal Nath Rai Roy Ray Sahu Sahoo Banerjee Bandyopadhyay Chatterjee Chattopadhyay Mukherjee Mukhopadhyay Ganguly Bhattacharya Chakraborty Chakravarty Das Dasgupta Dutta Datta Bose Basu Ghosh Sen Sengupta Mitra Mondal Mandal Majumdar Mazumdar Biswas Saha Pal Paul Kar Nag Guha Sarkar Haldar Dey Chowdhury Bhowmick Barua Baruah Bora Borah Gogoi Saikia Kalita Hazarika Phukan Deka Mahanta Patnaik Mohanty Mohapatra Panda Nayak Naik Behera Swain Rout Routray Jena Pradhan Samal Desai Mehta Shah Patil Pawar Jadhav Shinde Kulkarni Deshpande Deshmukh Gokhale Apte Bapat Kale Gadgil Ranade Sathe Phadke Godbole Chavan Gaikwad More Mane Bhosale Salunkhe Kadam Sawant Raut Thorat Wagh Mhatre Modi Parikh Gandhi Vyas Pandya Dave Mistry Panchal Vaghela Jadeja Zala Doshi Sheth Kothari Sanghvi Vora Amin Dalal Raval Rawal Iyer Iyengar Nair Menon Pillai Kurup Nambiar Panicker Warrier Reddy Rao Naidu Chowdary Raju Sastry Shastri Murthy Krishnan Subramanian Raman Natarajan Rajan Shetty Hegde Kamath Pai Shenoy Prabhu Gowda Kini Acharya Achari Chettiar Mudaliar Gounder Nadar Kannan Swamy Hebbar Karanth Khan Ahmed Ahmad Ali Hussain Siddiqui Ansari Qureshi Shaikh Sheikh Syed Mirza Baig Pathan Rizvi Naqvi Zaidi Jafri Hashmi Farooqui Usmani Rahman Rehman Kazmi Abbasi Qazi Kazi Memon Kaur Fernandes Pereira Rodrigues Dsouza Dcosta Lobo Pinto Gomes Thomas Mathew George Joseph Varghese Kurian Chacko Philip Irani Wadia Tata Engineer Contractor Bhutia Lepcha Tamang Gurung Thapa Sherpa Lama Sangma Marak Lyngdoh Singha").split(" "))];
+  async function cxSur() {
+    const now = cxCtx();
+    if (now.err) { $("cxInfo").textContent = now.err; return; }
+    if (!now.sur) { $("cxSurOut").textContent = ""; $("cxSurOut").appendChild(el("p", "note", "Type a surname after the first name in the person card, then surnames can be suggested.")); return; }
+    if (!cxState || !cxState.sig || cxState.sig !== cxSig()) { await cxRun(false); if (!cxState || !cxState.sig) return; }
+    const run = cxRunN, out = $("cxSurOut"), prog = $("cxProg");
+    const { k, orig } = cxState, mode = $("cxSurMode").value;
+    out.textContent = "";
+    // which surnames: the ones that sound like it (sharing three sounds in a row), or all of them
+    const ks = skey(k.sur), sl = k.sur.toLowerCase();
+    let list = CX_SURNAMES.filter((x) => x.toLowerCase() !== sl).map((x) => {
+      const kx = skey(x), m = commonRun(ks, kx); let pre = 0; while (pre < ks.length && ks[pre] === kx[pre]) pre++;
+      return { x, sim: m.n / Math.max(ks.length, kx.length), n: m.n, pre };
+    });
+    // sounds like it: the same opening sounds (Thakur → Thakkar, Thakore), not just a shared middle (Kurup)
+    if (mode === "sim") list = list.filter((c) => c.pre >= Math.min(3, ks.length) || (c.pre >= 2 && c.n >= 4));
+    if (!list.length) { out.appendChild(el("p", "note", "No surname in the list sounds like " + k.sur + ". Choose “Any common Indian surname”.")); return; }
+    // the first name as typed and its best spellings; the typed middle name and the possible ones
+    const firsts = [...new Set([orig.s].concat((cxState.top || []).slice(0, 3).map((v) => v.s)))];
+    const mids = [...new Set([k.typedMid].concat(k.mids.length ? k.mids : []))];
+    const jobs = [];
+    firsts.forEach((f) => mids.forEach((m) => { for (let i = 0; i < list.length; i += 40) jobs.push({ f, m, part: list.slice(i, i + 40) }); }));
+    const best = new Map();
+    prog.hidden = false; prog.firstElementChild.style.width = "0";
+    const ok = await cxBatch(jobs, (jb) => {
+      const tails = jb.part.map((c) => { const t = [jb.m, c.x].filter(Boolean).join(" "); return { t, c: sumChald(t), mid: jb.m === k.typedMid ? "" : jb.m, from: "", sur: c.x, snew: true, sim: c.sim }; });
+      const r = evalSpelling(jb.f, tails, k);
+      r.fits.forEach((f) => {
+        const tl = tails.find((t) => jb.f + " " + t.t === f.full);
+        const v = Object.assign(cxPick(r, [f], tails, k, jb.f.toLowerCase()), { edits: [], cost: jb.f === orig.s ? 0 : 1 });
+        v.fit = cxRank(v) + (mode === "sim" ? 6 * tl.sim : 0);
+        const cur = best.get(tl.sur);
+        if (!cur || v.fit > cur.fit) best.set(tl.sur, v);
+      });
+    }, run, (f) => { prog.firstElementChild.style.width = Math.round(f * 100) + "%"; });
+    prog.hidden = true;
+    if (!ok || run !== cxRunN) return;
+    let res = [...best.values()].sort((a, b) => b.fit - a.fit);
+    if (k.only) res = res.filter((v) => v.reach);
+    res = res.filter((v) => v.score > orig.score || v.reach && k.hasT).slice(0, 12);
+    cxHead(out, "Other surnames", res.length + " surnames " + (mode === "sim" ? "that sound like " + k.sur : "from " + list.length + " common Indian surnames") + " that score higher than " + orig.full + (k.hasT ? " or reach " + cxTargetText(k) : "") + ", each with the best of " + firsts.join(", ") + ".");
+    if (!res.length) { out.appendChild(el("p", "note", "None of them does better than " + orig.full + "." + (mode === "sim" ? " Try “Any common Indian surname”." : ""))); return; }
+    res.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { label: "N" + (i + 1), sim: true, sub: v.low === orig.low ? "first name unchanged" : "first name said like " + orig.s, tags: ["Surname " + v.tail.sur] })));
+  }
+  // ---- compare two names: a card number or a full name
+  function cxGetName(txt, k) {
+    const q = txt.trim();
+    if (!q) return { err: "empty" };
+    if (q === "0" && !(cxState && cxState.cards.get("0"))) return { v: cxEval(k.word, k, [k.tails[0]]) };
+    if (/^[sn]?\d+$/i.test(q)) {
+      const v = cxState && cxState.cards.get(q.toUpperCase().replace(/^([SN]?)0+(\d)/, "$1$2"));
+      return v ? { v } : { err: "There is no card " + q + " in the results above." };
+    }
+    const toks = q.split(/\s+/).filter((t) => /[A-Za-z]/.test(t)).map((t) => t.replace(/[^A-Za-z]/g, ""));
+    if (!toks.length) return { err: "Type a name or a card number." };
+    const rest = toks.slice(1).map(cap).join(" ");
+    return { v: cxEval(toks[0], k, [{ t: rest, c: rest ? sumChald(rest) : 0, mid: "", from: "" }]) };
+  }
+  function cxCompare() {
+    const out = $("cxCmpOut"); out.textContent = "";
+    const k = cxState && cxState.k && cxState.sig === cxSig() ? cxState.k : cxCtx();
+    if (k.err) { out.appendChild(el("p", "note", k.err)); return; }
+    const A = cxGetName($("cxCA").value || "0", k), B = cxGetName($("cxCB").value, k);
+    if (A.err && A.err !== "empty" || B.err) { out.appendChild(el("p", "note", (A.err && A.err !== "empty" ? A.err : B.err === "empty" ? "Type the second name or card number." : B.err))); return; }
+    const a = A.v || cxEval(k.word, k, [k.tails[0]]), b = B.v;
+    const tb = el("table", "cxcmp"), row = (cells, cls, th) => { const tr = el("tr", cls || ""); cells.forEach((c, i) => { const td = el(th ? "th" : "td", i ? "mono" : ""); if (c instanceof Node) td.appendChild(c); else td.textContent = c; tr.appendChild(td); }); tb.appendChild(tr); };
+    const dsl = (v) => v.ds && v.ds.cur ? v.ds.cur.l + " until " + fmtAge(v.ds.cur.end) + (v.ds.nx ? ", then " + v.ds.nx.l : "") : "—";
+    row(["", "First name", "Full name", "Sound", "✕", "!", "Dasha now", "Score"], "", true);
+    [a, b].forEach((v) => row([v.full, v.r.fc + " → " + reduce1(v.r.fc), v.b.fullC + " → " + reduce1(v.b.fullC), (v.b.sc > 0 ? "+" : "") + v.b.sc, v.bad, v.warn, dsl(v), fmtS(v.score)]));
+    const d = (x, y, good) => { const n = Math.round((y - x) * 10) / 10, sp = el("span", n === 0 ? "" : (n > 0) === good ? "up" : "down", (n > 0 ? "+" : "") + fmtS(n)); return sp; };
+    row(["Difference (second − first)", "", "", d(a.b.sc, b.b.sc, true), d(a.bad, b.bad, false), d(a.warn, b.warn, false), (() => { const x = d(a.ds.pts || 0, b.ds.pts || 0, true); x.textContent += " in score"; return x; })(), d(a.score, b.score, true)], "dif");
+    out.appendChild(tb);
+    const sc = b.score - a.score;
+    out.appendChild(el("p", "note", sc > 0 ? b.full + " scores " + fmtS(sc) + " more than " + a.full + "." : sc < 0 ? b.full + " scores " + fmtS(-sc) + " less than " + a.full + "." : "Both score the same."));
+    out.appendChild(cxDiff(b, a, k, false));
+  }
+  $("cxSurBtn").addEventListener("click", cxSur);
+  $("cxCmp").addEventListener("click", cxCompare);
+  [$("cxCA"), $("cxCB")].forEach((inp) => inp.addEventListener("keydown", (e) => { if (e.key === "Enter") cxCompare(); }));
   // the targets and middle names are kept for the next visit
   ["cxTF", "cxTL", "cxMid"].forEach((id) => { const v = lsGet("lpv-" + id); if (v !== null) $(id).value = v; $(id).addEventListener("change", () => lsSet("lpv-" + id, $(id).value)); });
   [$("cxTF"), $("cxTL"), $("cxMid")].forEach((inp) => inp.addEventListener("keydown", (e) => { if (e.key === "Enter") cxRun(false); }));

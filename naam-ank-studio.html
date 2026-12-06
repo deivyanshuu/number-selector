@@ -462,6 +462,9 @@ details.kbd .kb { font-size: 13.5px; }
 .cxcmp .up { color: var(--vp1-fg); }
 .cxcmp .down { color: var(--vn2); }
 #cxSurMode, #cxSurReg { width: auto; }
+#pane-correct .panel { grid-template-columns: minmax(0, 1fr); }
+#cxCmpOut { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cxcmp { min-width: 560px; }
 .cxdiff b { font-weight: 600; color: var(--fg); }
 .frank { font: 400 15px var(--mono); color: var(--faint); order: -1; }
 .fhead > div { min-width: 0; }
@@ -748,7 +751,7 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="fbar fgo"><button class="btn" id="cxCmp" type="button">Compare</button></div>
       <div id="cxCmpOut"></div>
       <details class="fdet"><summary>How the correction works</summary>
-        <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). Silent letters are tried too: an H before R at the start (Rithik → Hrithik), Rh (Ria → Rhia) and, with close sounds on, a final h (Siya → Siyah). One, two and three changes are tried together. The first letter stays unless you allow it to change; a silent H or Rh may always be added. Spellings no family would write are left out: a letter twice in a row in the first 5 places, three vowels in a row (Hreieta), a silent H together with ei.</p>
+        <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). Silent letters are tried too: an H before R at the start (Rithik → Hrithik), Rh (Ria → Rhia) and a final h can be dropped (Shivah → Shiva). One, two and three changes are tried together. The first letter stays unless you allow it to change; a silent H or Rh may always be added. Spellings no family would write are left out: a letter twice in a row in the first 5 places, three vowels in a row (Hreieta), a silent H together with ei.</p>
         <p class="note">Surname: with “Also respell the surname” on, the surname is respelt with the same rules (Sharma → Sharmaa), so a suggestion can change the first name and the surname together. A surname's opening Th stays (Thakur, not Takur). “Suggest surnames” tries other Indian surnames with the first name as typed and its best spellings: ones that open with the same sounds (Thakur → Thakkar, Thakore), or any surname found at least 20,000 times. The surnames come from the electoral rolls of 35 states and union territories (the instate surname counts: about 5,900 surnames kept after machine-made spellings, titles such as Devi and Begam, and fathers' given names in the South are taken out), with a short hand-made list for the few it lacks (Iyer). A surname found more often ranks a little higher. “From all of India” can be narrowed to one region. They are numbered N1, N2 …</p>
         <p class="note">Compare: type two card numbers (0 is the name as typed, 1, 2 … the spellings, S1 … the similar names, N1 … the surnames) or any full names. The table shows both side by side with the difference, and below it which ✕ and ! go, stay and come new.</p>
         <p class="note">Name dasha: the running alphabet of the full name is worked out at the person's age (from the date of birth). A favourable letter running now adds 4 to the score, a mixed one takes away 1, a challenging one (C, H, L, O, Q) takes away 6. The next letter counts half of that when it starts within 5 years, a fifth otherwise. Among the middle-name options the one that gives the better dasha is picked.</p>
@@ -5141,7 +5144,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   ];
   // silent letters: the H of Hrithik and Rhea, the h of a final -ah; the first letter may change for these
   const CX_SILENT = [["r", "hr", 2, "start"], ["hr", "r", 1, "start"], ["r", "rh", 2, "start"], ["rh", "r", 1, "start"], ["ah", "a", 1, "end"]];
-  const CX_LOOSE = [["a", "ah", 3, "end"], ["iya", "ia", 2], ["ia", "iya", 2], ["i", "ei", 3], ["ei", "i", 2], ["u", "uu", 2, "end"], ["ch", "chh", 2], ["chh", "ch", 2]];
+  const CX_LOOSE = [["iya", "ia", 2], ["ia", "iya", 2], ["i", "ei", 3], ["ei", "i", 2], ["u", "uu", 2, "end"], ["ch", "chh", 2], ["chh", "ch", 2]];
   const isV = (ch) => !!ch && "aeiou".includes(ch);
   function cxOnce(s, o) {
     const out = [];
@@ -5170,7 +5173,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const ch = s[i];
       if (isV(ch) || "hyw".includes(ch)) continue;
       if (s[i + 1] === ch) { out.push([s.slice(0, i) + s.slice(i + 1), { lab: ch + ch + " → " + ch, tier: 1 }]); continue; }
-      if (s[i - 1] === ch || !isV(s[i - 1]) || !(i === s.length - 1 || isV(s[i + 1]))) continue;
+      if (s[i - 1] === ch || !isV(s[i - 1]) || !isV(s[i + 1])) continue;   // between vowels only: Ritika → Rittika, not Mohamedd
       out.push([s.slice(0, i) + ch + s.slice(i), { lab: ch + " → " + ch + ch, tier: 2 }]);
     }
     // Arjun ↔ Arjuna: boys' names
@@ -5179,7 +5182,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (/[^aeiouyh]a$/.test(s) && s.length >= 5) out.push([s.slice(0, -1), { lab: "final a dropped", tier: 2 }]);
     }
     const nd = (t) => (t.match(/aa|ee|oo|uu/g) || []).length;
-    return out.filter(([t]) => cxSayable(t) && nd(t) <= o.nd0 + 2 && t.length <= o.len0 + 4 && !RUDE.test(t));
+    // a long final aa only where the name already ends in a (Riya → Riyaa, not Mohamed → Mohamedaa)
+    return out.filter(([t]) => cxSayable(t) && !(o.w0 && !/a$/.test(o.w0) && /aa$/.test(t)) && nd(t) <= o.nd0 + 2 && t.length <= o.len0 + 4 && !RUDE.test(t));
   }
   // a spelling a family would write: no letter twice in a row in the first 5 places (your rule), no three
   // vowels in a row (Hreieta), no letter three times in a row, one silent h at most, one ei at most
@@ -5198,7 +5202,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     // the name as typed, then each possible middle name (and its same-sound respellings) before the surname
     const tails = [], seenT = new Set();
     const addT = (t, mid, from, sv) => { const key = t.toLowerCase(); if (seenT.has(key)) return; seenT.add(key); tails.push({ t, c: t ? sumChald(t) : 0, mid, from, sur: sv ? sv.s : sur, sfrom: sv ? sv.from : "" }); };
-    const sameSound = (w, n) => { const low = w.toLowerCase(), o = { dbl: false, loose: false, first: false, g: "", nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length }; return cxOnce(low, o).slice(0, n).map(([t]) => cap(t)); };
+    const sameSound = (w, n) => { const low = w.toLowerCase(), o = { w0: low, dbl: false, loose: false, first: false, g: "", nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length }; return cxOnce(low, o).slice(0, n).map(([t]) => cap(t)); };
     // the surname as typed first, then its same-sound respellings (Thakur → Thaakur)
     const surVars = [{ s: sur, from: "" }];
     // a surname's opening Th is said with breath (Thakur, not Takur), so it stays
@@ -5302,6 +5306,12 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   const skey = (s) => s.toLowerCase().replace(/[^a-z]/g, "").replace(/ksh/g, "x").replace(/ph/g, "f").replace(/w/g, "v").replace(/q/g, "k")
     .replace(/th/g, "t").replace(/chh/g, "ch").replace(/shr/g, "sr").replace(/ou/g, "au").replace(/ee/g, "i").replace(/oo/g, "u").replace(/ei/g, "i")
     .replace(/iya/g, "ia").replace(/(.)\1+/g, "$1").replace(/(ai|ey)$/, "ay");
+  // three shared sounds only count at the start of both names or the end of both (Sneha → Snehal, not Meharu)
+  function cxPlaced(a, b, m) {
+    if (m.n >= 4) return true;
+    const p = a.slice(m.at, m.at + m.n);
+    return (m.at === 0 && b.startsWith(p)) || (m.at + m.n === a.length && b.endsWith(p));
+  }
   function commonRun(a, b) {
     let n = 0, at = 0;
     for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) {
@@ -5352,14 +5362,16 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const g = o.g, cands = [];
     FD.dir.forEach((x) => {
       if (!effCats(x).includes("P") || (g && x.g !== g)) return;
+      // names from the rolls alone that few people have (Enjmohan, 231 people) are left out of the suggestions
+      if (!x.cur && !x.mean && (x.use || 0) < 1000) return;
       if (!x._k) x._k = x.sp.map(skey);
       if (x._k.includes(ko)) return;
       let best = null;
-      x._k.forEach((kx, i) => { const m = commonRun(ko, kx); if (m.n >= need && (!best || m.n > best.n)) best = { n: m.n, at: m.at, kx, i }; });
+      x._k.forEach((kx, i) => { const m = commonRun(ko, kx); if (m.n >= need && cxPlaced(ko, kx, m) && (!best || m.n > best.n)) best = { n: m.n, at: m.at, kx, i }; });
       if (!best) return;
       const sim = best.n / Math.max(ko.length, best.kx.length);
       if (sim < 0.45) return;   // Laalpianmawia shares “pian” but is another name
-      cands.push({ x, sim, part: ko.slice(best.at, best.at + best.n), sps: x.sp.filter((sp, i) => commonRun(ko, x._k[i]).n >= need).slice(0, 3) });
+      cands.push({ x, sim, part: ko.slice(best.at, best.at + best.n), sps: x.sp.filter((sp, i) => { const m = commonRun(ko, x._k[i]); return m.n >= need && cxPlaced(ko, x._k[i], m); }).slice(0, 3) });
     });
     // one card per spelling group: a name for both genders counts once
     const seenK = new Set();
@@ -5368,6 +5380,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const known = new Set(FD.dir.flatMap((x) => x._k || []));
     const inv = [...cxInvent(k.word, g)].map(([w]) => [w, skey(w)]).filter(([w, kw]) => !known.has(kw) && kw !== ko).map(([w, kw]) => {
       const m = commonRun(ko, kw);
+      if (!cxPlaced(ko, kw, m)) m.n = 0;
       return { x: null, sim: m.n / Math.max(ko.length, kw.length), part: ko.slice(m.at, m.at + m.n), inv: cap(w) };
     }).filter((c) => c.part.length >= need && c.sim >= 0.45);
     const items = pool.concat(inv);
@@ -5387,7 +5400,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const o1 = Object.assign({}, o, { first: false, loose: false });   // only changes said exactly the same
     const better = (c) => {
       const lo = c.v.low, seen = new Map([[lo, { edits: [], cost: 0 }]]);
-      cxSpread([c.v], k, Object.assign({}, o1, { g: c.x ? c.x.g : o.g, nd0: (lo.match(/aa|ee|oo|uu/g) || []).length, len0: lo.length }), seen).forEach((t) => {
+      cxSpread([c.v], k, Object.assign({}, o1, { w0: lo, g: c.x ? c.x.g : o.g, nd0: (lo.match(/aa|ee|oo|uu/g) || []).length, len0: lo.length }), seen).forEach((t) => {
         const w = cxEval(t, k), m = seen.get(t);
         const cand = Object.assign({}, w, { edits: m.edits, cost: m.cost });
         if (cxRank(cand) > cxRank(c.v) + 0.5) c.v = cand;
@@ -5508,7 +5521,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   function cxOpts(k) {
     const low = k.word.toLowerCase();
     let g = $("cxGender").value || cxGenderOf(k.word);
-    return { dbl: $("cxDbl").checked, loose: $("cxLoose").checked, first: $("cxFirst").checked, g, depth: 3, nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length };
+    return { w0: low, dbl: $("cxDbl").checked, loose: $("cxLoose").checked, first: $("cxFirst").checked, g, depth: 3, nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length };
   }
   async function cxRun(wantSim) {
     const run = ++cxRunN, out = $("cxOut"), info = $("cxInfo"), prog = $("cxProg");

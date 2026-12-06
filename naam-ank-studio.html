@@ -446,6 +446,15 @@ details.kbd .kb { font-size: 13.5px; }
 .pane, .fcard, #fInfo { scroll-margin-top: 64px; }
 .fcard.flagged .fname { color: var(--vn2); }
 .fcard.gone { opacity: .4; }
+.cxmark { background: var(--accent-tint); color: var(--accent); border-radius: 2px; padding: 0 1px; }
+.cxh { padding: var(--s5) 0 var(--s2); border-bottom: 1px solid var(--line); }
+.cxh h3 { font: 500 22px/1.2 var(--display); margin: 0; }
+.cxh .note { margin: var(--s1) 0 0; }
+.cxscore { font: 500 13px var(--mono); margin-left: var(--s2); }
+.cxscore .up { color: var(--vp1-fg); }
+.cxscore .down { color: var(--vn2); }
+.cxdiff { display: grid; gap: 2px; }
+.cxdiff b { font-weight: 600; color: var(--fg); }
 .frank { font: 400 15px var(--mono); color: var(--faint); order: -1; }
 .fhead > div { min-width: 0; }
 .fname { font: 500 32px/1.1 var(--display); letter-spacing: -.01em; margin-right: var(--s3); }
@@ -524,6 +533,7 @@ details.kbd .kb { font-size: 13.5px; }
 
   <nav class="mtabs" role="tablist" aria-label="Worksheets">
     <button class="mtab" role="tab" data-tab="finder" aria-selected="false">Name finder</button>
+    <button class="mtab" role="tab" data-tab="correct" aria-selected="false">Name correction</button>
     <button class="mtab" role="tab" data-tab="sounds" aria-selected="true">Sounds</button>
     <button class="mtab" role="tab" data-tab="combos" aria-selected="false">Combinations</button>
     <button class="mtab" role="tab" data-tab="compound" aria-selected="false">Compound</button>
@@ -675,6 +685,40 @@ details.kbd .kb { font-size: 13.5px; }
         <p class="note">Every spelling goes through the checks from your notes and your own sound ratings: first alphabet, the three start checks, compounds, sounds, multiplication (same letter twice in a row) and letter counts. Only first-name and full-name compounds are used. A spelling with a ✕ is left out, unless you ask to see it. Names are ranked on the compound being exactly on a master, the same single digit as a master, compound verdicts from your notes, your sound ratings and fewer cautions (!). Under “Most used today”, how many families use the name comes first.</p>
         <p class="note">Small spelling changes are the ones families already use in India (aa / a, ee / i, oo / u, th / t, w / v, x / ksh, a final a). The first letter never changes. Doubling a vowel puts a letter twice in a row, so the multiplication rule from your notes still applies.</p>
         <p class="note">Your corrections are saved with your account: ★ shortlist, hidden names and a name's categories (“Category” on a card).</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- NAME CORRECTION -->
+  <section class="pane" id="pane-correct" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="fhero">
+        <div>
+          <h2>Name correction</h2>
+          <p class="note">Keeps how the first name is said and changes its spelling here and there (a / aa, i / ee, u / oo, t / th, v / w, a doubled letter …) so that more of the name is positive by your notes and your pair ratings. Each spelling goes through the same checks as the Name finder, with the name, date of birth and master numbers in the person card above. The middle name and surname stay as they are. When spelling changes can't clear the ✕, it suggests names that keep part of the sound, like Anshul for Piyanshu.</p>
+        </div>
+      </div>
+      <div class="fopts">
+        <label class="check"><input type="checkbox" id="cxDbl" checked> Allow a doubled letter (Ritika → Rittika). The multiplication rules from your notes still apply.</label>
+        <label class="check"><input type="checkbox" id="cxLoose" checked> Allow close sounds too (i → ei, iya → ia, ch → chh, uu at the end, Arjun ↔ Arjuna)</label>
+        <label class="check"><input type="checkbox" id="cxFirst"> Let the first letter change (Xitij → Kshitij, Phalguni → Falguni)</label>
+      </div>
+      <div class="frow">
+        <div class="field"><label for="cxGender">Similar names for</label>
+          <select id="cxGender"><option value="">Boy or girl: from the name lists</option><option value="M">Boy</option><option value="F">Girl</option></select></div>
+      </div>
+      <div class="fbar fgo">
+        <button class="btn primary" id="cxGo" type="button">Correct the spelling</button>
+        <button class="btn" id="cxSim" type="button">Suggest similar names</button>
+      </div>
+      <div class="fprog" id="cxProg" hidden><span></span></div>
+      <p class="fsum" id="cxInfo" aria-live="polite"></p>
+      <div id="cxOut" class="fout"></div>
+      <div id="cxSimOut" class="fout"></div>
+      <details class="fdet"><summary>How the correction works</summary>
+        <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). One, two and three changes are tried together. The first letter stays unless you allow it to change.</p>
+        <p class="note">Score: the same as the Name finder. A compound exactly on a master number adds 8, on the same single digit 4. Compound verdicts from your notes add 3 or take away 2 or 6. Your two-letter pair ratings add up. Each ✕ takes away 10 and each ! takes away 1.5. Spellings that need more changes rank a little lower.</p>
+        <p class="note">Similar names: names from the name lists that share at least four sounds in a row with the name (Anshul, Anshuman and Priyansh share “ansh” with Piyanshu), plus a few made from that shared part with a common ending, marked invented. Each is scored the same way, with its own best spelling.</p>
       </details>
     </div>
   </section>
@@ -4846,9 +4890,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     lsSet("lpv-name", full); lsSet("lpv-phone", "");
     renderPerson(); renderLong(); renderCombosList();
   }
-  function checksList(full) {
-    const box = el("div"), rk = { bad: 0, warn: 1, good: 2, ok: 3 }, rows = [];
-    candidateChecks(full, fCtx.base, fCtx.dob).forEach(([g, rs]) => rs.forEach((x) => rows.push(Object.assign({ g }, x))));
+  function checksList(full, ctx) {
+    const box = el("div"), rk = { bad: 0, warn: 1, good: 2, ok: 3 }, rows = [], cx = ctx || fCtx;
+    candidateChecks(full, cx.base, cx.dob).forEach(([g, rs]) => rs.forEach((x) => rows.push(Object.assign({ g }, x))));
     rows.sort((x, y) => (x.fixed || 0) - (y.fixed || 0) || rk[x.s] - rk[y.s]).forEach((x) => {
       const row = el("div", "ckrow " + (x.fixed ? "ok" : x.s));
       row.appendChild(el("span", "tmark", x.s === "bad" ? "✕" : x.s === "warn" ? "!" : x.s === "good" ? "✓" : "·"));
@@ -5046,6 +5090,378 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   $("clearYes").addEventListener("click", () => { ratings = {}; renderRatings(); changed(); $("clearConfirm").hidden = true; $("toolMsg").textContent = "Cleared all ratings. Notes are kept."; });
 
   // ======================= saving =======================
+  // ======================= name correction =======================
+  // Same sound, better spelling: changes that keep how the first name is said, tried one, two and three at a
+  // time and scored like the Name finder. When spelling alone can't clear the ✕, names that keep part of the
+  // sound are suggested (Piyanshu → Anshul).
+  // [from, to, tier (1 = said the same, 2 = close), where ("end" = only at the end)]
+  const CX_RULES = [
+    ["aa", "a", 1], ["a", "aa", 1], ["ee", "i", 1], ["i", "ee", 1], ["oo", "u", 1], ["u", "oo", 1],
+    ["th", "t", 1], ["t", "th", 1], ["w", "v", 1], ["v", "w", 1], ["x", "ksh", 1], ["ksh", "x", 1],
+    ["ph", "f", 1], ["f", "ph", 2], ["q", "k", 1], ["au", "ou", 1], ["ou", "au", 1], ["shr", "sr", 1], ["sr", "shr", 1],
+    ["ai", "ay", 1, "end"], ["ay", "ai", 1, "end"], ["ay", "ey", 2, "end"], ["ey", "ay", 2, "end"], ["uu", "u", 1],
+  ];
+  const CX_LOOSE = [["iya", "ia", 2], ["ia", "iya", 2], ["i", "ei", 3], ["ei", "i", 2], ["u", "uu", 2, "end"], ["ch", "chh", 2], ["chh", "ch", 2]];
+  const isV = (ch) => !!ch && "aeiou".includes(ch);
+  function cxOnce(s, o) {
+    const out = [];
+    (o.loose ? CX_RULES.concat(CX_LOOSE) : CX_RULES).forEach(([a, b, tier, where]) => {
+      for (let i = s.indexOf(a); i >= 0; i = s.indexOf(a, i + 1)) {
+        if (where === "end" && i + a.length !== s.length) continue;
+        if (i === 0 && a[0] !== b[0] && !o.first) continue;
+        if (a.length === 1 && isV(a)) {
+          if (s[i - 1] === a || s[i + 1] === a) continue;                       // part of aa, ee, oo
+          if (b === "ei") { if (i === 0 || isV(s[i - 1]) || isV(s[i + 1]) || s.includes("ei")) continue; }   // one ei at most
+          else if (isV(s[i - 1]) || isV(s[i + 1])) continue;                     // not inside ai, au, ia …
+        }
+        if (b === "uu" && isV(s[i - 1])) continue;
+        if (a === "t" && s[i + 1] === "h") continue;
+        if (a === "ch" && s[i + 2] === "h") continue;
+        if (a === "f" && s[i + 1] === "h") continue;
+        if ((a === "v" || a === "w") && (i === s.length - 1 || isV(s[i - 1] || "a"))) continue;   // Vishva ↔ Vishwa
+        if (a === "ia" && i === 0) continue;
+        out.push([s.slice(0, i) + b + s.slice(i + a.length), { lab: a + " → " + b, tier }]);
+      }
+    });
+    // a doubled consonant is said the same in an English spelling (Ritika → Rittika); the multiplication checks decide
+    if (o.dbl) for (let i = 1; i < s.length; i++) {
+      const ch = s[i];
+      if (isV(ch) || "hyw".includes(ch)) continue;
+      if (s[i + 1] === ch) { out.push([s.slice(0, i) + s.slice(i + 1), { lab: ch + ch + " → " + ch, tier: 1 }]); continue; }
+      if (s[i - 1] === ch || !isV(s[i - 1]) || !(i === s.length - 1 || isV(s[i + 1]))) continue;
+      out.push([s.slice(0, i) + ch + s.slice(i), { lab: ch + " → " + ch + ch, tier: 2 }]);
+    }
+    // Arjun ↔ Arjuna: boys' names
+    if (o.loose && o.g === "M") {
+      if (/[^aeiouyh]$/.test(s) && s.length >= 4) out.push([s + "a", { lab: "a added at the end", tier: 2 }]);
+      if (/[^aeiouyh]a$/.test(s) && s.length >= 5) out.push([s.slice(0, -1), { lab: "final a dropped", tier: 2 }]);
+    }
+    const nd = (t) => (t.match(/aa|ee|oo|uu/g) || []).length;
+    return out.filter(([t]) => !/(.)\1\1/.test(t) && nd(t) <= o.nd0 + 2 && t.length <= o.len0 + 4 && !RUDE.test(t));
+  }
+  // the person card's name, date of birth and masters; only the first name changes
+  function cxCtx() {
+    computePerson();
+    if (!P.k) return { err: P.dobErr ? "Date of birth: " + P.dobErr : "Enter the date of birth (DD-MM-YYYY) in the person card at the top." };
+    const toks = nameIn.value.trim().split(/\s+/).filter((t) => /[A-Za-z]/.test(t));
+    const word = toks.length ? toks[0].replace(/[^A-Za-z]/g, "") : "";
+    if (word.length < 2) return { err: "Type the name in the person card at the top." };
+    const rest = toks.slice(1).join(" ");
+    const k = {
+      base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: P.masters.slice(), mastL: P.masters.slice(), exact: false, showFlags: true,
+      needFirst: false, needOn: () => true, repeatOk: () => true, tails: [{ t: rest, c: rest ? sumChald(rest) : 0 }], word, rest, memo: new Map(),
+    };
+    return k;
+  }
+  // one spelling, scored once
+  function cxEval(s, k) {
+    const low = s.toLowerCase();
+    let v = k.memo.get(low);
+    if (!v) {
+      const r = evalSpelling(cap(low), k.tails, k.c || k), b = r.best;
+      v = { low, s: cap(low), r, b, full: b.full, score: b.score, bad: b.t.bad, warn: b.t.warn };
+      k.memo.set(low, v);
+    }
+    return v;
+  }
+  const cxRank = (v) => v.score - 1.2 * (v.cost || 0);
+  // runs the evaluations in slices so the page stays responsive
+  function cxBatch(list, fn, run, prog) {
+    return new Promise((res) => {
+      let i = 0;
+      (function step() {
+        if (run !== cxRunN) { res(false); return; }
+        const t0 = performance.now();
+        while (i < list.length && performance.now() - t0 < 40) fn(list[i++]);
+        if (prog) prog(i / Math.max(1, list.length));
+        if (i < list.length) setTimeout(step, 0); else res(true);
+      })();
+    });
+  }
+  // spellings near s: one level of changes from each start, memoised
+  function cxSpread(starts, k, o, seen) {
+    const out = [];
+    starts.forEach((v) => cxOnce(v.low, o).forEach(([t, e]) => {
+      if (seen.has(t)) return;
+      seen.set(t, { edits: v.edits.concat([e]), cost: v.cost + e.tier });
+      out.push(t);
+    }));
+    return out;
+  }
+  async function cxSpellings(word, k, o, run, prog) {
+    const low = word.toLowerCase(), seen = new Map([[low, { edits: [], cost: 0 }]]);
+    const all = [];
+    const take = (t) => { const m = seen.get(t); all.push(Object.assign({}, cxEval(t, k), { edits: m.edits, cost: m.cost })); };
+    take(low);
+    const orig = all[0];
+    let front = [orig];
+    for (let d = 1; d <= o.depth; d++) {
+      const lvl = cxSpread(front, k, o, seen).slice(0, 3000);
+      const start = all.length;
+      if (!(await cxBatch(lvl, take, run, (f) => prog && prog((d - 1 + f) / o.depth)))) return null;
+      const got = all.slice(start).sort((a, b) => cxRank(b) - cxRank(a));
+      // the next level grows from every spelling at first, then only from the best ones
+      front = d === 1 ? got : all.slice(1).sort((a, b) => cxRank(b) - cxRank(a)).slice(0, 40);
+    }
+    return { orig, all: all.slice(1) };
+  }
+  // ---- similar names: sounds in a row shared with the name
+  const skey = (s) => s.toLowerCase().replace(/[^a-z]/g, "").replace(/ksh/g, "x").replace(/ph/g, "f").replace(/w/g, "v").replace(/q/g, "k")
+    .replace(/th/g, "t").replace(/chh/g, "ch").replace(/shr/g, "sr").replace(/ou/g, "au").replace(/ee/g, "i").replace(/oo/g, "u").replace(/ei/g, "i")
+    .replace(/iya/g, "ia").replace(/(.)\1+/g, "$1").replace(/(ai|ey)$/, "ay");
+  function commonRun(a, b) {
+    let n = 0, at = 0;
+    for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) {
+      let q = 0; while (i + q < a.length && j + q < b.length && a[i + q] === b[j + q]) q++;
+      if (q > n) { n = q; at = i; }
+    }
+    return { n, at };
+  }
+  // made from the shared part: Ansh + ul, Piya + l … only sayable ones
+  const CX_ENDS = { M: ["l", "n", "v", "k", "sh", "esh", "av", "ul", "it", "in", "an", "ik", "ay", "ansh", "raj"], F: ["ka", "ki", "ni", "na", "ya", "ra", "vi", "ita", "ika", "i", "a", "shi", "ree"] };
+  function cxInvent(word, g) {
+    const s = word.toLowerCase(), out = new Map();
+    const parts = [];
+    for (let i = 1; i < s.length - 2; i++) if ((isV(s[i]) && !isV(s[i - 1])) || (!isV(s[i]) && isV(s[i + 1]) && isV(s[i - 1]))) parts.push(s.slice(i));
+    for (let j = 3; j < s.length - 1; j++) if (isV(s[j - 1]) || isV(s[j - 2])) parts.push(s.slice(0, j));
+    const ends = g ? CX_ENDS[g] : CX_ENDS.M.concat(CX_ENDS.F);
+    parts.filter((p) => p.length >= 3 && skey(p).length >= 3).forEach((p) => ends.forEach((e) => {
+      let w = isV(p[p.length - 1]) && isV(e[0]) ? p.slice(0, -1) + e : p + e;
+      if (w.length < 4 || w.length > 9 || RUDE.test(w) || !smooth(w) || /(.)\1\1/.test(w) || !/^[^aeiou]?[^aeiou]?[aeiou]/.test(w)) return;
+      if (/[^aeiou][^aeiou]$/.test(w) && !/(sh|nsh|ksh|nt|nk|nd|rsh|rth|sht)$/.test(w)) return;
+      if (!out.has(w)) out.set(w, p);
+    }));
+    return out;
+  }
+  function cxGenderOf(word) {
+    if (!FD.dir) return "";
+    // the gender most people with this spelling have (Priya is in the lists for both, nearly always a girl)
+    const w = word.toLowerCase(), wt = { M: 0, F: 0 };
+    FD.dir.forEach((x) => { if (effCats(x).includes("P") && wt[x.g] !== undefined && x.sp.some((s) => s.toLowerCase() === w)) wt[x.g] += (x.use || 0) + (x.cur ? 1000 : 0) + 1; });
+    const sum = wt.M + wt.F;
+    if (sum) return wt.M / sum >= 0.8 ? "M" : wt.F / sum >= 0.8 ? "F" : "";
+    // not in the lists: names with the same ending (-anshu, -preet, -ika) mostly belong to one gender
+    const end = skey(word).slice(-4), n = { M: 0, F: 0 };
+    if (end.length < 3) return "";
+    FD.dir.forEach((x) => { if (effCats(x).includes("P") && n[x.g] !== undefined && skey(x.sp[0]).endsWith(end)) n[x.g]++; });
+    const tot = n.M + n.F;
+    return tot >= 3 && n.M / tot >= 0.75 ? "M" : tot >= 3 && n.F / tot >= 0.75 ? "F" : "";
+  }
+  // names in use rank higher; invented ones after the real names
+  const cxPop = (c) => c.x ? Math.min(Math.log10((c.x.use || 0) + 1), 3.5) + (c.x.cur ? 2 : 0) : -7;
+  async function cxSimilar(k, o, run, prog, origV) {
+    try { await loadFinder(); } catch (e) { return { err: "The name lists did not load, so no similar names can be suggested." }; }
+    if (run !== cxRunN) return null;
+    // at least four sounds in a row (three for a short name): “ika” alone would match half the lists
+    const ko = skey(k.word), need = ko.length <= 5 ? 3 : Math.max(4, Math.ceil(ko.length * 0.5));
+    const g = o.g, cands = [];
+    FD.dir.forEach((x) => {
+      if (!effCats(x).includes("P") || (g && x.g !== g)) return;
+      if (!x._k) x._k = x.sp.map(skey);
+      if (x._k.includes(ko)) return;
+      let best = null;
+      x._k.forEach((kx, i) => { const m = commonRun(ko, kx); if (m.n >= need && (!best || m.n > best.n)) best = { n: m.n, at: m.at, kx, i }; });
+      if (!best) return;
+      const sim = best.n / Math.max(ko.length, best.kx.length);
+      if (sim < 0.45) return;   // Laalpianmawia shares “pian” but is another name
+      cands.push({ x, sim, part: ko.slice(best.at, best.at + best.n), sps: x.sp.filter((sp, i) => commonRun(ko, x._k[i]).n >= need).slice(0, 3) });
+    });
+    // one card per spelling group: a name for both genders counts once
+    const seenK = new Set();
+    const pool = cands.sort((a, b) => b.sim - a.sim || (b.x.cur - a.x.cur) || b.x.use - a.x.use)
+      .filter((c) => { const kk = c.x._k[0]; if (seenK.has(kk)) return false; seenK.add(kk); return true; }).slice(0, 450);
+    const known = new Set(FD.dir.flatMap((x) => x._k || []));
+    const inv = [...cxInvent(k.word, g)].map(([w]) => [w, skey(w)]).filter(([w, kw]) => !known.has(kw) && kw !== ko).map(([w, kw]) => {
+      const m = commonRun(ko, kw);
+      return { x: null, sim: m.n / Math.max(ko.length, kw.length), part: ko.slice(m.at, m.at + m.n), inv: cap(w) };
+    }).filter((c) => c.part.length >= need && c.sim >= 0.45);
+    const items = pool.concat(inv);
+    const res = [];
+    const one = (c) => {
+      const sps = c.inv ? [c.inv] : c.sps;
+      const vs = sps.map((s) => Object.assign({}, cxEval(s, k), { edits: [], cost: 0 }));
+      vs.sort((a, b) => b.score - a.score);
+      c.v = vs[0];
+      c.fit = c.v.score + 10 * c.sim + cxPop(c);
+      res.push(c);
+    };
+    if (!(await cxBatch(items, one, run, (f) => prog(0.7 * f)))) return null;
+    res.sort((a, b) => b.fit - a.fit);
+    // the best of them also get their own spelling corrections
+    const top = res.slice(0, 30);
+    const o1 = Object.assign({}, o, { first: false, loose: false });   // only changes said exactly the same
+    const better = (c) => {
+      const lo = c.v.low, seen = new Map([[lo, { edits: [], cost: 0 }]]);
+      cxSpread([c.v], k, Object.assign({}, o1, { g: c.x ? c.x.g : o.g, nd0: (lo.match(/aa|ee|oo|uu/g) || []).length, len0: lo.length }), seen).forEach((t) => {
+        const w = cxEval(t, k), m = seen.get(t);
+        const cand = Object.assign({}, w, { edits: m.edits, cost: m.cost });
+        if (cxRank(cand) > cxRank(c.v) + 0.5) c.v = cand;
+      });
+      c.fit = cxRank(c.v) + 10 * c.sim + cxPop(c);
+    };
+    if (!(await cxBatch(top, better, run, (f) => prog(0.7 + 0.3 * f)))) return null;
+    res.sort((a, b) => b.fit - a.fit);
+    return { res: res.filter((c) => c.v.score > origV.score || c.v.bad < origV.bad).slice(0, 24), n: items.length, ninv: inv.length };
+  }
+
+  // ---- display
+  // the letters a spelling adds or changes, marked
+  function cxMarked(orig, s) {
+    const a = orig.toLowerCase(), b = s.toLowerCase(), n = a.length, m = b.length;
+    const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const keep = new Array(m).fill(false);
+    for (let i = 0, j = 0; i < n && j < m; ) { if (a[i] === b[j]) { keep[j] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+    const frag = document.createDocumentFragment();
+    let buf = "", mk = null;
+    const flush = () => { if (!buf) return; frag.appendChild(mk ? el("mark", "cxmark", buf) : document.createTextNode(buf)); buf = ""; };
+    s.split("").forEach((ch, j) => { const isM = !keep[j]; if (isM !== mk) { flush(); mk = isM; } buf += ch; });
+    flush();
+    return frag;
+  }
+  // the ✕ and ! of a full name, the first-name word replaced so two spellings can be compared
+  function cxFlags(v, k) {
+    const out = new Map(), W = v.s.toUpperCase();
+    candidateChecks(v.full, k.base, k.dob).forEach(([g, rows]) => rows.forEach((r) => {
+      if (r.fixed || (r.s !== "bad" && r.s !== "warn")) return;
+      const t = r.t.split(W).join("·").split(v.s).join("·");
+      // the three start checks are the same check whatever their wording
+      out.set(g + "|" + r.s + "|" + (/^Start of the name/.test(g) ? t.slice(0, 2) : t.replace(/= \d+.*$/, "=")), { s: r.s, t: r.t });
+    }));
+    return out;
+  }
+  function cxDiff(v, base, k, brief) {
+    const a = base._f || (base._f = cxFlags(base, k)), b = v._f || (v._f = cxFlags(v, k));
+    const gone = [], still = [], fresh = [];
+    a.forEach((r, key) => (b.has(key) ? still : gone).push(r));
+    b.forEach((r, key) => { if (!a.has(key)) fresh.push(r); });
+    const box = el("div", "cxdiff");
+    const line = (lab, rs, cls) => {
+      if (!rs.length) return;
+      const p = el("div", "fmeta " + cls); p.appendChild(el("b", "", lab + " "));
+      p.appendChild(document.createTextNode(rs.sort((x, y) => (x.s === "bad" ? 0 : 1) - (y.s === "bad" ? 0 : 1)).map((r) => (r.s === "bad" ? "✕ " : "! ") + r.t).join(" · ")));
+      box.appendChild(p);
+    };
+    if (brief && gone.length) box.appendChild(el("div", "fmeta gone", "Gone: " + gone.filter((r) => r.s === "bad").length + " ✕ and " + gone.filter((r) => r.s === "warn").length + " ! of " + base.s + "'s"));
+    else line("Gone:", gone, "gone");
+    line("Still there:", still, "still"); line("New:", fresh, "new");
+    return box;
+  }
+  function cxCard(v, k, base, opt) {
+    const card = el("article", "fcard cxcard" + (v.bad ? " flagged" : ""));
+    const head = el("div", "fhead"), nm = el("div");
+    const fn = el("span", "fname"); fn.appendChild(opt.orig ? document.createTextNode(v.s) : opt.sim ? document.createTextNode(v.s) : cxMarked(base.s, v.s));
+    nm.append(fn, el("span", "fmean", opt.sub || ""));
+    head.append(el("span", "frank", opt.rank ? String(opt.rank).padStart(2, "0") : "—"), nm);
+    card.appendChild(head);
+    const tags = el("div", "ftags");
+    (opt.tags || []).forEach((t) => tags.appendChild(el("span", "ftag", t)));
+    if (tags.children.length) card.appendChild(tags);
+    const bx = el("div", "fbest");
+    bx.appendChild(el("div", "ffull", v.full));
+    const vl = el("div", "vline");
+    vl.appendChild(fCompoundPill("First name", v.r.fc, v.r.hf, k.mastF));
+    if (v.full !== v.s) vl.appendChild(fCompoundPill("Full name", v.b.fullC, v.b.hF, k.mastL));
+    vl.append(vdPill(v.b.sc < 0 ? "bad" : v.b.sc > 0 ? "good" : "ok", "Sound " + (v.b.sc > 0 ? "+" : "") + v.b.sc), vdPill(v.bad ? "bad" : v.warn ? "warn" : "good", v.bad + " ✕ · " + v.warn + " !"));
+    const sc = el("span", "cxscore", "Score " + fmtS(v.score));
+    if (!opt.orig) { const d = v.score - base.score; sc.appendChild(el("span", d > 0 ? "up" : d < 0 ? "down" : "", " (" + (d > 0 ? "+" : "") + fmtS(d) + ")")); }
+    vl.appendChild(sc);
+    bx.appendChild(vl);
+    if (v.edits && v.edits.length) bx.appendChild(el("div", "fmeta", (opt.sim ? "Its spelling: " : "Changes: ") + v.edits.map((e) => e.lab).join(", ") + (v.edits.some((e) => e.tier > 1) ? " (close sound)" : "")));
+    if (!opt.orig) bx.appendChild(cxDiff(v, base, k, opt.sim));
+    card.appendChild(bx);
+    const why = el("details"), ws = el("summary", "", opt.orig ? "All the checks for " + v.full : "Why: the checks for " + v.full);
+    why.appendChild(ws);
+    why.addEventListener("toggle", () => { if (why.open && !why.dataset.done) { why.appendChild(checksList(v.full, k)); why.dataset.done = "1"; } });
+    card.appendChild(why);
+    if (!opt.orig) {
+      const btns = el("div", "fbtns"), msg = el("span", "note");
+      const op = el("button", "btn", "Open in studio"); op.type = "button";
+      op.addEventListener("click", () => { openCandidate(v.full); showTab("checks"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      const sv = el("button", "btn", "Save person"); sv.type = "button";
+      sv.addEventListener("click", () => { openCandidate(v.full); saveCurrentName(false); msg.textContent = "Saved " + v.full + " (see the Saved tab)."; });
+      btns.append(op, sv, msg);
+      card.appendChild(btns);
+    }
+    return card;
+  }
+  const fmtS = (n) => (Math.round(n * 10) / 10).toString().replace("-", "−");
+  function cxHead(out, title, text) {
+    const h = el("div", "cxh"); h.appendChild(el("h3", "", title)); if (text) h.appendChild(el("p", "note", text)); out.appendChild(h);
+  }
+
+  let cxRunN = 0, cxState = null;
+  function cxOpts(k) {
+    const low = k.word.toLowerCase();
+    let g = $("cxGender").value || cxGenderOf(k.word);
+    return { dbl: $("cxDbl").checked, loose: $("cxLoose").checked, first: $("cxFirst").checked, g, depth: 3, nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length };
+  }
+  async function cxRun(wantSim) {
+    const run = ++cxRunN, out = $("cxOut"), info = $("cxInfo"), prog = $("cxProg");
+    out.textContent = ""; $("cxSimOut").textContent = ""; cxState = null;
+    const k = cxCtx();
+    if (k.err) { info.textContent = k.err; return; }
+    info.textContent = "Trying spellings of " + k.word + "…";
+    try { await loadFinder(); } catch (e) { /* the gender is then not known; spellings still work */ }
+    if (run !== cxRunN) return;
+    const o = cxOpts(k);
+    prog.hidden = false; prog.firstElementChild.style.width = "0";
+    const got = await cxSpellings(k.word, k, o, run, (f) => { prog.firstElementChild.style.width = Math.round(f * 100) + "%"; });
+    if (!got) return;
+    prog.hidden = true;
+    const orig = got.orig;
+    // one card per distinct result: the fewest changes win a tie
+    const better = got.all.filter((v) => v.score > orig.score + 0.4 || v.bad < orig.bad)
+      .sort((a, b) => cxRank(b) - cxRank(a) || a.cost - b.cost);
+    const top = better.slice(0, 12);
+    const best = top[0] || orig;
+    const mb = "Moolank " + k.base.M + " · Bhagyank " + k.base.B + (k.mastF.length ? " · masters " + k.mastF.join(", ") : " · no master numbers entered");
+    info.textContent = mb + " · " + (got.all.length + 1).toLocaleString() + " spellings of " + k.word + " checked" + (k.rest ? ", each with " + k.rest : "") + ".";
+    cxHead(out, "As it is spelt now", null);
+    out.appendChild(cxCard(orig, k, orig, { orig: true, tags: [orig.bad + " ✕ and " + orig.warn + " ! from your notes"] }));
+    if (top.length) {
+      cxHead(out, "Same sound, better spelling", top.length + " of the " + better.length.toLocaleString() + " spellings that score higher than " + orig.s + ", best first. The changed letters are marked.");
+      top.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { rank: i + 1, sub: "said like " + orig.s })));
+    } else {
+      out.appendChild(el("p", "note", orig.bad || orig.warn ? "No spelling of " + orig.s + " that keeps the sound scores higher than the one you have." : orig.s + " already passes every check from your notes, and no respelling scores higher."));
+    }
+    cxState = { k, o, orig, best, dob: dobIn.value, mast: masterIn.value };
+    // spelling alone can't clear it: show names that keep part of the sound
+    const stuck = best.bad >= 1 || (best.bad + best.warn >= 4 && best.score < 0);
+    if (stuck || wantSim) cxSim(stuck);
+    else $("cxSimOut").appendChild(el("p", "note", "The best spelling clears the ✕. Press “Suggest similar names” to see names that keep part of the sound as well."));
+  }
+  async function cxSim(auto) {
+    const now = cxCtx();
+    if (!cxState || now.err || cxState.k.word !== now.word || cxState.k.rest !== now.rest || dobIn.value !== cxState.dob || masterIn.value !== cxState.mast) { cxRun(true); return; }
+    const run = cxRunN, out = $("cxSimOut"), prog = $("cxProg");
+    const { k, o, orig, best } = cxState;
+    out.textContent = "";
+    out.appendChild(el("p", "note", "Looking for names that keep part of the sound of " + orig.s + "…"));
+    prog.hidden = false; prog.firstElementChild.style.width = "0";
+    const o2 = Object.assign({}, o, { g: $("cxGender").value || o.g });
+    const got = await cxSimilar(k, o2, run, (f) => { prog.firstElementChild.style.width = Math.round(f * 100) + "%"; }, orig);
+    if (!got || run !== cxRunN) return;
+    prog.hidden = true;
+    out.textContent = "";
+    if (got.err) { out.appendChild(el("p", "note", got.err)); return; }
+    const why = auto ? "Spelling changes alone leave " + (best.bad ? best.bad + " ✕" : best.warn + " !") + " in the best spelling, " + best.s + ". " : "";
+    cxHead(out, "Similar names", why + got.res.length + " names that share a run of sounds with " + orig.s + " and score higher" + (o2.g ? " (" + (o2.g === "M" ? "boys'" : "girls'") + " names)" : "") + ", from " + got.n.toLocaleString() + " looked at.");
+    if (!got.res.length) { out.appendChild(el("p", "note", "None of them scores higher than " + orig.s + ".")); return; }
+    got.res.forEach((c, i) => {
+      const x = c.x, tags = [];
+      tags.push("keeps “" + c.part + "” from " + orig.s);
+      if (x) {
+        tags.push(x.g === "M" ? "Boy" : "Girl");
+        [...x.comm].slice(0, 2).forEach((q) => COMM_LAB[q] && tags.push(COMM_LAB[q]));
+        if (/^Used in India/.test(x.src || "")) tags.push(x.src.replace(/ · .*$/, "").replace(/, most in.*$/, ""));
+      } else tags.push("Invented: not in the name lists");
+      out.appendChild(cxCard(c.v, k, orig, { rank: i + 1, sim: true, sub: x ? x.mean || "" : "", tags }));
+    });
+  }
+  $("cxGo").addEventListener("click", () => cxRun(false));
+  $("cxSim").addEventListener("click", () => cxSim(false));
+
   function changed() {
     renderTally(); renderPerson();
     dirty = true;

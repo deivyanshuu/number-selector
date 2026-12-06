@@ -461,8 +461,10 @@ details.kbd .kb { font-size: 13.5px; }
 .cxcmp tr.dif td { font-weight: 600; }
 .cxcmp .up { color: var(--vp1-fg); }
 .cxcmp .down { color: var(--vn2); }
-#cxSurMode, #cxSurReg { width: auto; }
 #pane-correct .panel { grid-template-columns: minmax(0, 1fr); }
+.fbody h3 .opt { font: 400 12.5px var(--body); color: var(--faint); margin-left: var(--s2); }
+.cxcmpstep { margin-top: var(--s7); }
+.cxcmpstep .fnum { font-size: 34px; }
 #cxCmpOut { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cxcmp { min-width: 560px; }
 .cxdiff b { font-weight: 600; color: var(--fg); }
@@ -706,50 +708,85 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="fhero">
         <div>
           <h2>Name correction</h2>
-          <p class="note">Keeps how the first name is said and changes its spelling here and there (a / aa, i / ee, u / oo, t / th, v / w, a doubled letter …) so that more of the name is positive by your notes and your pair ratings. Each spelling goes through the same checks as the Name finder, with the name, date of birth and master numbers in the person card above. The middle name and surname stay as they are. When spelling changes can't clear the ✕, it suggests names that keep part of the sound, like Anshul for Piyanshu.</p>
+          <p class="note">Keeps how the name is said and changes its spelling here and there (a / aa, i / ee, t / th, a silent H …) so that more of it is positive by your notes, your pair ratings and the name dasha running at the person's age. It uses the name, date of birth and master numbers in the person card above. When spelling can't clear the ✕, it suggests names that keep part of the sound, like Anshul for Piyanshu, and other surnames.</p>
         </div>
       </div>
-      <div class="fopts">
-        <label class="check"><input type="checkbox" id="cxDbl" checked> Allow a doubled letter after the 5th place (Deivyanshu → Deivyanshuu). Never in the first 5 places; the multiplication rules from your notes still apply.</label>
-        <label class="check"><input type="checkbox" id="cxLoose" checked> Allow close sounds too (i → ei, iya → ia, ch → chh, uu at the end, Arjun ↔ Arjuna)</label>
-        <label class="check"><input type="checkbox" id="cxFirst"> Let the first letter change (Xitij → Kshitij, Phalguni → Falguni)</label>
+      <div class="fstep">
+        <span class="fnum">1</span>
+        <div class="fbody">
+          <h3>Spelling changes</h3>
+          <div class="fopts">
+            <label class="check"><input type="checkbox" id="cxDbl" checked> Allow a doubled letter after the 5th place (Deivyanshu → Deivyanshuu). Never in the first 5 places; the multiplication rules from your notes still apply.</label>
+            <label class="check"><input type="checkbox" id="cxLoose" checked> Allow close sounds too (i → ei, iya → ia, ch → chh, uu at the end, Arjun ↔ Arjuna)</label>
+            <label class="check"><input type="checkbox" id="cxFirst"> Let the first letter change (Xitij → Kshitij, Phalguni → Falguni). A silent H or Rh (Rithik → Hrithik) is always tried.</label>
+          </div>
+        </div>
       </div>
-      <div class="frow">
-        <div class="field"><label for="cxTF">Target compound: first name</label><input type="text" id="cxTF" class="mono" placeholder="e.g. 23 or 5" autocomplete="off"></div>
-        <div class="field"><label for="cxTL">Target compound: full name</label><input type="text" id="cxTL" class="mono" placeholder="e.g. 41 or 5" autocomplete="off"></div>
-        <div class="field wide"><label for="cxMid">Possible middle names</label><input type="text" id="cxMid" placeholder="e.g. Kumar, Raj, Prasad" autocomplete="off" spellcheck="false"></div>
+      <div class="fstep">
+        <span class="fnum">2</span>
+        <div class="fbody">
+          <h3>Target and middle names <span class="opt">optional</span></h3>
+          <div class="frow">
+            <div class="field"><label for="cxTF">Target compound: first name</label><input type="text" id="cxTF" class="mono" placeholder="e.g. 23 or 5" autocomplete="off"></div>
+            <div class="field"><label for="cxTL">Target compound: full name</label><input type="text" id="cxTL" class="mono" placeholder="e.g. 41 or 5" autocomplete="off"></div>
+            <div class="field wide"><label for="cxMid">Possible middle names</label><input type="text" id="cxMid" placeholder="e.g. Kumar, Raj, Prasad" autocomplete="off" spellcheck="false"></div>
+          </div>
+          <p class="note">A two-digit target is that compound exactly (23 = 23 only). A single digit is any compound that adds up to it (5 = 14, 23, 32, 41, 50 …). Several are fine (23, 32, 5). Empty: the master numbers from the person card count, but are not required.</p>
+          <div class="fopts">
+            <label class="check"><input type="checkbox" id="cxOnly" checked> Only show spellings and names that reach the target</label>
+            <label class="check"><input type="checkbox" id="cxMidSp" checked> Also try same-sound respellings of the middle names (Kumar → Kumaar)</label>
+            <label class="check"><input type="checkbox" id="cxNoMid" checked> Also try the name without a middle name</label>
+          </div>
+        </div>
       </div>
-      <p class="note">A two-digit target is that compound exactly (23 = 23 only). A single digit is any compound that adds up to it (5 = 14, 23, 32, 41, 50 …). Several are fine (23, 32, 5). Empty: the master numbers from the person card count, but are not required.</p>
-      <div class="fopts">
-        <label class="check"><input type="checkbox" id="cxOnly" checked> Only show spellings and names that reach the target</label>
-        <label class="check"><input type="checkbox" id="cxMidSp" checked> Also try same-sound respellings of the middle names (Kumar → Kumaar)</label>
-        <label class="check"><input type="checkbox" id="cxNoMid" checked> Also try the name without a middle name</label>
-        <label class="check"><input type="checkbox" id="cxSurSp" checked> Also respell the surname, same sound (Thakur → Thaakur, Sharma → Sharmaa)</label>
+      <div class="fstep">
+        <span class="fnum">3</span>
+        <div class="fbody">
+          <h3>Surname</h3>
+          <div class="fopts">
+            <label class="check"><input type="checkbox" id="cxSurSp" checked> Also respell the surname, same sound (Sharma → Sharmaa). A surname's opening Th stays.</label>
+          </div>
+          <div class="frow">
+            <div class="field"><label for="cxSurMode">Other surnames to suggest</label>
+              <select id="cxSurMode"><option value="sim">Ones that sound like it</option><option value="any">Any common Indian surname</option></select></div>
+            <div class="field"><label for="cxSurReg">From</label>
+              <select id="cxSurReg"><option value="">All of India</option><option value="N">North</option><option value="C">Central</option><option value="E">East</option><option value="X">North East</option><option value="W">West</option><option value="S">South</option></select></div>
+          </div>
+        </div>
       </div>
-      <div class="frow">
-        <div class="field"><label for="cxGender">Similar names for</label>
-          <select id="cxGender"><option value="">Boy or girl: from the name lists</option><option value="M">Boy</option><option value="F">Girl</option></select></div>
+      <div class="fstep">
+        <span class="fnum">4</span>
+        <div class="fbody">
+          <h3>Similar names</h3>
+          <div class="frow">
+            <div class="field"><label for="cxGender">Suggest names for</label>
+              <select id="cxGender"><option value="">Boy or girl: from the name lists</option><option value="M">Boy</option><option value="F">Girl</option></select></div>
+          </div>
+        </div>
       </div>
       <div class="fbar fgo">
         <button class="btn primary" id="cxGo" type="button">Correct the spelling</button>
         <button class="btn" id="cxSim" type="button">Suggest similar names</button>
         <button class="btn" id="cxSurBtn" type="button">Suggest surnames</button>
-        <select id="cxSurMode" aria-label="Which surnames"><option value="sim">Surnames that sound like it</option><option value="any">Any common Indian surname</option></select>
-        <select id="cxSurReg" aria-label="Surnames from"><option value="">From all of India</option><option value="N">North</option><option value="C">Central</option><option value="E">East</option><option value="X">North East</option><option value="W">West</option><option value="S">South</option></select>
       </div>
       <div class="fprog" id="cxProg" hidden><span></span></div>
       <p class="fsum" id="cxInfo" aria-live="polite"></p>
       <div id="cxOut" class="fout"></div>
       <div id="cxSimOut" class="fout"></div>
       <div id="cxSurOut" class="fout"></div>
-      <div class="cxh"><h3>Compare two names</h3>
-        <p class="note">Type a card's number from the results above (3 for spelling 3, S2 for similar name 2, N4 for surname 4, 0 for the name as typed) or any full name, and see what changes between the two.</p></div>
-      <div class="frow">
-        <div class="field wide"><label for="cxCA">First</label><input type="text" id="cxCA" placeholder="0, 3, S2, N4 or a full name" autocomplete="off" spellcheck="false"></div>
-        <div class="field wide"><label for="cxCB">Second</label><input type="text" id="cxCB" placeholder="0, 3, S2, N4 or a full name" autocomplete="off" spellcheck="false"></div>
+      <div class="fstep cxcmpstep">
+        <span class="fnum">=</span>
+        <div class="fbody">
+          <h3>Compare two names</h3>
+          <p class="note">A card's number from the results above (0 is the name as typed, 3 is spelling 3, S2 similar name 2, N4 surname 4) or any full name.</p>
+          <div class="frow">
+            <div class="field wide"><label for="cxCA">First</label><input type="text" id="cxCA" placeholder="0, 3, S2, N4 or a full name" autocomplete="off" spellcheck="false"></div>
+            <div class="field wide"><label for="cxCB">Second</label><input type="text" id="cxCB" placeholder="0, 3, S2, N4 or a full name" autocomplete="off" spellcheck="false"></div>
+          </div>
+          <div class="fbar"><button class="btn" id="cxCmp" type="button">Compare</button></div>
+          <div id="cxCmpOut"></div>
+        </div>
       </div>
-      <div class="fbar fgo"><button class="btn" id="cxCmp" type="button">Compare</button></div>
-      <div id="cxCmpOut"></div>
       <details class="fdet"><summary>How the correction works</summary>
         <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). Silent letters are tried too: an H before R at the start (Rithik → Hrithik), Rh (Ria → Rhia) and a final h can be dropped (Shivah → Shiva). One, two and three changes are tried together. The first letter stays unless you allow it to change; a silent H or Rh may always be added. Spellings no family would write are left out: a letter twice in a row in the first 5 places, three vowels in a row (Hreieta), a silent H together with ei.</p>
         <p class="note">Surname: with “Also respell the surname” on, the surname is respelt with the same rules (Sharma → Sharmaa), so a suggestion can change the first name and the surname together. A surname's opening Th stays (Thakur, not Takur). “Suggest surnames” tries other Indian surnames with the first name as typed and its best spellings: ones that open with the same sounds (Thakur → Thakkar, Thakore), or any surname found at least 20,000 times. The surnames come from the electoral rolls of 35 states and union territories (the instate surname counts: about 5,900 surnames kept after machine-made spellings, titles such as Devi and Begam, and fathers' given names in the South are taken out), with a short hand-made list for the few it lacks (Iyer). A surname found more often ranks a little higher. “From all of India” can be narrowed to one region. They are numbered N1, N2 …</p>

@@ -61,3 +61,9 @@ hiraṇyakaśipu|G|demon king
 kāmin|X|lustful
 kāmī|X|lustful
 bandhana|G|bondage
+upādhyāya|X|a title and surname (teacher), not a first name
+upaadhyaya|X|a title and surname (teacher), not a first name
+upadhyaya|X|a title and surname (teacher), not a first name
+upakāra|X|a word (help, favour), not a name
+upakaara|X|a word (help, favour), not a name
+upakara|X|a word (help, favour), not a name

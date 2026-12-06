@@ -614,6 +614,7 @@ details.kbd .kb { font-size: 13.5px; }
           </div>
           <div class="fopts">
             <label class="check" id="fqNoMid"><input type="checkbox" id="fNoMid" checked> Also try without a middle name</label>
+            <label class="check" id="fqMidInit"><input type="checkbox" id="fMidInit" checked> No middle name given: also try a middle initial (Riya K Sharma) where it puts the full name on a master. Your notes: a middle letter can be added.</label>
             <label class="check" id="fqStageSur"><input type="checkbox" id="fStageSur"> Use the surname with this name too</label>
             <label class="check" id="fqGenSur"><input type="checkbox" id="fGenSur" checked> <span id="fGenSurLab">No surname given: suggest one that fits the numbers</span></label>
           </div>
@@ -648,6 +649,8 @@ details.kbd .kb { font-size: 13.5px; }
             <div class="fopts">
               <label class="check"><input type="checkbox" id="fExact"> Exact master compound only (not just the same single digit)</label>
               <label class="check"><input type="checkbox" id="fFlags"> Also show spellings with ✕ from your notes (marked)</label>
+              <label class="check"><input type="checkbox" id="fStrictB"> Bhagyank clash in the first two letters is a ✕ (your notes: Bhagyank is secondary, the Moolank compulsory, so by default it is a !)</label>
+              <label class="check"><input type="checkbox" id="fStrictPairs"> Every negative-rated pair is a ✕ (by default only the opening pair and a negative sound score are; other negative pairs are a ! and lower the rank: “minimize negative combinations”)</label>
             </div>
           </details>
         </div>
@@ -2709,12 +2712,12 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const checks = [];
     [[l1, n1], [l2, n2]].forEach(([l, n]) => targets.forEach(([tn, ts, t]) => checks.push({ l, n, tn, ts, t, ...pairVerdict(n, t) })));
     const between = pairVerdict(n1, n2);
-    const bad = checks.filter((c) => c.v === "enemy");
+    const bad = checks.filter((c) => c.v === "enemy" && !(c.l === l1 && (l1 === "A" || l1 === "H") && c === checks.find((x) => x.l === c.l && x.ts === c.ts)));
     const unk = checks.filter((c) => c.v === "unknown");
     let verdict = "good";
     if (between.v === "enemy") verdict = "very";
-    else if (bad.length) verdict = "bad";
-    else if (unk.length || between.v === "unknown" || !targets.length) verdict = "warn";
+    else if (bad.some((c) => c.ts === "M" || strictB())) verdict = "bad";
+    else if (bad.length || unk.length || between.v === "unknown" || !targets.length) verdict = "warn";
     return { l1, l2, n1, n2, checks, between, verdict, hasTargets: targets.length > 0 };
   }
 
@@ -3286,6 +3289,12 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   // ======================= first letters tab =======================
   const relPill = (r) => el("span", "rel " + r, r === "none" ? "not listed" : r);
   // The three start-of-name checks: s = "bad" | "warn" | "ok"
+  // how hard two rules bite (Ratings & notes and Name finder): by default as the notes rank them
+  //  - Bhagyank in the first two letters: "Bhagyank and Zodiac compatibility desirable but secondary …
+  //    If no common alphabet, DOB Mulank takes priority" → a Bhagyank clash is a caution (!), the Moolank stays compulsory (✕)
+  //  - negative pairs after the start: "minimize negative combinations" → a caution (!); the start pair and a negative sound score stay ✕
+  const strictB = () => lsGet("lpv-strict-b") === "1";
+  const strictPairs = () => lsGet("lpv-strict-pairs") === "1";
   function firstThree() {
     const f = P.first; if (!f) return null;
     const pair = f.l1 + f.l2, v = ratings[pair];
@@ -3300,11 +3309,17 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     let c2;
     if (!f.hasTargets) c2 = { s: "warn", head: "Letters vs Moolank / Bhagyank: needs date of birth", items: ["Enter a date of birth to check " + f.l1 + " and " + f.l2 + " against the Moolank and Bhagyank."] };
     else {
-      const bad = f.checks.filter((c) => c.v === "enemy"), unk = f.checks.filter((c) => c.v === "unknown");
+      // A and H as the first letter: "special balancing alphabets, usable irrespective of DOB Mulank" (a caution, not a ✕)
+      const ahFree = (c) => c.l === f.l1 && (c.l === "A" || c.l === "H") && c === f.checks.find((x) => x.l === c.l && x.ts === c.ts);
+      const ah = f.checks.filter((c) => c.v === "enemy" && ahFree(c));
+      const bad = f.checks.filter((c) => c.v === "enemy" && !ahFree(c)), unk = f.checks.filter((c) => c.v === "unknown");
       const line = (c) => c.l + " (" + c.n + ") with " + c.tn + " " + c.t + ": " + (c.v === "enemy" ? "enemies" : "not in chart") + " (" + dirTxt(c, c.n, c.t) + ")";
       const badLs = [...new Set(bad.map((c) => c.l + " (" + c.n + ")"))];
-      if (bad.length) c2 = { s: "bad", head: "Not as per chart: " + badLs.join(" and ") + (badLs.length > 1 ? " clash with " : " clashes with ") + [...new Set(bad.map((c) => c.tn + " " + c.t))].join(", "), items: bad.concat(unk).map(line) };
+      const onlyB = bad.length && bad.every((c) => c.ts === "B") && !strictB();
+      if (onlyB) c2 = { s: "warn", head: "Bhagyank only: " + badLs.join(" and ") + (badLs.length > 1 ? " clash with " : " clashes with ") + "Bhagyank " + P.B + " (Moolank fine)", items: bad.concat(unk).map(line).concat(["Your notes: the DOB Mulank is compulsory; Bhagyank and Zodiac are desirable but secondary, and if no alphabet suits both, the DOB Mulank takes priority. (Name finder → More number options → “Bhagyank clash in the first two letters is a ✕” makes this strict.)"]) };
+      else if (bad.length) c2 = { s: "bad", head: "Not as per chart: " + badLs.join(" and ") + (badLs.length > 1 ? " clash with " : " clashes with ") + [...new Set(bad.map((c) => c.tn + " " + c.t))].join(", "), items: bad.concat(unk).map(line) };
       else if (unk.length) c2 = { s: "warn", head: "Letters vs chart: some pairs are not listed", items: unk.map(line) };
+      else if (ah.length) c2 = { s: "warn", head: f.l1 + " (" + f.n1 + ") clashes with " + [...new Set(ah.map((c) => c.tn + " " + c.t))].join(", ") + ", but " + f.l1 + " is a special balancing alphabet", items: ah.map(line).concat(["Your notes: A and H are special balancing alphabets, usable irrespective of the DOB Mulank."]) };
       else c2 = { s: "ok", head: "As per chart: " + f.l1 + " (" + f.n1 + ") and " + f.l2 + " (" + f.n2 + ") are friendly or neutral with " + [P.M ? "Moolank " + P.M : "", P.B ? "Bhagyank " + P.B : ""].filter(Boolean).join(", "), items: [] };
     }
     // 3. conflict between the two letters
@@ -3718,7 +3733,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const extra = [note ? "Your note: " + note.trim() : "", sn ? "Course notes: " + sn[1] : "", p === firstPair ? "Start of the name." : ""].filter(Boolean).join(" ");
       if (v === undefined) { add("warn", p + ": not rated", extra || "Rate it in Ratings & notes."); return; }
       if (v > 0 && !note && p !== firstPair) { pos.push(p + (v > 1 ? " (+2)" : "")); return; }
-      add(v < 0 ? "bad" : v > 0 ? "good" : "ok", p + ": " + NAMES[String(v)], extra);
+      add(v < 0 ? (p === firstPair || strictPairs() ? "bad" : "warn") : v > 0 ? "good" : "ok", p + ": " + NAMES[String(v)], extra);
     });
     if (pos.length) add("good", "Positive: " + pos.join(", "), "Rated positive by you.");
     const sc = soundScore(P.name);
@@ -3915,8 +3930,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         const pv = ratings[f.l1 + f.l2];
         k.appendChild(kc(cls(t3[0].s), "1 · Start combo " + f.l1 + f.l2, t3[0].s === "bad" ? "Negative" : t3[0].s === "ok" ? "OK" : "Not rated", pv !== undefined ? NAMES[String(pv)] : SLIDE_NEG.includes(f.l1 + f.l2) ? "course negative" : "rate it"));
         const badL = f.checks.filter((c) => c.v === "enemy");
-        k.appendChild(kc(cls(t3[1].s), "2 · Letters vs chart", t3[1].s === "bad" ? [...new Set(badL.map((c) => c.l))].join(" ") + " ✕" : t3[1].s === "ok" ? "OK" : "Check",
-          t3[1].s === "bad" ? [...new Set(badL.map((c) => c.l + "(" + c.n + ")✕" + c.ts + c.t))].join(", ") : f.hasTargets ? "M, B" : "needs DOB"));
+        k.appendChild(kc(cls(t3[1].s), "2 · Letters vs chart", t3[1].s === "bad" ? [...new Set(badL.map((c) => c.l))].join(" ") + " ✕" : t3[1].s === "ok" ? "OK" : badL.length ? "Bhagyank !" : "Check",
+          badL.length ? [...new Set(badL.map((c) => c.l + "(" + c.n + ")✕" + c.ts + c.t))].join(", ") : f.hasTargets ? "M, B" : "needs DOB"));
         k.appendChild(kc(cls(t3[2].s), "3 · " + f.l1 + " vs " + f.l2, t3[2].s === "bad" ? "Conflict" : t3[2].s === "ok" ? "OK" : "Check", f.n1 + "–" + f.n2 + (f.between.v === "enemy" ? " enemies" : "")));
       }
       const sc = soundScore(nameIn.value);
@@ -4093,7 +4108,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (/q|c(?!h)|w|[hy]$|^[^aeiou]{2}(?<!ch|sh|br|dr|gr|kr|pr|tr|bl|kl|pl|fl|st|sk|sp)/.test(w)) return false;
     for (let i = 0; i < w.length - 1; i++) if (!OK_PAIRS.test(w.slice(i, i + 2))) return false;
     if (RUDE.test(w)) return false;
-    if ((w.match(/[aeiouy]+/g) || []).length > 4) return false;
+    const vg = w.match(/[aeiouy]+/g) || [];
+    if (vg.length > 3 || vg.filter((x) => x.length > 1).length > 1) return false;   // Rairnaiza: too many vowel sounds
     return smooth(w);
   }
   const VPAIR = /^(aa|ee|oo|ai|au|ia|io|iu|ei|ou|ay|ey|oy|ya|yo|yu|ye|yi)$/;
@@ -4211,7 +4227,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 
   // the choices on the page (buttons), kept with the text boxes in localStorage
   const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], syl: "3", mean: [], theme: ["gaming"], pat: ["title", "z0", "init", "rep", "two", "coin", "invent", "leet", "rhyme", "mine"] };
-  const F_IDS = ["fSur", "fMid", "fNoMid", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fGenre", "fOwn", "fSort"];
+  const F_IDS = ["fSur", "fMid", "fNoMid", "fMidInit", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fGenre", "fOwn", "fSort"];
   const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer, writer"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
     baby: "Personal names only: names people give children today in every community, plus classic and (if you pick it) traditional names. No surname tricks: the first name is the name.",
@@ -4238,12 +4254,14 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       document.head.appendChild(sc);
     });
   }
+  // bump when the data files change, so browsers don't keep an old copy of the name list
+  const DATA_V = "2026-12-06";
   async function fetchJson(path, label) {
     if (location.protocol === "file:") return scriptData(path, label);
     let r = null, err = null;
     for (let k = 0; k < 3 && !(r && r.ok); k++) {
       if (k) { fLoadMsg("Loading " + label + " failed, trying again (" + (k + 1) + " of 3)…"); await new Promise((ok) => setTimeout(ok, 1500 * k)); }
-      try { r = await fetch(path, { cache: k ? "reload" : "default" }); } catch (e) { err = e; r = null; }
+      try { r = await fetch(path + "?v=" + DATA_V, { cache: k ? "reload" : "default" }); } catch (e) { err = e; r = null; }
     }
     if (!r || !r.ok) {
       try { return await scriptData(path, label); } catch (e2) {}
@@ -4352,7 +4370,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     $("fqStyle").hidden = f !== "baby"; $("fqComm").hidden = f === "gamer"; $("fqDev").hidden = f !== "baby";
     $("fsFamily").hidden = f === "brand" || f === "creator";
     $("fFamFields").querySelector("#fMid").closest(".field").hidden = f !== "baby";
-    $("fqNoMid").hidden = f !== "baby"; $("fqStageSur").hidden = f === "baby" || f === "brand";
+    $("fqNoMid").hidden = f !== "baby"; $("fqMidInit").hidden = f !== "baby"; $("fqStageSur").hidden = f === "baby" || f === "brand";
     $("fFamH").textContent = f === "baby" ? "Family names" : "Surname (optional)";
     $("fFamNote").textContent = f === "baby" ? "The full name is the first name with the middle name and surname. Leave both empty to judge the first name alone."
       : "A " + (f === "gamer" ? "gamer tag" : "stage name") + " is usually used alone. Tick the box to judge it with the surname as well.";
@@ -4370,6 +4388,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     segBuild("fMean", [["", "Any meaning"]].concat(MEAN), "mean", true);
     segBuild("fPat", PATS, "pat", true);
   })();
+  $("fStrictB").checked = strictB(); $("fStrictPairs").checked = strictPairs();
+  $("fStrictB").addEventListener("change", () => { lsSet("lpv-strict-b", $("fStrictB").checked ? "1" : "0"); renderPerson(); renderLong(); });
+  $("fStrictPairs").addEventListener("change", () => { lsSet("lpv-strict-pairs", $("fStrictPairs").checked ? "1" : "0"); renderPerson(); renderLong(); });
   function fSave() {
     const o = { st: FST };
     F_IDS.forEach((id) => { const x = $(id); o[id] = x.type === "checkbox" ? x.checked : x.value; });
@@ -4654,7 +4675,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const gs = tl.t ? candidateChecks(full, c.base, c.dob) : g1, t = tallyOf(gs); r.checked++;
       if (t.bad && !c.showFlags) { if (!r.why) { r.why = firstBad(gs); r.r = "flag"; } return; }
       const sc = soundScore(full);
-      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc - 10 * t.bad - 1.5 * t.warn;
+      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc - 10 * t.bad - 1.5 * t.warn - (tl.init ? 2 : 0);
       r.fits.push({ full, fullC, hF, t, sc, score, same: hf.ms.filter((m) => hF.ms.includes(m)) });
     });
     r.fits.sort((a, b) => b.score - a.score);
@@ -4688,6 +4709,10 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const midOpts = mids.length ? ($("fNoMid").checked ? [""].concat(mids) : mids) : [""];
     const tails = [];
     if (f !== "brand") midOpts.forEach((m) => (surs.length ? surs : [""]).forEach((s) => { const t = [m, s].filter(Boolean).join(" "); tails.push({ t, c: sumChald(t) }); }));
+    // a surname alone can make "first and full name on a master" impossible (S adds 3: a first name on 5 puts the
+    // full name on 8). With no middle name given, a middle initial can bridge it; it ranks below the plain full name.
+    if (f === "baby" && !mids.length && surs.length && $("fMidInit").checked && mastL.length && (mode === "both" || mode === "full"))
+      "ABCDEFGHIJKLMNOPRSTUVWY".split("").forEach((L) => surs.forEach((s) => tails.push({ t: L + " " + s, c: CHALDEAN[L] + sumChald(s), init: true })));
     const c = {
       base, dob, mastF, mastL, mode, repeat, tails, exact: $("fExact").checked, showFlags: $("fFlags").checked || !!opt.forced,
       genPool, genJoin, starts: f === "brand" || f === "creator" ? [] : ($("fStart").value.toUpperCase().match(/[A-Z]/g) || []), qs: f === "brand" || f === "creator" ? [] : splitParts($("fQ").value), nots: f === "brand" || f === "creator" ? [] : splitParts($("fNot").value),
@@ -4742,7 +4767,10 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         }
         const best = ok[0];
         const pop = Math.log10((it.use || 0) + 1);
-        const fit = best.best.score + (best.adj ? -3 : 0) + Math.min(pop, 3) * 0.6 + (it.x && it.x.cur ? 1 : 0);
+        // names families give today come first: the curated list, then names with recorded use; long or traditional ones later
+        const x0 = it.x, inUse = x0 && (x0.cur || x0.use >= 20);
+        const fit = best.best.score + (best.adj ? -3 : 0) + Math.min(pop, 3.5) * 1.2 + (x0 && x0.cur ? 4 : 0) + (inUse ? 2 : 0)
+          - (x0 && x0.style === "t" ? 2 : 0) - (x0 && x0.syl > 4 ? 2 : 0);
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
       }
       prog.firstElementChild.style.width = (items.length ? Math.round(i / items.length * 100) : 100) + "%";

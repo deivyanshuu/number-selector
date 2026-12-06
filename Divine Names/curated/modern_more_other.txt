@@ -1,0 +1,75 @@
+# More Muslim, Sikh, Christian, Parsi and Jain names in use today (added 2026-12-06).
+# Format: Name/Other spelling|gender|community|style|meaning|extra (see README.md)
+# Muslim girls
+Aleena/Alina|F|m|m|noble, illustrious (popularly)
+Alisha|F|mh|m|protected by God (popularly)
+Amna/Amina|F|m|m|safe, trustworthy
+Areeba|F|m|m|smart, intelligent
+Ayat|F|m|m|verses (of the Quran)
+Emaan/Iman|F|m|m|faith
+Fehmida|F|m|c|wise, understanding
+Feroza/Firoza|F|mp|c|turquoise
+Fernaz|F|mp|c|glorious (Persian, popularly)
+Hiba|F|m|m|gift
+Hoorain|F|m|m|maidens of paradise
+Inaaya/Inaya|F|m|m|care, concern
+Mehjabeen|F|m|c|as beautiful as the moon
+Mehreen|F|m|m|loving, kind (Persian)
+Mehrunnisa|F|m|c|kindness among women
+Rida|F|m|m|contentment, favour
+Saba|F|m|c|morning breeze
+Umaira|F|m|m|long-lived (popularly)
+Zara/Zarah|F|m|m|princess; blooming flower (popularly)
+Zeba|F|m|c|beautiful, adorned
+Zeenat|F|m|c|beauty, adornment
+Zehra|F|m|m|bright, Fatima's title (Zahra)
+Zoha|F|m|m|light, dawn
+Zohra|F|m|c|Venus; bright
+Zoya/Zoyaa|F|m|m|alive, light (popularly)|S
+Zubi|F|m|m|a short form of Zubaida
+Zuha|F|m|m|forenoon, morning light
+Zuleikha/Zulekha|F|m|c|wife of Potiphar in the story of Yusuf
+# Muslim boys
+Ayaan|M|mh|m|God's gift (popularly)
+Ehsan|M|m|c|kindness, charity
+Emir|M|m|m|prince, commander
+Fahad|M|m|m|lynx, panther
+Faiz|M|m|m|grace, abundance
+Feroz/Firoz|M|mp|c|victorious, turquoise
+Hamza|M|m|m|lion; the Prophet's uncle
+Ibrahim|M|m|c|Abraham
+Rehan/Rayhan|M|m|m|sweet basil
+Uzair|M|m|m|Ezra
+Zeeshan/Zeeshaan|M|m|m|of high rank, dignified
+Zohaib|M|m|m|a companion's name (popularly 'gold')
+Zubair|M|m|c|strong, a companion of the Prophet
+Zufar|M|m|m|courageous (popularly)
+Zuhair|M|m|m|bright, small flower
+Zain/Zayn|M|m|m|beauty, grace
+# Sikh
+Gurleen|F|s|m|absorbed in the Guru
+Harleen|F|s|m|absorbed in God
+Jasleen|F|s|m|absorbed in praise
+Mehtab|M|sm|c|moonlight
+Navneet|U|sh|c|ever new
+Simran|F|s|m|remembrance of God
+Tejinder|M|s|c|lord of brilliance
+Zoravar/Zorawar|M|s|c|mighty, powerful
+# Christian
+Coral|F|c|m|coral|S
+Corey|M|c|m|from a hollow (Irish, popularly)
+Conrad|M|c|c|bold counsel
+Evan/Evaan|M|ch|m|God is gracious (Welsh form of John)
+Evanshi|F|h|m|modern coinage, popularly 'part of God'
+Henna|F|ch|m|henna
+Hevin|U|c|m|modern coinage
+Melisha|F|ch|m|modern coinage, popularly 'honey'
+Vera|F|c|c|faith (Russian); true (Latin)
+# Parsi
+Delna|F|p|c|beloved (Parsi)
+Mehernosh|M|p|c|sweet kindness (Persian)
+Rustom|M|p|c|the hero of the Shahnameh
+# Jain
+Veeksha|F|j|m|sight, knowledge (popularly)
+Tirth|M|jh|m|holy place, ford
+Mahavir|M|jh|c|great hero; the 24th Tirthankara

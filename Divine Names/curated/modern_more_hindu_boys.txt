@@ -1,0 +1,210 @@
+# More Hindu boys' names in use today (added 2026-12-06 after testing the finder on many dates of birth).
+# Format: Name/Other spelling|gender|community|style|meaning|extra (see README.md)
+# A
+Aadesh|M|h|c|command
+Aakash/Akash|M|h|c|sky
+Aalok/Alok|M|h|c|light
+Aaditya/Aditya|M|h|c|the sun
+Abhay|M|h|c|fearless
+Abhinav|M|h|c|new, fresh
+Abhishek|M|h|c|consecration
+Achal|M|h|c|steady, mountain
+Ajay|M|h|c|unconquerable
+Ajit|M|h|c|invincible
+Akhil|M|h|c|complete, whole
+Akshay|M|h|c|imperishable
+Alankar|M|h|c|ornament
+Amar|M|h|c|immortal
+Ambar|M|h|c|sky
+Amit|M|h|c|boundless
+Amol|M|h|c|priceless
+Anand|M|h|c|joy
+Anil|M|h|c|wind
+Ankur|M|h|c|sprout
+Anuj|M|h|c|younger brother
+Anupam|M|h|c|matchless
+Arjun|M|h|c|bright; the Pandava archer
+Arun|M|h|c|dawn
+Ashish|M|h|c|blessing
+Ashok|M|h|c|without sorrow
+Atul|M|h|c|incomparable
+Avinash|M|h|c|indestructible
+Ayush|M|h|m|long life
+# B
+Bhanu|M|h|c|the sun
+Bharat|M|h|c|India; brother of Rama
+Bhaskar|M|h|c|the sun
+Bhavesh|M|h|c|lord of the world
+Bhavya|M|h|m|grand
+Bhushan|M|h|c|ornament
+# C
+Chaitanya|M|h|c|consciousness
+Chandan|M|h|c|sandalwood
+Chetan|M|h|c|alive, aware
+Chirag|M|h|c|lamp
+# D
+Daksh|M|h|m|able, skilled
+Darpan|M|h|c|mirror
+Darsh|M|h|m|sight, vision
+Deepak|M|h|c|lamp
+Deepank|M|h|m|a mark of light (modern coinage)
+Deepanshu|M|h|m|ray of light
+Deepesh|M|h|c|lord of light
+Dev|M|h|m|god
+Devadatta|M|h|c|given by the gods
+Devam|M|h|m|godly (modern coinage)
+Devang|M|h|m|part of a god
+Devansh|M|h|m|part of the divine
+Devarsh|M|h|m|a sage among the gods (Devarshi)
+Devdutt/Devdatt|M|h|c|given by the gods
+Devendra|M|h|c|Indra, king of the gods
+Devesh|M|h|c|lord of the gods
+Devraj|M|h|c|king of the gods
+Dhairya|M|h|m|patience, courage
+Dhananjay|M|h|c|winner of wealth; Arjuna
+Dharmesh|M|h|c|lord of dharma
+Dhruv|M|h|m|the pole star; firm
+Dinesh|M|h|c|the sun, lord of the day
+Divyansh|M|h|m|part of the divine
+# G
+Gaurav|M|h|c|pride, honour
+Girish|M|h|c|lord of the mountain, Shiva
+Gopal|M|h|c|protector of cows, Krishna
+Gopesh|M|h|c|lord of the cowherds, Krishna
+Govind|M|h|c|Krishna
+# H
+Harish|M|h|c|Vishnu, Shiva
+Harsh|M|h|c|joy
+Heet|M|h|m|welfare, love (Gujarati)
+Hemal|M|h|c|golden
+Hemang|M|h|c|golden-bodied
+Hemant|M|h|c|early winter
+Hemendra|M|h|c|lord of gold
+Hemraj|M|h|c|king of gold
+Heramb|M|h|c|Ganesha
+Hetansh|M|h|m|part of love (modern coinage)
+Hetarth|M|h|m|for love's sake (modern coinage)
+Himanshu|M|h|c|the moon
+Hitesh|M|h|c|lord of goodness
+# J
+Jatin|M|h|c|with matted hair, Shiva
+Jayant|M|h|c|victorious
+Jayesh|M|h|c|lord of victory
+Jeet|M|h|m|victory
+# K
+Kailash|M|h|c|Shiva's mountain
+Kamal|M|h|c|lotus
+Kapil|M|h|c|a sage
+Karan|M|h|c|Karna; ear
+Kartik|M|h|c|a month; Kartikeya
+Keshav|M|h|c|Krishna
+Kunal|M|h|c|lotus; a bird with fine eyes
+# L
+Lakshay/Lakshya|M|h|m|aim
+Lalit|M|h|c|charming
+Lokesh|M|h|c|lord of the world
+# M
+Madhav|M|h|c|Krishna
+Mahesh|M|h|c|Shiva
+Manan|M|h|m|contemplation
+Manish|M|h|c|lord of the mind
+Manoj|M|h|c|born of the mind, Kamadeva
+Mayank|M|h|c|the moon
+Medhansh|M|h|m|part of wisdom (modern coinage)
+Meet|M|h|m|friend
+Megh|M|h|m|cloud
+Meghansh|M|h|m|part of a cloud (modern coinage)
+Meghraj|M|h|c|king of clouds
+Mehaan|M|h|m|great (modern spelling of Mahaan)
+Mehul|M|h|c|rain, cloud (Gujarati)
+Mihir|M|h|c|the sun
+Mohit|M|h|c|enchanted
+Mukesh|M|h|c|lord of liberation
+# N
+Naman|M|h|m|salutation
+Naveen|M|h|c|new
+Nikhil|M|h|c|whole, complete
+Nilesh|M|h|c|Krishna
+Nitin|M|h|c|master of the right path
+# P
+Pankaj|M|h|c|lotus
+Parth|M|h|m|Arjuna
+Pavan|M|h|c|wind
+Pehlaj|M|h|c|Prahlada (Sindhi)
+Phalgun|M|h|c|a month; Arjuna
+Pradeep|M|h|c|lamp
+Pranav|M|h|m|the sacred syllable Om
+Prateek|M|h|c|symbol
+Pujit|M|h|m|worshipped
+Pulkit|M|h|m|thrilled
+Puneet|M|h|c|pure
+Punit|M|h|c|pure, holy
+Purab|M|h|c|east
+Puru|M|h|c|an ancient king
+Pururaj|M|h|m|modern coinage
+Pururav|M|h|c|Pururavas, an ancient king
+Purv|M|h|m|first; east
+Purvesh|M|h|m|lord of the east (modern coinage)
+Pushkar|M|h|c|lotus; a holy lake
+Pushpak|M|h|c|the flying chariot of Kubera
+# R
+Rahul|M|h|c|efficient (popularly); son of the Buddha
+Rajat|M|h|c|silver
+Rajesh|M|h|c|lord of kings
+Rakesh|M|h|c|lord of the night, the moon
+Ritesh|M|h|c|lord of truth
+Rohan|M|h|m|ascending
+Rohit|M|h|c|red
+# S
+Sachin|M|h|c|pure existence; Indra
+Sahil|M|hm|c|shore (Arabic)
+Sameer|M|hm|c|breeze
+Sanjay|M|h|c|victorious
+Saurabh|M|h|c|fragrance
+Shashank|M|h|c|the moon
+Siddharth|M|h|c|who has achieved his aim; the Buddha
+Sumit|M|h|c|good friend
+Suraj|M|h|c|the sun
+# T
+Tanmay|M|h|m|absorbed
+Tarun|M|h|c|young
+Tejas|M|h|m|brilliance
+Tejesh|M|h|m|lord of brilliance
+Tejomay|M|h|m|full of light
+Tejpal|M|hs|c|protector of brilliance
+Tejveer|M|hs|m|brave and brilliant
+Tuhin|M|h|c|snow, dew
+Tuhinansh|M|h|m|part of the snow (modern coinage)
+Tulsidas|M|h|c|servant of Tulsi; the poet of the Ramcharitmanas
+Tushar|M|h|c|snow, frost
+# U
+Uday|M|h|c|rise
+Umang|M|h|m|enthusiasm
+Umesh|M|h|c|Shiva, lord of Uma
+Unmesh|M|h|c|opening, revelation
+Upamanyu|M|h|c|a devoted pupil (Mahabharata)
+Upendra|M|h|c|Vishnu
+Utkarsh|M|h|m|prosperity, rise
+Utpal|M|h|c|blue lotus
+Utsav|M|h|m|festival
+Uttam|M|h|c|best
+# V
+Varun|M|h|c|lord of the waters
+Vedant/Vedaant|M|h|m|the end of the Vedas, Vedanta
+Vedansh|M|h|m|part of the Vedas
+Vedesh|M|h|m|lord of the Vedas (modern coinage)
+Vedik|M|h|m|of the Vedas
+Veer/Vir|M|hs|m|brave
+Veeraj|M|h|m|brave king (modern coinage)
+Veerendra|M|h|c|lord of the brave
+Veeresh|M|h|c|lord of the brave
+Venkat|M|h|c|Venkateshwara
+Venu|M|h|c|flute
+Vihaan|M|h|m|dawn
+Vikas|M|h|c|progress
+Vinay|M|h|c|humility
+Vivek|M|h|c|discernment
+# Y
+Yash|M|h|m|fame
+Yatin|M|h|c|ascetic
+Yogesh|M|h|c|lord of yoga

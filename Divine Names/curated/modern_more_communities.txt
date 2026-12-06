@@ -1,0 +1,61 @@
+# Sikh, Muslim and South Indian names with the openings some dates of birth need (added 2026-12-06).
+# Format: Name/Other spelling|gender|community|style|meaning|extra (see README.md)
+# Sikh (many are given to both girls and boys)
+Meharpreet|F|s|m|love of God's grace
+Mehar|U|s|m|grace, kindness
+Tejpreet|U|s|m|love of the radiant (God)
+Deepinder|U|s|c|light of God
+Devinder|U|s|c|lord of the gods, Indra
+Deepjot|F|s|m|flame of the lamp
+Heerpreet|F|s|m|precious love (popularly)
+Puneet|F|s|c|pure, holy
+Tegbir|M|s|m|brave swordsman
+Tegh|M|s|c|sword (Guru Tegh Bahadur)
+Upkar|M|s|c|benevolence, help
+# Muslim girls
+Tehreem|F|m|m|respect, sanctity
+Umama|F|m|c|young mother; a companion's name
+Mehrunissa/Mehrunnisa|F|m|c|kindness among women
+Ummehani|F|m|c|Umm Hani, the Prophet's cousin
+Zeena|F|m|m|ornament, beauty
+Zubeda/Zubaida|F|m|c|best, cream; wife of Harun al-Rashid
+Zulfa|F|m|m|nearness, closeness (to God)
+Enaya/Inaya|F|m|m|care, concern
+Ehsaas|F|m|m|feeling (Urdu)
+# Muslim boys
+Mehmood/Mahmood|M|m|c|praised
+Mehdi/Mahdi|M|m|c|rightly guided
+Hedayat/Hidayat|M|m|c|guidance
+Fezan/Faizan|M|m|m|grace, generosity
+Zeyan/Zayan|M|m|m|beauty, grace (popularly)
+Umair|M|m|m|long-lived (popularly); a companion's name
+Emran/Imran|M|m|c|prosperity; the family of Imran
+Enayat/Inayat|M|m|c|kindness, care
+Numan/Noman|M|m|c|blood; a companion's name (popularly 'blessing')
+Zuber/Zubair|M|m|c|strong
+Zohair/Zuhair|M|m|m|bright, blossoming
+Umaid/Umeed|M|m|m|hope
+Ubaid|M|m|m|faithful, little servant (of God)
+Ehaan|M|mh|m|perfection (popularly)
+Mehtaab/Mehtab|M|m|c|moonlight
+# South Indian girls
+Hemalatha|F|h|c|golden creeper (Hemlata)
+Devayani|F|h|c|daughter of Shukracharya (Devyani)
+Tulasi|F|h|c|holy basil (Tulsi)
+Vedavalli|F|h|c|creeper of the Vedas; a name of Lakshmi
+Punitha|F|h|c|pure (Punita)
+Pushpalatha|F|h|c|flowering creeper
+Pujitha|F|h|m|worshipped (Pujita)
+Hamsini|F|h|m|swan-like, graceful
+Theertha/Teertha|F|h|c|holy water
+# South Indian boys
+Hemanth|M|h|c|early winter (Hemant)
+Venkatesh|M|h|c|lord of Venkata hill
+Devarajan|M|h|c|king of the gods
+Hemachandra|M|h|c|golden moon
+Venkatram|M|h|c|Venkata and Rama
+Deveshwar|M|h|c|lord of the gods
+Pushpendra|M|h|c|lord of flowers
+Pukhraj|M|h|c|topaz
+Teju|M|h|c|brilliant (pet form of Tejas)
+Nutan|M|h|c|new

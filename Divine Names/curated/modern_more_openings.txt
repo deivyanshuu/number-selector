@@ -1,0 +1,107 @@
+# Real names that open with the letters some dates of birth need (Moolank 4, 6, 7, 8:
+# De, Me, He, Te, Tu, Ve, Pu, Pe, Fe, Ev, Em, En, Um, Un, Up, Ut, Go, Co, Zo, Ze, Zu, Nu, On).
+# Added 2026-12-06. Format: Name/Other spelling|gender|community|style|meaning|extra (see README.md)
+# girls
+Deena|F|hc|c|religious; judged (Hebrew Dinah)
+Deepmala|F|h|c|a row of lamps
+Delisha|F|h|m|modern coinage, popularly 'happy'
+Devasena|F|h|c|wife of Kartikeya
+Devanshika|F|h|m|part of the divine (modern coinage)
+Emily|F|c|m|rival; eager (Latin Aemilia)
+Enakshi|F|h|c|doe-eyed
+Evelyn|F|c|c|wished-for child (popularly)
+Fiza|F|m|m|breeze
+Godavari|F|h|c|a sacred river of the Deccan
+Gomti|F|h|c|a river of north India
+Gopi|F|h|c|a cowherd girl, devotee of Krishna
+Gowri/Gouri|F|h|c|a name of Parvati (Gauri)
+Govindi|F|h|c|devotee of Govinda
+Hemakshi|F|h|m|golden-eyed
+Hemanshi|F|h|m|part of gold (modern coinage)
+Hemlata|F|h|c|golden creeper
+Henal|F|h|m|modern coinage (Gujarati)
+Hetanshi|F|h|m|part of love (modern coinage)
+Mehvish|F|m|m|as beautiful as the moon
+Meenu|F|h|c|a precious stone (popularly)
+Meetu|F|h|c|friend (pet form)
+Meghavi|F|h|m|cloud-like (modern coinage)
+Meru|F|h|m|the sacred mountain
+Nuha|F|m|m|intellect, mind
+Nupur|F|h|c|anklet
+Nusrat|F|m|c|help, victory
+Nuri/Noori|F|m|m|light, luminous
+Onkari|F|h|m|feminine of Onkar (modern coinage)
+Pearl|F|c|c|pearl
+Pehal|F|h|m|initiative, first step
+Peehu|F|h|m|the call of a peacock (popularly)
+Pujya|F|h|m|worthy of worship
+Purvaja|F|h|c|elder sister
+Teertha/Tirtha|F|h|c|holy place
+Tehseen|F|m|m|praise, appreciation
+Tejaswita|F|h|m|radiance (modern coinage)
+Tuhi|F|h|m|the call of the cuckoo (popularly)
+Turvi|F|h|m|superior, victorious (popularly)
+Umaima|F|m|m|little mother
+Upama|F|h|c|comparison, simile
+Utpala|F|h|c|blue lotus
+Vedanti|F|h|m|follower of Vedanta
+Vedasree|F|h|m|beauty of the Vedas (Telugu spelling)
+Veeha|F|h|m|sky, heaven (popularly)
+Veenu|F|h|c|a short form of Veena
+Venisha|F|h|m|modern coinage
+Vennela|F|h|m|moonlight (Telugu)
+Venya|F|h|m|lovable (popularly)
+Veronica|F|c|c|true image (popularly); bringer of victory
+Zeel|F|h|m|waterfall (Gujarati, popularly)
+Zeenia|F|mp|m|beautiful, adorned (Persian)
+Zoe|F|c|m|life (Greek)
+# boys
+Cole|M|c|m|swarthy (Old English)
+Colin|M|c|c|young pup; victory of the people (popularly)
+Cooper|M|c|m|barrel maker
+Gokul|M|h|c|the village of Krishna's childhood
+Gomesh|M|h|m|lord of cows (modern coinage)
+Gorakh|M|h|c|the yogi Gorakhnath
+Goutam/Gotam|M|h|c|Gautama, the Buddha
+Gourav|M|h|c|pride, honour (Gaurav)
+Govardhan|M|h|c|the hill Krishna lifted
+Hemu|M|h|c|golden (pet form)
+Hetal|M|h|c|friendly (Gujarati)
+Mehtab|M|ms|c|moonlight
+Nuh/Nooh|M|m|c|Noah
+Onkar/Omkar|M|hs|c|the sacred syllable Om
+Peter|M|c|c|rock
+Punya|M|h|m|virtue, merit
+Tejendra|M|h|c|lord of brilliance
+Tulsiram|M|h|c|Rama, lord of Tulsi
+Unnat|M|h|m|raised, advanced
+Uttkarsh|M|h|m|prosperity (Utkarsh)
+Vedavyas|M|h|c|the sage Vyasa, compiler of the Vedas
+Veerbhadra|M|h|c|a fierce form of Shiva
+Zeeshan|M|m|m|of high rank
+Zen|M|c|m|meditation (Japanese)
+Zoheb|M|m|m|a short form of Zohaib
+Zubin|M|p|c|honour (Parsi, popularly)
+# more openings that suit Moolank 7 (Al, Ag, An, Hu, Lo)
+Alpa|F|hj|c|small, little
+Agrima|F|h|m|first, foremost
+Agrata|F|h|m|leadership, being first (popularly)
+Huma|F|m|c|a mythical bird of good fortune
+Hunar|U|hms|m|skill, art (Persian)
+Lopa|F|h|c|a short form of Lopamudra
+Lopamudra|F|h|c|a learned woman of the Rigveda, wife of Agastya
+Lohita|F|h|c|red
+Anvika|F|h|m|powerful, complete (popularly)
+Anshika|F|h|m|a small part
+Anshu|U|h|c|ray of light
+Anupriya|F|h|c|beloved
+Anandita|F|h|c|joyful
+Angana|F|h|c|beautiful woman; courtyard
+Anwesha/Anvesha|F|h|m|quest, search (Bengali)
+Hoor|F|m|m|a maiden of paradise
+Heenal|F|h|m|modern coinage (Gujarati)
+Alankrit|M|h|m|adorned
+Anshul|M|h|c|radiant, ray of light
+Angad|M|hs|c|ornament; the second Sikh Guru
+Lomesh|M|h|c|a sage (Lomasha)
+Agnivesh|M|h|c|a sage, pupil of Agastya

@@ -1,0 +1,292 @@
+# More Hindu girls' names in use today (added 2026-12-06 after testing the finder on many dates of birth).
+# Format: Name/Other spelling|gender|community|style|meaning|extra (see README.md)
+# A
+Aadya|F|h|m|first; a name of Durga
+Aabha|F|h|c|glow, splendour
+Aachal|F|h|c|steady; a mountain
+Aadrika|F|h|m|mountain
+Aagya|F|h|m|permission, command
+Aahana/Ahana|F|h|m|first rays of the sun (popularly)
+Aakriti/Akriti|F|h|m|shape, form
+Aanchal/Anchal|F|h|c|the end of a sari; shelter
+Aarna/Arna|F|h|m|a name of Lakshmi (popularly); wave
+Aarya/Arya|F|h|m|noble; a name of Parvati
+Aashi/Ashi|F|h|m|smile; blessing (popularly)
+Aashna|F|h|m|beloved, friend (Persian āshnā)
+Aastha/Astha|F|h|m|faith
+Aditi|F|h|c|boundless; mother of the gods
+Adrija|F|h|m|daughter of the mountain, Parvati
+Aishani|F|h|m|a name of Durga (popularly)
+Ajita|F|h|c|unconquered
+Akanksha|F|h|c|wish, desire
+Alaya|F|h|m|home, abode
+Alka|F|h|c|a lock of hair; the city of Kubera
+Alpana|F|h|c|a floor painting (Bengal)
+Amala|F|h|c|spotless, pure
+Ambika|F|h|c|a name of Durga
+Amrita|F|h|c|nectar, immortal
+Anagha|F|h|m|sinless
+Anamika|F|h|c|ring finger; nameless
+Anandi|F|h|c|joyful
+Anjali|F|h|c|joined hands in offering
+Ankita|F|h|c|marked, distinguished
+Antara|F|h|c|the second line of a song; inner
+Anupama|F|h|c|matchless
+Anushree|F|h|m|pretty; a name of Lakshmi (popularly)
+Aparna|F|h|c|a name of Parvati (who fasted without even leaves)
+Apeksha|F|h|c|expectation
+Archana|F|h|c|worship
+Arpita|F|h|c|offered
+Aruna|F|h|c|dawn, reddish
+Arundhati|F|h|c|the star Alcor; wife of Vasishtha
+Asmita|F|h|c|pride, identity
+Avantika|F|h|m|the city Ujjain
+Ayushi|F|h|m|long-lived
+# B
+Bhairavi|F|h|c|a raga; a form of Durga|S
+Bhakti|F|h|c|devotion
+Bhargavi|F|h|c|a name of Lakshmi and Parvati
+Bhavana|F|h|c|feeling, meditation
+Bhavika|F|h|m|cheerful (popularly)
+Bhumi/Bhoomi|F|h|m|earth
+Bindiya|F|h|c|a bindi, the dot on the forehead
+Brinda/Vrinda|F|h|c|basil, tulsi
+# C
+Chaitali|F|h|c|born in the month Chaitra
+Chandana|F|h|c|sandalwood
+Chandni|F|h|c|moonlight
+Charvi|F|h|m|beautiful
+Chhavi|F|h|m|image, radiance
+Chinmayi|F|h|m|blissful, full of consciousness
+Chitra|F|h|c|picture; a star (Spica)
+# D
+Daksha|F|h|c|able, skilled; wife of Shiva (Sati)
+Damini|F|h|c|lightning
+Darshana|F|h|c|sight, vision
+Deeksha|F|h|m|initiation
+Deepali|F|h|c|a row of lamps
+Deepanshi|F|h|m|part of a lamp, light (modern coinage)
+Deepika|F|h|c|a little lamp
+Deepshikha|F|h|c|the flame of a lamp
+Deepti|F|h|c|light, brightness
+Devanshi|F|h|m|part of the divine
+Devashree|F|h|m|divine beauty; a name of Lakshmi
+Deveshi|F|h|m|chief of goddesses, Durga
+Devika|F|h|c|little goddess
+Devki/Devaki|F|h|c|mother of Krishna
+Devyani|F|h|c|daughter of Shukracharya
+Dhanashree|F|h|c|a raga; wealth and grace
+Dhara|F|h|c|earth; stream
+Dharini|F|h|c|earth, the one who holds
+Dhriti|F|h|m|patience, firmness
+Dhruvi|F|h|m|firm, steady (feminine of Dhruv)
+Dhwani|F|h|m|sound, voice
+Disha|F|h|m|direction
+Divya|F|h|c|divine
+Drishti|F|h|m|sight, vision
+Durva|F|h|c|a sacred grass
+# E
+Ekta|F|h|c|unity
+Ela/Ila|F|h|c|earth; speech
+Eshita|F|h|m|desired
+Evani|F|h|m|modern; popularly 'a name of Ganesha's mother'
+# G
+Gargi|F|h|c|a learned woman of the Upanishads
+Garima|F|h|c|dignity
+Gauri|F|h|c|fair; a name of Parvati
+Gayatri|F|h|c|a Vedic metre and mantra
+Geetika/Gitika|F|h|c|a little song
+Gopika|F|h|c|a cowherd girl, devotee of Krishna
+Gunjan|F|h|c|humming of bees
+# H
+Harshita|F|h|c|joyful
+Hema|F|h|c|gold
+Hemali|F|h|c|golden
+Hemangi|F|h|c|golden-bodied
+Heena/Hina|F|hm|c|henna
+Heer|F|hs|m|diamond (Punjabi); the heroine of Heer Ranjha|S
+Heli|F|h|m|the sun (popularly)
+Hetal|F|h|c|friendly, loving (Gujarati)
+Hetvi|F|h|m|love, affection (Gujarati, popularly)
+Himani|F|h|c|snowy; a name of Parvati
+# I
+Indira|F|h|c|beauty; a name of Lakshmi
+Indu|F|h|c|the moon
+Isha|F|h|m|ruler; a name of Durga
+Ishani|F|h|m|a name of Durga
+# J
+Jahnavi|F|h|c|the Ganga
+Janhvi|F|h|m|the Ganga (Jahnavi)
+Jaya|F|h|c|victory
+Juhi|F|h|c|jasmine
+Jyoti|F|h|c|light
+# K
+Kajal|F|h|c|kohl
+Kalpana|F|h|c|imagination
+Kamakshi|F|h|c|a name of Parvati
+Kanak|F|h|c|gold
+Kanika|F|h|c|a small particle
+Karishma|F|hm|c|miracle
+Kashvi|F|h|m|shining
+Kaveri|F|h|c|a river of the south
+Kirti|F|h|c|fame
+Komal|F|h|c|tender, soft
+Kriti|F|h|m|a work of art, creation
+Kumud|F|h|c|white water lily
+Kusum|F|h|c|flower
+# L
+Lalita|F|h|c|playful, charming; a name of the Goddess
+Lata|F|h|c|creeper
+Laxmi/Lakshmi|F|h|c|goddess of wealth
+Lekha|F|h|c|writing
+Leela/Lila|F|h|c|divine play
+Lipika|F|h|m|script, writing
+# M
+Madhavi|F|h|c|spring creeper; a name of Lakshmi
+Madhu|F|h|c|honey
+Madhuri|F|h|c|sweetness
+Mahima|F|h|c|glory
+Malini|F|h|c|garland maker
+Mallika|F|h|c|jasmine; queen
+Mamta|F|h|c|motherly love
+Manasi|F|h|c|of the mind
+Manisha|F|h|c|wisdom, desire
+Manya|F|h|m|respected
+Medha|F|h|c|intellect
+Medhavi|F|h|m|intelligent
+Meena|F|h|c|fish; the sign Pisces
+Meenakshi|F|h|c|fish-eyed; a name of Parvati
+Meenal|F|h|m|precious stone (popularly)
+Meera/Mira|F|h|c|the devotee-poet of Krishna
+Meeta|F|h|c|friend
+Meetali|F|h|c|friendly
+Meghana|F|h|m|cloud (popularly)
+Meghna/Megna|F|h|m|a river; cloud (popularly)
+Mehak/Mahek|F|hs|m|fragrance
+Meher/Mehr|F|hsmp|m|grace, kindness (Persian mehr)
+Mitali|F|h|c|friendship
+Mohini|F|h|c|enchanting
+Mridula|F|h|c|soft, gentle
+Mrinal|F|h|c|lotus stalk
+Mudita|F|h|m|happy
+Mugdha|F|h|c|innocent, charmed
+Mukta|F|h|c|pearl; liberated
+# N
+Naina|F|h|c|eyes
+Namrata|F|h|c|humility
+Nandini|F|h|c|daughter; the sacred cow
+Natasha|F|hc|c|born at Christmas (Russian)
+Neelam|F|h|c|sapphire
+Neeti|F|h|c|right conduct
+Nidhi|F|h|c|treasure
+Nikita|F|h|c|earth (popularly); victorious
+Nirmala|F|h|c|spotless
+Nisha|F|h|c|night
+Nupur|F|h|c|anklet
+Nutan|F|h|c|new
+# P
+Padma|F|h|c|lotus; a name of Lakshmi
+Pallavi|F|h|c|new leaves
+Pankhuri|F|h|m|petal
+Pooja/Puja|F|h|c|worship
+Poonam/Punam|F|h|c|full moon
+Prachi|F|h|c|the east
+Pragya|F|h|m|wisdom
+Pranali|F|h|c|system, way
+Prarthana|F|h|c|prayer
+Pratibha|F|h|c|talent
+Preeti/Priti|F|h|c|love
+Prerna|F|h|c|inspiration
+Puhal|F|h|m|fame (Tamil, popularly)
+Pujita|F|h|m|worshipped
+Pulkita|F|h|m|thrilled, delighted
+Punarvi|F|h|m|modern coinage, popularly 'renewal'
+Punita|F|h|c|pure, holy
+Punya|F|h|m|virtue, merit
+Purbi|F|h|c|eastern (Bengali)
+Purnima|F|h|c|full moon
+Purva|F|h|m|the east; earlier
+Purvi|F|h|m|eastern; a raga
+Purvika|F|h|m|modern coinage, popularly 'eastern'
+Pushpa|F|h|c|flower
+Pushti|F|h|m|nourishment
+# R
+Rachana|F|h|c|creation
+Radhika|F|h|c|Radha
+Ragini|F|h|c|a melody
+Rajni/Rajani|F|h|c|night
+Rashmi|F|h|c|ray of light
+Rekha|F|h|c|line
+Renu|F|h|c|dust; pollen
+Ritika|F|h|m|movement (popularly)
+Ruchi|F|h|c|taste, interest
+Rupali|F|h|c|beautiful
+# S
+Sadhana|F|h|c|practice, devotion
+Sakshi|F|h|m|witness
+Sanjana|F|h|c|gentle (popularly)
+Sarika|F|h|c|a myna bird
+Sejal|F|h|m|river water (Gujarati, popularly)
+Shalini|F|h|c|modest
+Sharvari|F|h|c|night
+Shivani|F|h|c|a name of Parvati
+Shraddha|F|h|c|faith
+Shruti|F|h|c|what is heard; the Vedas
+Smita|F|h|c|smile
+Sneha|F|h|c|affection
+Sonal|F|h|c|golden
+Srishti|F|h|m|creation
+Sudha|F|h|c|nectar
+Suhani|F|h|m|pleasant
+Sujata|F|h|c|well born
+Sunaina|F|h|c|with lovely eyes
+Swara|F|h|m|a musical note
+Swati|F|h|c|a star (Arcturus)
+# T
+Tanya|F|h|m|daughter (popularly); fairy queen (Russian)
+Tara|F|h|c|star
+Teesta|F|h|m|a river of Sikkim and Bengal
+Tehzeeb|F|hm|m|culture, refinement (Urdu)
+Teja|F|h|c|brilliant (Telugu)
+Tejal|F|h|m|bright, lustrous
+Tejashree|F|h|m|brilliance and grace
+Tejaswini|F|h|c|radiant, powerful
+Tejasvi|F|h|m|brilliant
+Trisha|F|h|m|thirst, desire
+Tripti|F|h|c|satisfaction
+Tulika|F|h|c|a painter's brush
+Tulsi|F|h|c|holy basil
+Tuhina|F|h|c|snow, dew
+Tunisha|F|h|m|modern coinage
+Tushita|F|h|m|satisfied; a heaven of the Buddhists
+# U
+Udita|F|h|c|risen
+Ujjwala|F|h|c|bright
+Uma|F|h|c|a name of Parvati
+Umika|F|h|m|a name of Parvati (popularly)
+Unnati|F|h|m|progress
+Upasana|F|h|c|worship
+Urmila|F|h|c|wife of Lakshmana
+Urvashi|F|h|c|a celestial dancer
+Utkarsha|F|h|m|prosperity, rise
+# V
+Vaidehi|F|h|c|Sita, princess of Videha
+Vaishali|F|h|c|an ancient city
+Vandana|F|h|c|salutation, worship
+Varsha|F|h|c|rain
+Vasudha|F|h|c|earth
+Veda|F|h|m|knowledge, the Vedas
+Vedangi|F|h|m|part of the Vedas
+Vedanshi|F|h|m|part of the Vedas (modern coinage)
+Vedashri|F|h|m|beauty of the Vedas (modern coinage)
+Vedika/Vedhika|F|h|m|altar; awareness
+Veena/Vina|F|h|c|the lute of Saraswati
+Veera|F|h|m|brave
+Vibha|F|h|c|radiance
+Vidya|F|h|c|knowledge
+Vinita|F|h|c|humble
+# Y
+Yamini|F|h|c|night
+Yashika|F|h|m|famous, successful
+Yashoda|F|h|c|foster mother of Krishna
+Yogita|F|h|c|focused

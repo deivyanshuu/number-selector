@@ -461,7 +461,7 @@ details.kbd .kb { font-size: 13.5px; }
 .cxcmp tr.dif td { font-weight: 600; }
 .cxcmp .up { color: var(--vp1-fg); }
 .cxcmp .down { color: var(--vn2); }
-#cxSurMode { width: auto; }
+#cxSurMode, #cxSurReg { width: auto; }
 .cxdiff b { font-weight: 600; color: var(--fg); }
 .frank { font: 400 15px var(--mono); color: var(--faint); order: -1; }
 .fhead > div { min-width: 0; }
@@ -732,6 +732,7 @@ details.kbd .kb { font-size: 13.5px; }
         <button class="btn" id="cxSim" type="button">Suggest similar names</button>
         <button class="btn" id="cxSurBtn" type="button">Suggest surnames</button>
         <select id="cxSurMode" aria-label="Which surnames"><option value="sim">Surnames that sound like it</option><option value="any">Any common Indian surname</option></select>
+        <select id="cxSurReg" aria-label="Surnames from"><option value="">From all of India</option><option value="N">North</option><option value="C">Central</option><option value="E">East</option><option value="X">North East</option><option value="W">West</option><option value="S">South</option></select>
       </div>
       <div class="fprog" id="cxProg" hidden><span></span></div>
       <p class="fsum" id="cxInfo" aria-live="polite"></p>
@@ -748,7 +749,7 @@ details.kbd .kb { font-size: 13.5px; }
       <div id="cxCmpOut"></div>
       <details class="fdet"><summary>How the correction works</summary>
         <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). Silent letters are tried too: an H before R at the start (Rithik → Hrithik), Rh (Ria → Rhia) and, with close sounds on, a final h (Siya → Siyah). One, two and three changes are tried together. The first letter stays unless you allow it to change; a silent H or Rh may always be added. Spellings no family would write are left out: a letter twice in a row in the first 5 places, three vowels in a row (Hreieta), a silent H together with ei.</p>
-        <p class="note">Surname: with “Also respell the surname” on, the surname is respelt with the same rules (Sharma → Sharmaa), so a suggestion can change the first name and the surname together. A surname's opening Th stays (Thakur, not Takur). “Suggest surnames” tries other Indian surnames with the first name as typed and its best spellings: ones that open with the same sounds (Thakur → Thakkar, Thakore), or any of about 350 common surnames from every region. They are numbered N1, N2 …</p>
+        <p class="note">Surname: with “Also respell the surname” on, the surname is respelt with the same rules (Sharma → Sharmaa), so a suggestion can change the first name and the surname together. A surname's opening Th stays (Thakur, not Takur). “Suggest surnames” tries other Indian surnames with the first name as typed and its best spellings: ones that open with the same sounds (Thakur → Thakkar, Thakore), or any surname found at least 20,000 times. The surnames come from the electoral rolls of 35 states and union territories (the instate surname counts: about 5,900 surnames kept after machine-made spellings, titles such as Devi and Begam, and fathers' given names in the South are taken out), with a short hand-made list for the few it lacks (Iyer). A surname found more often ranks a little higher. “From all of India” can be narrowed to one region. They are numbered N1, N2 …</p>
         <p class="note">Compare: type two card numbers (0 is the name as typed, 1, 2 … the spellings, S1 … the similar names, N1 … the surnames) or any full names. The table shows both side by side with the difference, and below it which ✕ and ! go, stay and come new.</p>
         <p class="note">Name dasha: the running alphabet of the full name is worked out at the person's age (from the date of birth). A favourable letter running now adds 4 to the score, a mixed one takes away 1, a challenging one (C, H, L, O, Q) takes away 6. The next letter counts half of that when it starts within 5 years, a fifth otherwise. Among the middle-name options the one that gives the better dasha is picked.</p>
         <p class="note">Score: the same as the Name finder. A compound exactly on a master number adds 8, on the same single digit 4. Compound verdicts from your notes add 3 or take away 2 or 6. Your two-letter pair ratings add up. Each ✕ takes away 10 and each ! takes away 1.5. Spellings that need more changes rank a little lower.</p>
@@ -4339,7 +4340,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     });
   }
   // bump when the data files change, so browsers don't keep an old copy of the name list
-  const DATA_V = "2026-12-06f";
+  const DATA_V = "2026-12-06g";
   async function fetchJson(path, label) {
     if (location.protocol === "file:") return scriptData(path, label);
     let r = null, err = null;
@@ -5610,14 +5611,20 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const { k, orig } = cxState, mode = $("cxSurMode").value;
     out.textContent = "";
     // which surnames: the ones that sound like it (sharing three sounds in a row), or all of them
-    const ks = skey(k.sur), sl = k.sur.toLowerCase();
-    let list = CX_SURNAMES.filter((x) => x.toLowerCase() !== sl).map((x) => {
-      const kx = skey(x), m = commonRun(ks, kx); let pre = 0; while (pre < ks.length && ks[pre] === kx[pre]) pre++;
-      return { x, sim: m.n / Math.max(ks.length, kx.length), n: m.n, pre };
+    const ks = skey(k.sur), sl = k.sur.toLowerCase(), reg = $("cxSurReg").value;
+    // surnames used across India (electoral rolls, data/surnames.json), with the hand-made list for any it lacks
+    if (!FD.sur) { try { FD.sur = await fetchJson("data/surnames.json", "the surname list"); } catch (e) { FD.sur = []; } }
+    if (run !== cxRunN) return;
+    const all = FD.sur.map((r) => ({ x: r[0], use: r[1], reg: r[2] || "", st: r[3] || "" })), have = new Set(all.map((r) => r.x.toLowerCase()));
+    CX_SURNAMES.forEach((x) => { if (!have.has(x.toLowerCase())) all.push({ x, use: 0, reg: "", st: "" }); });
+    let list = all.filter((r) => r.x.toLowerCase() !== sl && skey(r.x) !== ks && (!reg || r.reg.includes(reg))).filter((r) => mode === "sim" || r.use >= 20000 || !r.use).map((r) => {
+      const kx = skey(r.x), m = commonRun(ks, kx); let pre = 0; while (pre < ks.length && ks[pre] === kx[pre]) pre++;
+      return Object.assign({}, r, { sim: m.n / Math.max(ks.length, kx.length), n: m.n, pre });
     });
     // sounds like it: the same opening sounds (Thakur → Thakkar, Thakore), not just a shared middle (Kurup)
-    if (mode === "sim") list = list.filter((c) => c.pre >= Math.min(3, ks.length) || (c.pre >= 2 && c.n >= 4));
-    if (!list.length) { out.appendChild(el("p", "note", "No surname in the list sounds like " + k.sur + ". Choose “Any common Indian surname”.")); return; }
+    if (mode === "sim") list = list.filter((c) => (c.pre >= Math.min(3, ks.length) && c.sim >= 0.5) || (c.pre >= 2 && c.n >= 4 && c.sim >= 0.6));
+    const regTxt = reg ? " from the " + REG_LAB[reg] : "";
+    if (!list.length) { out.appendChild(el("p", "note", "No surname" + regTxt + " in the list sounds like " + k.sur + ". Choose “Any common Indian surname”" + (reg ? " or all of India." : "."))); return; }
     // the first name as typed and its best spellings; the typed middle name and the possible ones
     const firsts = [...new Set([orig.s].concat((cxState.top || []).slice(0, 3).map((v) => v.s)))];
     const mids = [...new Set([k.typedMid].concat(k.mids.length ? k.mids : []))];
@@ -5626,12 +5633,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const best = new Map();
     prog.hidden = false; prog.firstElementChild.style.width = "0";
     const ok = await cxBatch(jobs, (jb) => {
-      const tails = jb.part.map((c) => { const t = [jb.m, c.x].filter(Boolean).join(" "); return { t, c: sumChald(t), mid: jb.m === k.typedMid ? "" : jb.m, from: "", sur: c.x, snew: true, sim: c.sim }; });
+      const tails = jb.part.map((c) => { const t = [jb.m, c.x].filter(Boolean).join(" "); return { t, c: sumChald(t), mid: jb.m === k.typedMid ? "" : jb.m, from: "", sur: c.x, snew: true, sim: c.sim, use: c.use, st: c.st }; });
       const r = evalSpelling(jb.f, tails, k);
       r.fits.forEach((f) => {
         const tl = tails.find((t) => jb.f + " " + t.t === f.full);
         const v = Object.assign(cxPick(r, [f], tails, k, jb.f.toLowerCase()), { edits: [], cost: jb.f === orig.s ? 0 : 1 });
-        v.fit = cxRank(v) + (mode === "sim" ? 6 * tl.sim : 0);
+        // a surname more people have ranks a little higher
+        v.fit = cxRank(v) + (mode === "sim" ? 6 * tl.sim : 0) + 1.5 * Math.min(Math.log10((tl.use || 30000) + 1), 6);
         const cur = best.get(tl.sur);
         if (!cur || v.fit > cur.fit) best.set(tl.sur, v);
       });
@@ -5641,9 +5649,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     let res = [...best.values()].sort((a, b) => b.fit - a.fit);
     if (k.only) res = res.filter((v) => v.reach);
     res = res.filter((v) => v.score > orig.score || v.reach && k.hasT).slice(0, 12);
-    cxHead(out, "Other surnames", res.length + " surnames " + (mode === "sim" ? "that sound like " + k.sur : "from " + list.length + " common Indian surnames") + " that score higher than " + orig.full + (k.hasT ? " or reach " + cxTargetText(k) : "") + ", each with the best of " + firsts.join(", ") + ".");
+    cxHead(out, "Other surnames", res.length + " surnames" + (mode === "sim" ? regTxt + " that sound like " + k.sur : ", from the " + list.length.toLocaleString() + " most used" + (reg ? " in the " + REG_LAB[reg] + "," : " in India,")) + " that score higher than " + orig.full + (k.hasT ? " or reach " + cxTargetText(k) : "") + ", each with the best of " + firsts.join(", ") + ".");
     if (!res.length) { out.appendChild(el("p", "note", "None of them does better than " + orig.full + "." + (mode === "sim" ? " Try “Any common Indian surname”." : ""))); return; }
-    res.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { label: "N" + (i + 1), sim: true, sub: v.low === orig.low ? "first name unchanged" : "first name said like " + orig.s, tags: ["Surname " + v.tail.sur] })));
+    res.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { label: "N" + (i + 1), sim: true, sub: v.low === orig.low ? "first name unchanged" : "first name said like " + orig.s, tags: ["Surname " + v.tail.sur].concat(v.tail.use ? ["Found " + v.tail.use.toLocaleString("en-IN") + " times in the voter rolls" + (v.tail.st ? ", most in " + v.tail.st.split("|").join(", ") : "")] : []) })));
   }
   // ---- compare two names: a card number or a full name
   function cxGetName(txt, k) {

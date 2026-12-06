@@ -563,6 +563,7 @@ details.kbd .kb { font-size: 13.5px; }
           <div class="fq" id="fqGender"><span class="lab">Gender</span><div class="seg" id="fGender" role="group" aria-label="Gender"></div></div>
           <div class="fq" id="fqStyle"><span class="lab">Style (pick one or more)</span><div class="pick" id="fStyle" role="group" aria-label="Style"></div></div>
           <div class="fq" id="fqComm"><span class="lab">Community</span><div class="pick" id="fComm" role="group" aria-label="Community"></div></div>
+          <div class="fq" id="fqReg"><span class="lab">Region of India</span><div class="pick" id="fReg" role="group" aria-label="Region of India"></div></div>
           <div class="fq"><span class="lab">Length</span><div class="seg" id="fSyl" role="group" aria-label="Number of syllables"></div></div>
           <div class="fq"><span class="lab">Meaning (optional, pick any)</span><div class="pick" id="fMean" role="group" aria-label="Meaning"></div></div>
           <div class="frow">
@@ -4050,7 +4051,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   // Divine Names/scripts/build_directory.py). Every spelling goes through the same checks as the Notes checks
   // tab, with your ratings. The phone is never used.
   const FD = { dir: null, brands: null, p: null };
-  const COMM_LAB = { h: "Hindu", m: "Muslim", s: "Sikh", c: "Christian", j: "Jain", b: "Buddhist", p: "Parsi", e: "Jewish", w: "Western" };
+  const COMM_LAB = { h: "Hindu", m: "Muslim", s: "Sikh", c: "Christian", j: "Jain", b: "Buddhist", p: "Parsi", e: "Jewish", i: "Other Indian", w: "Western" };
+  // where in India a name is used more than the country as a whole (from the electoral-roll name counts)
+  const REG_LAB = { N: "North", C: "Central", E: "East", X: "North East", W: "West", S: "South", I: "Andaman & Nicobar" };
   const STYLE_LAB = { m: "Modern", c: "Classic", t: "Traditional" };
   const CAT_LAB = { P: "Personal name", S: "Stage / screen name", G: "Gamer tag", D: "Devotional (sacred lists)" };
   const MEAN = [["d", "Divine"], ["p", "Power"], ["w", "Wisdom"], ["r", "Prosperity"], ["l", "Love"], ["b", "Beauty"], ["j", "Joy"], ["t", "Light"], ["n", "Nature"], ["a", "Animals & birds"], ["f", "Flowers & trees"], ["o", "Water"], ["e", "Earth"], ["v", "Virtue"], ["s", "Strength"], ["m", "Music"], ["y", "Family"], ["i", "Time"]];
@@ -4226,7 +4229,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 
 
   // the choices on the page (buttons), kept with the text boxes in localStorage
-  const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], syl: "3", mean: [], theme: ["gaming"], pat: ["title", "z0", "init", "rep", "two", "coin", "invent", "leet", "rhyme", "mine"] };
+  const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["title", "z0", "init", "rep", "two", "coin", "invent", "leet", "rhyme", "mine"] };
   const F_IDS = ["fSur", "fMid", "fNoMid", "fMidInit", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fGenre", "fOwn", "fSort"];
   const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer, writer"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
@@ -4255,7 +4258,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     });
   }
   // bump when the data files change, so browsers don't keep an old copy of the name list
-  const DATA_V = "2026-12-06d";
+  const DATA_V = "2026-12-06e";
   async function fetchJson(path, label) {
     if (location.protocol === "file:") return scriptData(path, label);
     let r = null, err = null;
@@ -4283,7 +4286,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         if (!sp.length) return;
         const had = byKey.get(key);
         if (had) { sp.forEach((s) => { if (!had.sp.includes(s)) had.sp.push(s); }); if (!had.mean && r[7]) had.mean = r[7]; return; }
-        const x = { name: r[0], sp, g: r[2], comm: r[3], style: r[4], cats: r[5], syl: r[6], mean: r[7], src: r[8], use: r[9] || 0, grp: r[10], sacred: r[11], iast: r[12], cur: !!r[13], key };
+        const x = { name: r[0], sp, g: r[2], comm: r[3], style: r[4], cats: r[5], syl: r[6], mean: r[7], src: r[8], use: r[9] || 0, grp: r[10], sacred: r[11], iast: r[12], cur: !!r[13], reg: r[14] || "", key };
         byKey.set(key, x); list.push(x);
       });
       // a boy's name keeps no spelling that is a girl's name in use (Ajit: not Ajita), and the other way round
@@ -4367,7 +4370,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     $("fsPerson").hidden = !person; $("fsBrand").hidden = f !== "brand"; $("fsCreator").hidden = f !== "creator";
     $("fqGenSur").hidden = f !== "stage" && f !== "gamer";
     $("fGenSurLab").textContent = f === "gamer" ? "Also try a tag ending that fits the numbers (KaalX, VajraOP, GarudaYT)" : "No surname given: suggest a stage surname that fits the numbers (Rai, Kapoor, Sen …)";
-    $("fqStyle").hidden = f !== "baby"; $("fqComm").hidden = f === "gamer"; $("fqDev").hidden = f !== "baby";
+    $("fqStyle").hidden = f !== "baby"; $("fqComm").hidden = f === "gamer"; $("fqReg").hidden = f !== "baby"; $("fqDev").hidden = f !== "baby";
     $("fsFamily").hidden = f === "brand" || f === "creator";
     $("fFamFields").querySelector("#fMid").closest(".field").hidden = f !== "baby";
     $("fqNoMid").hidden = f !== "baby"; $("fqMidInit").hidden = f !== "baby"; $("fqStageSur").hidden = f === "baby" || f === "brand";
@@ -4383,7 +4386,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     segBuild("fFor", FOR_OPTS, "for", false);
     segBuild("fGender", [["M", "Boy / man"], ["F", "Girl / woman"], ["", "Either"]], "gender", false);
     segBuild("fStyle", [["m", "Modern", "names given today (Ishaan, Sana, Aarav)"], ["c", "Classic", "known, still used, older in feel"], ["t", "Traditional", "from the sacred lists, rarely given today"]], "style", true);
-    segBuild("fComm", [["", "Any"]].concat(["h", "m", "s", "c", "j", "b", "p", "e", "w"].map((k) => [k, COMM_LAB[k]])), "comm", true);
+    segBuild("fComm", [["", "Any"]].concat(["h", "m", "s", "c", "j", "b", "p", "e", "i", "w"].map((k) => [k, COMM_LAB[k]])), "comm", true);
+    segBuild("fReg", [["", "All of India"]].concat(Object.entries(REG_LAB)), "reg", true);
     segBuild("fSyl", [["2", "Short (1–2 syllables)"], ["3", "Up to 3 syllables"], ["4", "Up to 4"], ["9", "Any length"]], "syl", false);
     segBuild("fMean", [["", "Any meaning"]].concat(MEAN), "mean", true);
     segBuild("fPat", PATS, "pat", true);
@@ -4629,6 +4633,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (f === "baby" && !cats.includes("P") && !c.dev) return false;
       if (f === "baby" && FST.style.length && !FST.style.includes(x.style) && !(cats.includes("D") && c.dev && !cats.includes("P"))) return false;
       if (f !== "gamer" && FST.comm.length && ![...x.comm].some((k) => FST.comm.includes(k))) return false;
+      if (f === "baby" && FST.reg.length && ![...x.reg].some((k) => FST.reg.includes(k))) return false;
       if (x.syl > maxSyl && !(cats.includes("D") && c.dev && !cats.includes("P"))) return false;
       if (meanSet.length && !meanSet.some((m) => x.grp.includes(m) || MEAN_RX[m].test(x.mean))) return false;
       if (OV.hide[x.key] && !c.showHidden) return false;
@@ -4868,6 +4873,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (x) {
       tag(x.g === "M" ? "Boy" : "Girl");
       [...x.comm].forEach((k) => COMM_LAB[k] && tag(COMM_LAB[k]));
+      if (x.reg && x.reg.length <= 2) [...x.reg].forEach((k) => REG_LAB[k] && tag(REG_LAB[k]));
       tag(STYLE_LAB[x.style] || "");
       tag(x.syl + (x.syl === 1 ? " syllable" : " syllables"));
       effCats(x).split("").forEach((k) => tag(CAT_LAB[k]));

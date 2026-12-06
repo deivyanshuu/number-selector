@@ -155,13 +155,14 @@ def clip(s, n):
 
 class Name:
     __slots__ = ("sp", "g", "comm", "style", "cats", "meaning", "src", "usage", "groups", "curated", "iast", "sacred",
-                 "dark")
+                 "dark", "region")
 
     def __init__(self, sp, g):
         self.sp, self.g = list(sp), g
         self.comm, self.style, self.cats = set(), "t", set()
         self.meaning, self.src, self.usage, self.groups = "", "", 0, set()
         self.curated, self.iast, self.sacred, self.dark = False, "", "", False
+        self.region = ""
 
 
 BY_KEY = {}   # fuzzy key -> curated name (Ishan, Eshaan … join the curated Ishaan)
@@ -364,12 +365,10 @@ for r in WOR:
             n.comm, n.cats, n.usage, n.style, n.meaning, n.src, n.groups = comm, cats, b, style, clip(meaning, 120), src, groups
             register(n)
 
-# ---------------------------------------------------------------- 3b. every name families register (England & Wales, Ontario)
-# Names given to at least 10 babies of a gender that no other source has (Harry, Charlotte, Reyansh, Harjot …).
-# Spellings of one name share a card (Jayden / Jaiden); the community comes from the name's origin.
+# ---------------------------------------------------------------- 3b. names used in India
+# (the UK / Canada registers are no longer a source of names: only of the counts some earlier steps use)
 WMEAN = json.load(open(os.path.join(WORK, "world_meanings.json"), encoding="utf-8"))
 SIKH_END = re.compile(r"(preet|jot|deep|leen|jeet|inder|winder|want|meet|noor|kirat|bir|vir)$")
-SOURCE[0] = "reg"
 # names with no recorded origin: guess Hindu / Muslim / Sikh / Western from how the name is spelt, with letter
 # patterns learnt from the names whose community is known (a small naive Bayes on letter triples)
 import math
@@ -390,7 +389,7 @@ for n0 in ALL:
             nb_cnt.setdefault(cl, Counter())[t3] += 1
             nb_tot[cl] += 1
 NB_V = len({t3 for c in nb_cnt.values() for t3 in c})
-def guess_comm(w):
+def guess_comm(w, thr=0.97):
     if not nb_docs:
         return None
     sc = {}
@@ -403,7 +402,7 @@ def guess_comm(w):
     mx = sc[best]
     pr = math.exp(mx) / sum(math.exp(v) for v in sc.values()) if mx > -700 else 1.0
     z = sum(math.exp(v - mx) for v in sc.values())
-    return best if 1 / z >= 0.97 else None
+    return best if 1 / z >= thr else None
 INDIC_ORG = ("sanskrit", "hindi", "indic", "tamil", "telugu", "bengali", "punjabi", "gujarati", "marathi")
 MUSLIM_ORG = ("arabic", "persian", "urdu", "turkish")
 RUDE_REG = re.compile(r"fuck|shit|cunt|porn|nazi|hitler|slut|whore|piss|sex|bitch|bastard|satan|lucifer|devil|"
@@ -416,56 +415,114 @@ def plausible(k):
     """a rarely given name: no rude word, sayable, not too long"""
     return (k not in NOT_NAMES and not RUDE_REG.search(k) and re.search(r"[aeiouy]", k) and not re.search(r"(.)", k)
             and not re.search(r"[^aeiouy]{4}", k) and syllables(k) <= 4)
-reg_added = 0
-reg_by_norm = {}
-for k, v in sorted(USAGE.items(), key=lambda kv: -max(kv[1].get("M", 0), kv[1].get("F", 0))):
-    if not re.fullmatch(r"[a-z]{3,14}", k):
+# ---------------------------------------------------------------- names used in India (electoral-roll counts)
+# work/india_clean.json is made by india_names.py from the naampy table (every state and territory with rolls:
+# North East, South, the islands …). A name already in the directory takes the Indian count, regions and states;
+# a name not yet in it is added when it leans clearly to one gender (a surname in the first-name column is used
+# by men and women alike) and, for Maharashtra / Gujarat-only words, never (often surnames there).
+INDIA = json.load(open(os.path.join(WORK, "india_clean.json"), encoding="utf-8"))
+SOURCE[0] = "india"
+def nk(s0):
+    """norm() keeps Keshav = Keshava; for the rolls the final vowel must agree (Habiba is not Habib)"""
+    return norm(s0) + ("~a" if s0.lower()[-1] in "aeiouy" else "")
+
+
+NORM_INDEX = {}
+for n0 in ALL:
+    for s0 in n0.sp:
+        NORM_INDEX.setdefault((nk(s0), n0.g), n0)
+PRE_INDEX = dict(NORM_INDEX)   # names in the directory before this step
+IN_COUNT = {}
+REG_ORDER = "NCEXWSI"
+STATE_SHORT = {"Andaman & Nicobar": "the Andaman & Nicobar Islands"}
+# community of a name seen only in the rolls: naming customs first, then the spelling guess. A name of the North
+# East or the islands with no clear custom stays "Other Indian": the rolls say where a name is used, not the faith.
+MUSLIM_CUE = re.compile(r"(uddin|udeen|udheen|uddeen|ullah|ulla$|unnisa|unnissa|unisa|beevi|beebi|begum|khatoon|"
+                        r"khatun|^abdu|^mohamm|^muhamm|^moham|^syed|^sayy|(?<=[a-z]{4})bi$|kutty$(?<=assankutty)|"
+                        r"^(abu|ali|ahm|ash|faiz|fakh|fari|fath|haf|hami|has|hus|ibr|ism|jam|kha|mehb|mujt|must|naz|"
+                        r"nus|raf|ras|rehm|rahm|saj|sha[bhm]|sul|tah|tas|zak|zub|zul)[a-z]*(an|ar|at|ir|im|iq|eem|ida|"
+                        r"ina|iya|ana|eena|eeda|eem|ul|ood|ood)$)")
+SOUTH_HINDU = re.compile(r"(amma|ayya|aiah|appa|appan|swamy|swami|samy|lingam|raju|murthy|moorthy|reddy|velu|"
+                         r"selvan|selvi|kumaran|krishnan|narayanan|nathan|devan|lakshmi|ramaiah|eswari|iswari|"
+                         r"esh|endra|endran|anand|prakash|kanta|latha|vathi|mani|priya|rani|ammal|ammai|aiah|ulu)$")
+XIAN_CUE = re.compile(r"^(joseph|thomas|mary|john|george|xavier|anthony|antony|francis|paul|peter|maria|rosa|"
+                      r"kuria|kurian|eldho|elias|abraham|jacob|mathew|matthew|philip|sebastian|stephen|varghese|"
+                      r"chacko|thresi|clara|lucy|annie|elsy|elsamma|gracy|daisy|jessy|jincy|jomon|josmon|"
+                      r"sherin|tessy|mercy|molly|jolly|jaimon|benny|bincy|sojan|roy|jose|jaison|jijo|jibin|jobin|"
+                      r"joby|justin|lijo|linto|bibin|margar|rosar|mariam|fernand|domin|agnes|celin|christ|"
+                      r"susann|valenti|vincent|anton|augus|benedic|felix|isaac|moses|samuel|daniel|david)")
+def india_comm(k, reg):
+    if MUSLIM_CUE.search(k):
+        return {"m"}
+    if XIAN_CUE.search(k) and ("S" in reg or "X" in reg or "W" in reg):
+        return {"c"}
+    if SIKH_END.search(k) and "N" in reg:
+        return {"s", "h"}
+    if SOUTH_HINDU.search(k) and ("X" not in reg or "S" in reg):
+        return {"h"}
+    gc = guess_comm(k, 0.85)
+    ne_only = reg and set(reg) <= {"X", "I"}
+    if gc == "m" and not ne_only and guess_comm(k, 0.92) == "m":
+        return {"m"}
+    if gc == "s" and "N" in reg:
+        return {"s", "h"}
+    if gc == "h" and not ne_only:
+        return {"h"}
+    return {"i"}
+in_added = in_merged = 0
+for disp, sps, nf, nm, rec, regions, states, west_only in INDIA:
+    tot = nf + nm
+    sps = [x for x in sps if re.fullmatch(r"[A-Z][a-z]{2,13}", x)]
+    if not sps:
         continue
-    for g in ("M", "F"):
-        c, other = v.get(g, 0), v.get("F" if g == "M" else "M", 0)
-        # Indian and Muslim names are rarer abroad: 3 babies are enough for them, 5 for any other name
-        if c < 3 or c * 3 < other:
+    reg = "".join(sorted(regions, key=REG_ORDER.index))
+    where = ", ".join(STATE_SHORT.get(x, x) for x in states)
+    for g, c in (("F", nf), ("M", nm)):
+        if c < 100:
             continue
-        if c < 5 or (c < 10 and k not in IND_SP):
-            org0 = ((WMEAN.get(k) or {}).get("origin") or "").lower()
-            indian = k in IND_SP or org0 in INDIC_ORG or org0 in MUSLIM_ORG or (not org0 and guess_comm(k) in ("h", "m", "s"))
-            if (c < 5 and not indian) or not plausible(k):
-                continue
-        sp = [k.capitalize()]
-        if find(sp, g):
-            n = find(sp, g)
-            merge(n, sp, usage=max(n.usage, c))
+        src = "Used in India: %s people%s" % (format(c, ","), (", most in " + where) if where else "")
+        hit = None
+        for s0 in sps:
+            hit = NORM_INDEX.get((nk(s0), g))
+            if hit:
+                break
+        if hit:
+            if c * 5 < tot and not hit.curated:
+                continue   # the other gender's name, rarely given to this one
+            merge(hit, sps, usage=c)
+            hit.usage = max(hit.usage, c)
+            if c >= IN_COUNT.get(id(hit), 0):   # the largest group of the rolls speaks for the name
+                IN_COUNT[id(hit)] = c
+                hit.src = src
+            hit.region = "".join(sorted(set(hit.region) | set(reg), key=REG_ORDER.index))
+            in_merged += 1
             continue
-        if avoid_kind(k, sp):
+        # a name given to both women and men: kept where surnames are not written in the first-name column
+        # (North, Centre, East, the islands: Tsering, Pema), never in the North East alone (Meitei and Tani clan
+        # names stand there: Moirangthem, Laitonjam, Golom), never a clan name ending (Thangjam)
+        unisex = (min(nf, nm) >= 0.25 * tot and tot >= 1000 and set(reg) & set("NCEI")
+                  and not re.search(r"(bam|jam|ram|them|tham|sam|nam|dam|kham|pam|cham|lam)$", sps[0].lower()))
+        if (c < 0.85 * tot and not unisex) or west_only:
             continue
-        wm = WMEAN.get(k) or {}
-        org = (wm.get("origin") or "").lower()
-        if org in MUSLIM_ORG:
-            comm = {"m"}
-        elif org in INDIC_ORG or k in IND_SP:
-            comm = {"s", "h"} if SIKH_END.search(k) else {"h"}
-        elif SIKH_END.search(k) and org in ("", "none"):
-            comm = {"s"}
-        elif org == "hebrew":
-            comm = {"e", "c"}
-        else:
-            gc = guess_comm(k)
-            comm = {"s", "h"} if gc == "s" else {gc} if gc in ("h", "m") else {"w"}
-        key = (norm(k), g)
-        n = reg_by_norm.get(key)
-        if n:   # another spelling of a name already added from the registers
-            merge(n, sp, usage=max(n.usage, c))
-            n.src = re.sub(r"\(\d+ babies\)", "(%d babies)" % n.usage, n.src)
+        # a name the directory already holds for the other gender only (Habiba, Samira) is not added for this one
+        # on a minority count: the rolls hold some slips
+        other = "M" if g == "F" else "F"
+        if c < 0.85 * tot and any(PRE_INDEX.get((nk(s0), other)) for s0 in sps):
             continue
-        n = Name(sp, g)
+        k = sps[0].lower()
+        if avoid_kind(k, sps) or not plausible(k):
+            continue
+        comm = india_comm(k, reg)
+        n = Name(sps, g)
+        share = rec / tot if tot else 0
         n.comm, n.cats, n.usage = comm, {"P", "S"}, c
-        n.style = "m" if v.get("recent", 0) >= 30 else "c"
-        n.meaning = clip(wm.get("m") or "", 120)
-        n.src = "Used by families in the UK / Canada (%d babies)" % c + (" · community guessed from the spelling" if not org and comm != {"w"} else "")
+        n.style = "m" if share >= 0.6 else "t" if share < 0.2 else "c"
+        n.src, n.region = src + (" · community guessed from the spelling" if comm != {"i"} else ""), reg
         register(n)
-        reg_by_norm[key] = n
-        reg_added += 1
-print(f"register names added: {reg_added}")
+        for s0 in sps:
+            NORM_INDEX.setdefault((nk(s0), g), n)
+        in_added += 1
+print(f"names used in India: {in_added} added, {in_merged} matched to names already in the directory")
 
 # ---------------------------------------------------------------- 3c. given names recorded in Wiktionary
 # Names that Wiktionary lists as a given name in an Indian, Muslim, Jewish or Parsi tradition, with no baby counts
@@ -546,6 +603,19 @@ for n in ALL:
     if n.curated and n.meaning:
         for s in n.sp:
             GOOD_MEANING.setdefault(norm(s), n.meaning)
+# a boy's name keeps no spelling that is a girl's name in use, and the other way round (Kartik: not Kaarthika,
+# Sameer: not Samira), and no spelling that reads as a rude English word (Anus for Anush)
+GKEYS = {"M": set(), "F": set()}
+for n in ALL:
+    if "P" in n.cats and n.g in GKEYS:
+        GKEYS[n.g].update(nk(s0) for s0 in n.sp[:1])
+RUDE_SP = {"anus", "sex", "sexy", "porn", "rape", "kill", "dick", "cock", "piss", "shit", "fart", "butt", "bum",
+           "nazi", "slut", "fuk", "fuck", "damn", "hell", "satan", "nude", "boob", "tit", "tits", "pee", "poo", "gay"}
+for n in ALL:
+    if n.g in GKEYS:
+        oth = GKEYS["F" if n.g == "M" else "M"]
+        keep = [s0 for i, s0 in enumerate(n.sp) if i == 0 or (nk(s0) not in oth and s0.lower() not in RUDE_SP)]
+        n.sp = keep
 out = []
 for n in ALL:
     if not n.curated:
@@ -569,7 +639,7 @@ for n in ALL:
         n.sp.sort(key=lambda s: -total(s, n.g))
     cats = "".join(c for c in "PSGD" if c in n.cats)
     out.append([n.sp[0], "|".join(n.sp[:8]), n.g, "".join(sorted(n.comm)), n.style, cats, syl, n.meaning,
-                n.src, n.usage, "".join(sorted(n.groups)), n.sacred, n.iast, 1 if n.curated else 0])
+                n.src, n.usage, "".join(sorted(n.groups)), n.sacred, n.iast, 1 if n.curated else 0, n.region])
 out.sort(key=lambda x: (x[0].lower(), x[2]))
 
 

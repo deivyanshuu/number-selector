@@ -100,7 +100,8 @@ function fullCases() {
     ["M", "F"].forEach((g) => COMMS.forEach(([cm, sur]) => cs.push({ lab: "person " + g + " " + cm, dob, gender: g, comm: [cm], sur, for: "baby", style: ["m", "c"] })));
     ["M", "F"].forEach((g) => cs.push({ lab: "stage " + g, dob, gender: g, for: "stage", style: ["m", "c"] }));
     ["M", "F"].forEach((g) => cs.push({ lab: "gamer " + g, dob, gender: g, for: "gamer", style: ["m", "c"] }));
-    cs.push({ lab: "creator", dob, for: "creator" });
+    cs.push({ lab: "creator food", dob, for: "creator", theme: ["food"], name: "Riya Sharma" });
+    cs.push({ lab: "creator gaming", dob, for: "creator", theme: ["gaming"], name: "Arjun" });
     cs.push({ lab: "brand", dob, for: "brand" });
     MASTERS.forEach((ms) => ["M", "F"].forEach((g) => cs.push({ lab: "masters " + ms + " " + g, dob, gender: g, masters: ms, match: "either", sur: "Sharma", for: "baby", style: ["m", "c"] })));
   });

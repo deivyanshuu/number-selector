@@ -625,7 +625,7 @@ details.kbd .kb { font-size: 13.5px; }
             <div class="field"><label for="fEnd">Second name (optional)</label><input type="text" id="fEnd" placeholder="empty: chosen for you" autocomplete="off" spellcheck="false"></div>
             <div class="field"><label for="fCrStart">Starts with (optional)</label><input type="text" id="fCrStart" class="mono" placeholder="e.g. M, P" autocomplete="off" spellcheck="false"></div>
           </div>
-          <p class="note" id="fCrNote">The second name is the last word, as Productions is in H3H3 Productions. Leave it empty and the finder picks the endings (Productions, Plays, TV, Studios …) whose numbers fit best, and also tries the handle alone.</p>
+          <p class="note" id="fCrNote">The second name is the last word, as Productions is in H3H3 Productions. Leave it empty and the finder picks, from words that suit your themes (Kitchen and Recipes for cooking, Plays for gaming, Travels for travel) and a few that suit any channel (TV, Official, Studio), the ones whose numbers fit best, and also tries the handle alone. Handles are built only in ways that mean something; unrelated words are never glued together.</p>
         </div>
       </div>
 
@@ -4201,6 +4201,41 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     i: /\b(time|eternal|morning|evening|night|immortal|forever)/i,
   };
   // ---- creator handles: MrBeast, Penguinz0, JSchlatt, H3H3 Productions, Markiplier, and invented words
+  // second names that suit the channel: the theme's own words, then a few that fit any channel
+  const THEME_ENDS = {
+    gaming: ["Plays", "Gaming", "Games", "Live", "Clips", "Arena"], food: ["Kitchen", "Cooks", "Recipes", "Rasoi", "Tales", "Diaries"],
+    tech: ["Tech", "Labs", "Explains", "Reviews", "Unboxed", "Guru"], comedy: ["Show", "Talks", "Reacts", "Clips", "Unfiltered", "Comedy"],
+    music: ["Music", "Beats", "Sessions", "Unplugged", "Records", "Sur"], travel: ["Travels", "Diaries", "Yatra", "Journeys", "Trails", "Explores"],
+    fitness: ["Fitness", "Fit", "Training", "Strong", "Workouts", "Coach"], beauty: ["Beauty", "Style", "Looks", "Glam", "Diaries", "Studio"],
+    animals: ["Pets", "Tales", "Friends", "Wild", "Paws", "Diaries"], myth: ["Tales", "Kathayein", "Lore", "Stories", "Explains", "Katha"],
+    desi: ["Talks", "Show", "Adda", "Masti", "Diaries", "Vibes"], space: ["Explains", "Science", "Labs", "Space", "Tales", "Talks"],
+    nature: ["Nature", "Green", "Garden", "Wild", "Diaries", "Tales"], cute: ["Tales", "Fun", "Friends", "Diaries", "World", "Corner"],
+    dark: ["Stories", "Tales", "Files", "Nights", "Plays", "Lore"], fantasy: ["Tales", "Lore", "Quest", "Chronicles", "Stories", "Plays"],
+    cars: ["Garage", "Drives", "Motors", "Rides", "Reviews", "Auto"], finance: ["Finance", "Money", "Invests", "Explains", "Talks", "Academy"],
+    science: ["Science", "Explains", "Labs", "Academy", "Theory", "Facts"], sports: ["Sports", "Cricket", "Talks", "Highlights", "Arena", "Live"],
+    art: ["Art", "Studio", "Creations", "Sketches", "Designs", "Canvas"], kids: ["Kids", "Tales", "Rhymes", "Stories", "Fun", "Learning"],
+    mystery: ["Files", "Mysteries", "Stories", "Unsolved", "Cases", "Tales"], retro: ["Retro", "Classics", "Memories", "Tales", "Throwback", "Diaries"],
+  };
+  // leading words that read well before any channel or trade word: Golden Samosa, Humble Chai, Bright Pixel
+  const GOOD_ADJ = ["Amazing", "Awesome", "Bold", "Brave", "Bright", "Calm", "Classic", "Clever", "Cool", "Curious", "Daily", "Desi", "Dream", "Easy", "Epic", "Ever",
+    "Fresh", "Fun", "Gentle", "Golden", "Good", "Grand", "Great", "Happy", "Hearty", "Honest", "Humble", "Indie", "Jolly", "Just", "Kind", "Lucky", "Magic", "Mega",
+    "Mighty", "Modern", "Neat", "Noble", "Prime", "Proper", "Pure", "Quick", "Real", "Royal", "Simple", "Smart", "Super", "Sweet", "Swift", "True", "Ultra", "Urban",
+    "Vivid", "Warm", "Wise", "Witty", "Young", "Zen", "Zesty", "Eco", "Elite", "Ideal", "Inner", "Keen", "Lively", "Merry", "Nifty", "Open", "Rapid", "Vibrant", "Wild",
+    "Hero", "Heritage", "Hearth", "Velvet", "Zippy", "Ace", "Apex", "Oasis", "Unique", "Upbeat"];
+  // Indian brand openers with a meaning of their own (Shree Tadka, Apna Garage, Gokul Dairy, Udaan Academy)
+  const INDIAN_LEAD = ["Shree", "Sri", "Shubh", "Apna", "Swad", "Nav", "Jai", "Om", "Sai", "Ganesh", "Lakshmi", "Annapurna", "Vedic", "Ganga", "Himalaya", "Gulab",
+    "Kesar", "Ghar", "Asli", "Ustad", "Nawab", "Raja", "Rani", "Maharaja", "Vasant", "Utsav", "Udaan", "Ujala", "Ekta", "Navya", "Gyan", "Vidya", "Gokul", "Govind",
+    "Hari", "Ved", "Zaika", "Zayka", "Heera", "Moti", "Sona", "Chandan", "Tulsi", "Kamal", "Indra", "Surya", "Chanda", "Taara", "Dhruv", "Arjun", "Vijay", "Vikas",
+    "Unnati", "Pragati", "Samriddhi", "Anand", "Sukh", "Shanti", "Mangal", "Bharat", "Hind", "Desh", "Gaon", "Mitti", "Haveli", "Mahal", "Darbar", "Zayed", "Noor",
+    "Hamd", "Barkat", "Rehmat", "Khushi", "Mehfil", "Rang", "Utkarsh", "Yash", "Kirti", "Om Sai", "Nirmal", "Vimal", "Uttam", "Param", "Prem", "Gulmohar"];
+  // real brand words for openings few others have (Ze-, Ve-, He-, Go-, Ev-, Gl-, Nu-, En-, Un-, On-)
+  const BRAND_NOUNS = ["Zenith", "Zeal", "Zephyr", "Zest", "Zodiac", "Zone", "Zubaan", "Velvet", "Venus", "Venture", "Verve", "Vega", "Vedanta", "Veda", "Verdant", "Vertex",
+    "Helix", "Herald", "Hearth", "Heritage", "Hero", "Haven", "Harvest", "Harmony", "Gourmet", "Gold", "Goodness", "Gopal", "Glory", "Glow", "Globe", "Glide", "Evergreen",
+    "Everest", "Evolve", "Envoy", "Encore", "Essence", "Nutri", "Nucleus", "Unity", "Uno", "Onyx", "Oasis", "Opal", "Summit", "Saffron", "Lotus", "Meadow", "Crest",
+    "Beacon", "Bloom", "Bridge", "Canvas", "Compass", "Crown", "Dawn", "Delight", "Feast", "Fable", "Garden", "Grace", "Horizon", "Jewel", "Kingdom", "Legacy", "Lumen",
+    "Maple", "Nest", "Pearl", "Prism", "Quest", "Radiance", "Ripple", "Sage", "Spark", "Sterling", "Tide", "Trinity", "Umbrella", "Vista", "Willow", "Zenova"];
+  const ANY_ENDS = ["TV", "Official", "Studio", "Studios", "Productions", "Media", "Channel", "Vlogs", "Shorts", "Show", "Daily", "HQ"];
+  const themeEnds = (themes) => [...new Set((themes || []).flatMap((t) => THEME_ENDS[t] || []).concat(ANY_ENDS))];
   const PATS = [["title", "Title + word", "MrBeast, CaptainSparklez"], ["z0", "Word + z + number", "Penguinz0"], ["init", "Initial + made-up surname", "JSchlatt"], ["rep", "Letter-number repeat", "H3H3"], ["two", "Two words", "CrispyChai, PixelPanda"], ["coin", "Made-up surname from a word", "Markiplier, Pandazilla"], ["invent", "Invented word", "Zomato, Kodak style"], ["leet", "Number swap", "N1nja, Gam3r"], ["rhyme", "Rhyme", "MumboJumbo"], ["mine", "Your name in it", "RiyaPlays, The Riya Show"]];
   const PAT_LAB = Object.fromEntries(PATS.map((p) => [p[0], p[1]]));
   const ADJS = ["Crispy", "Silent", "Lazy", "Angry", "Happy", "Sleepy", "Spicy", "Salty", "Sweet", "Mighty", "Tiny", "Little", "Golden", "Cosmic", "Electric", "Wild", "Lucky", "Sneaky", "Funky", "Crazy", "Chill", "Epic", "Noble", "Royal", "Swift", "Brave", "Clever", "Hungry", "Grumpy", "Jolly", "Fancy", "Neon", "Dark", "Bright", "Rusty", "Fuzzy", "Frosty", "Stormy", "Desi", "Bindaas", "Mast", "Chatpata", "Kadak", "Super", "Hyper", "Turbo", "Retro", "Atomic", "Mystic", "Savage", "Witty", "Nerdy", "Bold", "Fierce", "Gentle", "Quiet", "Loud", "Shiny", "Smoky", "Zesty", "Toasty", "Cheeky", "Dapper", "Groovy", "Jazzy", "Lunar", "Solar", "Velvet", "Copper", "Silver", "Crimson", "Indigo", "Saffron", "Emerald", "Pixel", "Midnight", "Magic", "Daily", "Real", "Kinda", "Totally", "Very", "Not", "Only"];
@@ -4276,9 +4311,10 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (pats.includes("coin")) pickN(CR.coined, 6, W + "c").forEach((e) => add(coin(W, e), "coin"));
     if (pats.includes("init") && initial) pickN(CR.coined, 4, W + "i").forEach((e) => add(initial + coin(W, e), "init"));
     if (pats.includes("two")) {
-      ADJS.forEach((a) => add(a + W, "two"));
-      (fronts || []).forEach((p) => { if (p !== W) add(p + W, "two"); });
-      pickN(partners.filter((p) => p !== W && p.length <= 8), 40, W + "p").forEach((p) => { add(W + p, "two"); add(p + W, "two"); });
+      // only adjectives that say something about a channel, never another person's name or an unrelated word
+      GOOD_ADJ.forEach((a) => { if (a.toLowerCase() !== W.toLowerCase()) add(a + W, "two"); });
+      // the word with one of the theme's own second names, as one handle: ChaiKitchen, MasalaDiaries, PixelPlays
+      themeEnds(FST.theme).forEach((e) => { if (e.toLowerCase() !== W.toLowerCase()) add(W + e, "two"); });
     }
     if (pats.includes("leet")) add(leet(W), "leet");
     if (pats.includes("rhyme")) { const rh = rhyme(W); if (rh.length <= 14) add(rh, "rhyme"); }
@@ -4286,7 +4322,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   }
   function mineVariants(name, initials, CR) {
     const v = new Map(), add = (h, how) => { if (h && /^[A-Za-z][A-Za-z0-9]{1,20}$/.test(h) && !v.has(h) && !RUDE_H.test(h.toLowerCase())) v.set(h, how); };
-    ["Plays", "Vlogs", "TV", "Official", "Live", "Talks", "Kitchen", "Gaming", "Daily", "HQ", "Shorts", "Studio", "Explains", "Reacts"].forEach((e) => add(name + e, "mine"));
+    themeEnds(FST.theme).forEach((e) => add(name + e, "mine"));
     ["The", "Its", "Being", "Just", "Hey", "Simply"].forEach((p) => add(p + name, "mine"));
     add("The" + name + "Show", "mine");
     for (let d = 0; d <= 9; d++) add(name + d, "z0");
@@ -4352,7 +4388,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 
 
   // the choices on the page (buttons), kept with the text boxes in localStorage
-  const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["title", "z0", "init", "rep", "two", "coin", "invent", "leet", "rhyme", "mine"] };
+  const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["title", "mine", "z0", "rep", "two"] };
   const F_IDS = ["fSur", "fMid", "fNoMid", "fMidInit", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fGenre", "fOwn", "fSort"];
   const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer, writer"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
@@ -4533,7 +4569,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         if (["2", "3", "4", "9"].includes(o.st.syl)) FST.syl = o.st.syl;
         ["style", "comm", "mean"].forEach((k) => { if (Array.isArray(o.st[k])) FST[k] = o.st[k].filter((v) => typeof v === "string" && v.length === 1).slice(0, 20); });
         if (Array.isArray(o.st.theme)) FST.theme = o.st.theme.filter((v) => typeof v === "string" && /^[a-z]{2,12}$/.test(v)).slice(0, 4);
-        if (Array.isArray(o.st.pat)) FST.pat = o.st.pat.filter((v) => PAT_LAB[v]);
+        // the old default (every style, made-up ones too) becomes the new one
+        if (Array.isArray(o.st.pat)) FST.pat = o.st.pat.length >= 10 ? ["title", "mine", "z0", "rep", "two"] : o.st.pat.filter((v) => PAT_LAB[v]);
       }
     } catch (e) {}
     try { OV = sanitizeOV(JSON.parse(lsGet("lpv-names-ovr") || "{}")); } catch (e) {}
@@ -4825,13 +4862,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const w = on + v + mid; if (w.length < 2 || !fine(w) || !ok(cap(w) + "an")) return;
       stems.push({ w, q: soundScore(w) });
     })));
-    stems = pick(stems, 110, (w) => w.slice(0, 2));
+    stems = pick(stems, 150, (w) => w.slice(0, 2));
     const grown = [];
     stems.forEach((st) => "aeiou".split("").forEach((v2) => C.mid.filter(Boolean).forEach((m2) => {
       const w = st.w + v2 + m2; if (w.length > 7 || !fine(w)) return;
       grown.push({ w, q: soundScore(w) });
     })));
-    const bases = stems.concat(pick(grown, 320, (w) => w.slice(0, 3)));
+    const bases = stems.concat(pick(grown, 460, (w) => w.slice(0, 3)));
     const out = [], seen = new Set();
     (gender ? [gender] : ["M", "F"]).forEach((g) => bases.forEach((b) => C[g].forEach((end) => {
       let w = /[aeiou]$/.test(b.w) && /^[aeiou]/.test(end) ? b.w.slice(0, -1) + end : b.w + end;
@@ -4903,18 +4940,26 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       own.forEach((o) => more.forEach((e) => push(o + " " + e, "Your word + a common business ending")));
       words.forEach((w) => more.forEach((e) => { if (w.toLowerCase() !== e.toLowerCase()) push(w + " " + e, "Word from " + lab.toLowerCase() + " + a common ending"); }));
       words.forEach((w) => words.forEach((w2) => { if (w !== w2) push(w + " " + w2, "Two words from " + lab.toLowerCase()); }));
-      c.startMemo = c.startMemo || new Map();
-      const inv = inventWords(words, 1600, "brand|" + lab, null, (w) => startClean(w, c));
-      const endTails = (ends.length ? ends : BRAND_ENDS).map((e) => ({ t: e, c: sumChald(e) }));
-      bestOf(inv.map((w) => ({ w, g: "" })), endTails, 120).forEach((n) => {
-        ends.slice(0, 6).concat(BRAND_ENDS.slice(0, 4)).forEach((e) => push(n.w + " " + e, "Invented word that suits this date of birth + an ending used in " + lab.toLowerCase()));
-        push(n.w, "Invented word that suits this date of birth");
-      });
+      // a good leading word with the trade's word: Golden Samosa, Royal Tadka, Humble Chai
+      GOOD_ADJ.concat(INDIAN_LEAD).forEach((a) => words.forEach((w) => { if (a.toLowerCase() !== w.toLowerCase()) push(a + " " + w, "A good word + a word from " + lab.toLowerCase()); }));
+      // a real brand word with the trade's endings: Velvet Kitchen, Heritage Rasoi, Evergreen Cafe
+      BRAND_NOUNS.forEach((b) => (ends.length ? ends : BRAND_ENDS).concat(BRAND_ENDS.slice(0, 6)).forEach((e) => { if (b.toLowerCase() !== e.toLowerCase()) push(b + " " + e, "A brand word + an ending used in " + lab.toLowerCase()); }));
+      // the trade's words with "The" and with the owner's touch (Tadka House, The Tadka Room): real words only
+      words.forEach((w) => ["The " + w, w + " & Co", w + " Bros", w + " Studio", w + " House", w + " Point"].forEach((x) => push(x, "A word from " + lab.toLowerCase() + " as a brand")));
+      // real words from the rest of the field (all of Food & drink, not only this kind of cooking), with this trade's endings
+      // … and the matching creator theme's words (Food: Chai, Masala, Paneer …): real words about the trade
+      const FIELD_THEMES = [[/food/i, ["food"]], [/vehicle|car/i, ["cars"]], [/music/i, ["music"]], [/dance|perform/i, ["music", "art"]], [/gaming/i, ["gaming", "fantasy"]],
+        [/creator|media/i, ["tech", "travel", "fitness"]], [/health|wellness/i, ["fitness", "nature"]], [/spiritual|astro/i, ["myth", "space"]], [/education|coaching/i, ["science", "kids"]],
+        [/fashion|jewel|textile/i, ["beauty"]], [/business|tech|professional/i, ["finance", "tech"]], [/retail|shop/i, ["desi", "cute"]], [/craft|home|lifestyle/i, ["art", "nature"]],
+        [/sport/i, ["sports", "fitness"]], [/agri|rural/i, ["nature"]], [/beauty|personal/i, ["beauty", "nature"]], [/charity|social/i, ["nature", "animals"]]];
+      const thW = (FIELD_THEMES.find(([re]) => re.test(g.field)) || [null, []])[1].flatMap((t) => (FD.crTheme[t] ? FD.crTheme[t].ws : []));
+      const fieldW = [...new Set(g.all.flatMap((x) => x[2]).concat(thW))].filter((w) => !words.includes(w) && /^[A-Za-z]{3,10}$/.test(w));
+      fieldW.forEach((w) => { push(w, "A word from " + g.field.toLowerCase()); ends.concat(BRAND_ENDS).forEach((e) => { if (w.toLowerCase() !== e.toLowerCase()) push(w + " " + e, "A word from " + g.field.toLowerCase() + " + an ending used in " + lab.toLowerCase()); }); });
       return items;
     }
     if (f === "creator") {
       const CR = FD.cr, pats = FST.pat, likes = listOf($("fLike").value).map((w) => w.replace(/\s+/g, ""));
-      const ends = listOf($("fEnd").value), pool = ends.length ? ends : CR.endings;
+      const ends = listOf($("fEnd").value), pool = ends.length ? ends : themeEnds(FST.theme);
       const cst = ($("fCrStart").value.toUpperCase().match(/[A-Z]/g) || []);
       const words = [], themeOf = {};
       FST.theme.forEach((t) => (FD.crTheme[t] ? FD.crTheme[t].ws : []).forEach((w) => { if (!themeOf[w]) { themeOf[w] = FD.crTheme[t].lab; words.push(w); } }));
@@ -4942,7 +4987,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const fronts = allWords.filter((w) => clean(w + "an"));
       const goodInit = "ABCDEFGHIJKLMNOPRSTUVWYZ".split("").filter((L) => clean(L + "ar"));
       const initial = (w) => inits[0] || (goodInit.length ? goodInit[hashOf(w) % goodInit.length] : "JKTMRSDP"[hashOf(w) % 8]);
-      if (mine && pats.includes("mine")) { const v = mineVariants(mine, inits, CR); pickN(fronts, 16, mine + "f").forEach((p) => { if (p.toLowerCase() !== mine.toLowerCase() && !v.has(p + mine)) v.set(p + mine, "mine"); }); mk("creator|me|" + mine.toLowerCase(), mine, "Your own name in the handle", ["Your name"], v); }
+      if (mine && pats.includes("mine")) { const v = mineVariants(mine, inits, CR); mk("creator|me|" + mine.toLowerCase(), mine, "Your own name in the handle", ["Your name"], v); }
       words.forEach((w) => mk("creator|" + w.toLowerCase(), w, themeOf[w], [themeOf[w]], handleVariants(w, pats, CR, pats.includes("init") ? initial(w) : "", words, pickN(fronts, 14, w + "f"))));
       if (pats.includes("invent")) {
         const firsts = [];
@@ -4994,7 +5039,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const startOk = (w) => startClean(w, c);
       const made = genNames(comms, FST.gender);
       const coined = [];
-      comms.forEach((cm) => coined.push(...coinBeam(cm, FST.gender, startOk, c.tails, comms.length > 2 ? 90 : 420)));
+      comms.forEach((cm) => coined.push(...coinBeam(cm, FST.gender, startOk, c.tails, comms.length > 2 ? 90 : 650)));
       made.concat(coined).forEach((n) => {
         const low = n.w.toLowerCase();
         if (known.has(low) || taken.has(n.w.toUpperCase() + n.g) || !okSpell(n.w)) return;
@@ -6052,7 +6097,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       async run(o) {
         nameIn.value = o.name || ""; dobIn.value = o.dob; masterIn.value = o.masters || "";
         FST.for = o.for || "baby"; FST.gender = o.gender || ""; FST.style = o.style || ["m", "c"]; FST.syl = String(o.syl || "3");
-        if (FST.for === "creator") { FST.theme = o.theme || ["gaming"]; FST.pat = ["title", "z0", "init", "rep", "two", "coin", "invent", "leet", "rhyme", "mine"]; }
+        if (FST.for === "creator") { FST.theme = o.theme || ["gaming"]; FST.pat = o.pat || ["title", "mine", "z0", "rep", "two"]; }
         if (FST.for === "brand") { await loadFinder(); const opts = [...$("fGenre").options].filter((x) => x.value); $("fGenre").value = (opts[o.genre || 0] || opts[0]).value; }
         FST.comm = o.comm || []; FST.reg = o.reg || []; FST.mean = o.mean || [];
         const v = { fSur: o.sur || "", fMid: o.mid || "", fMastF: o.mastF || "", fMastL: o.mastL || "", fStart: "", fQ: "", fNot: "", fMatch: o.match || "both" };

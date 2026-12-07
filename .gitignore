@@ -12,3 +12,4 @@ backup/
 .claude/
 __pycache__/
 *.pyc
+review/

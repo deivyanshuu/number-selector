@@ -6252,7 +6252,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   function rvCountShow() { const n = Object.values(RV).filter((x) => x && (x.verdict || x.comment || Object.keys(x.votes || {}).length)).length; $("rvCount").textContent = n + " of " + RV_N + " reviewed" + (db ? " · saved to your account" : " · saved in this browser"); }
   let rvBusy = false;
   async function rvShow(i) {
-    i = Math.max(1, Math.min(RV_N, Math.round(i) || 1)); $("rvNum").value = i;
+    i = Math.max(1, Math.min(RV_N, Math.round(i) || 1)); $("rvNum").value = i; lsSet("lpv-rv-last", String(i));
     if (rvBusy) return; rvBusy = true;
     const out = $("rvOut"); out.textContent = "";
     try {
@@ -6329,6 +6329,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (!names.length) { $("cmpInfo").textContent = "Type at least one name."; return; }
     const keepDob = dobIn.value;
     if ($("cmpDob").value.trim()) dobIn.value = $("cmpDob").value.trim();
+    else if (window.NAAM_REVIEW) { $("cmpInfo").textContent = "Type the date of birth (DD-MM-YYYY)."; return; }
     computePerson();
     if (!P.k) { $("cmpInfo").textContent = P.dobErr || "Enter a date of birth."; dobIn.value = keepDob; computePerson(); return; }
     const tF = parseMasters($("cmpTF").value), tL = parseMasters($("cmpTL").value);
@@ -6358,7 +6359,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       wb.addEventListener("click", () => { if (!wc.children.length) wc.appendChild(checksList(v.full, k)); why.hidden = !why.hidden; });
       const ob = el("button", "kbbtn", "Open"); ob.type = "button"; ob.title = "Open this name in the person card";
       ob.addEventListener("click", () => { dobIn.value = $("cmpDob").value.trim() || dobIn.value; openCandidate(v.full); showTab("checks"); });
-      act.append(wb, ob); tr.appendChild(act);
+      act.append(wb); if (!window.NAAM_REVIEW) act.append(ob); tr.appendChild(act);
       tb.append(tr, why);
     });
     out.appendChild(tb);
@@ -6390,11 +6391,22 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   savedReady = true;
   renderRatings();
   setStatus("idle", "Saved in this browser only");
+  // the review page (its own artifact): only the review and the calculator; the rules and your ratings come with it
+  if (window.NAAM_REVIEW) {
+    document.querySelector("header.top h1").textContent = "Naam Ank Review";
+    document.querySelector("header.top .sub").textContent = "200 practice cases to mark, and a calculator to compare names, with the same rules and your own sound ratings as the Naam Ank Studio.";
+    document.querySelectorAll(".mtab").forEach((t) => { t.hidden = t.dataset.tab !== "review"; });
+    document.querySelector("section.person").hidden = true;
+    kDockOff = true; $("kDock").hidden = true;
+    $("cmpDob").placeholder = "DD-MM-YYYY";
+    showTab("review"); rvCountShow(); rvShow(Number(lsGet("lpv-rv-last")) || 1);
+  }
 
   (async function connect() {
     if (!window.claude || !window.claude.use) return;
     try { db = await window.claude.use("db"); } catch (e) { db = null; }
     if (!db) return;
+    if (window.NAAM_REVIEW) { setStatus("saved", "Reviews save to your account"); rvCountShow(); return; }
     docRef = db.doc("chart/ratings");
     namesRef = db.doc("chart/names");
     connectOverrides(db);

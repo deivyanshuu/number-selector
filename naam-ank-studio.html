@@ -595,6 +595,7 @@ details.kbd .kb { font-size: 13.5px; }
             <div class="field"><label for="fNot">Leave out names containing</label><input type="text" id="fNot" placeholder="e.g. sh, z" autocomplete="off" spellcheck="false"></div>
           </div>
           <div class="fbar"><button class="btn" id="fLetters" type="button">Use first letters that suit this date of birth</button><span class="note" id="fLetterNote"></span></div>
+          <label class="check" id="fqGen"><input type="checkbox" id="fGen" checked> Also suggest new names made from roots (Sanskrit, Arabic, Punjabi, Persian, Hebrew, Latin), each with its meaning and marked “New name”</label>
           <label class="check" id="fqDev"><input type="checkbox" id="fDev"> Also long devotional names from the sacred lists (Sahasranāma names of 5+ syllables)</label>
         </div>
       </div>
@@ -638,7 +639,7 @@ details.kbd .kb { font-size: 13.5px; }
           </div>
           <div class="fopts">
             <label class="check" id="fqNoMid"><input type="checkbox" id="fNoMid" checked> Also try without a middle name</label>
-            <label class="check" id="fqMidInit"><input type="checkbox" id="fMidInit" checked> No middle name given: also try a middle initial (Riya K Sharma) where it puts the full name on a master. Your notes: a middle letter can be added.</label>
+            <label class="check" id="fqMidInit"><input type="checkbox" id="fMidInit" checked> No middle name given: when a first name does not work with the surname alone, also try a middle initial (Riya K Sharma). Your notes: a middle letter can be added.</label>
             <label class="check" id="fqStageSur"><input type="checkbox" id="fStageSur"> Use the surname with this name too</label>
             <label class="check" id="fqGenSur"><input type="checkbox" id="fGenSur" checked> <span id="fGenSurLab">No surname given: suggest one that fits the numbers</span></label>
           </div>
@@ -683,7 +684,7 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="fbar fgo">
         <button class="btn primary" id="fGo" type="button">Find names</button>
         <label class="field" style="min-width:170px"><span class="lab">Sort by</span>
-          <select id="fSort"><option value="fit">Best overall: numbers and how well known</option><option value="used">Most used today</option><option value="short">Shortest first</option><option value="az">A to Z</option></select></label>
+          <select id="fSort"><option value="fit">Best overall: numbers and how well known</option><option value="score">Highest score (out of 100)</option><option value="used">Most used today</option><option value="short">Shortest first</option><option value="az">A to Z</option></select></label>
         <span class="grow"></span>
         <button class="btn" id="fShowStar" type="button">★ Shortlist</button>
         <button class="btn" id="fShowHidden" type="button">Hidden names</button>
@@ -4352,7 +4353,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 
   // the choices on the page (buttons), kept with the text boxes in localStorage
   const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["title", "z0", "init", "rep", "two", "coin", "invent", "leet", "rhyme", "mine"] };
-  const F_IDS = ["fSur", "fMid", "fNoMid", "fMidInit", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fGenre", "fOwn", "fSort"];
+  const F_IDS = ["fSur", "fMid", "fNoMid", "fMidInit", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fGenre", "fOwn", "fSort"];
   const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer, writer"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
     baby: "Personal names only: names people give children today in every community, plus classic and (if you pick it) traditional names. No surname tricks: the first name is the name.",
@@ -4490,7 +4491,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const f = FST.for, person = f !== "brand" && f !== "creator";
     $("fForNote").textContent = FOR_NOTE[f];
     $("fsPerson").hidden = !person; $("fsBrand").hidden = f !== "brand"; $("fsCreator").hidden = f !== "creator";
-    $("fqGenSur").hidden = f !== "stage" && f !== "gamer";
+    $("fqGenSur").hidden = f !== "stage" && f !== "gamer"; $("fqGen").hidden = f !== "baby" && f !== "stage";
     $("fGenSurLab").textContent = f === "gamer" ? "Also try a tag ending that fits the numbers (KaalX, VajraOP, GarudaYT)" : "No surname given: suggest a stage surname that fits the numbers (Rai, Kapoor, Sen …)";
     $("fqStyle").hidden = f !== "baby"; $("fqComm").hidden = f === "gamer"; $("fqReg").hidden = f !== "baby"; $("fqDev").hidden = f !== "baby";
     $("fsFamily").hidden = f === "brand" || f === "creator";
@@ -4667,6 +4668,198 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     return out.slice(0, max);
   }
 
+  // ---- the score out of 100: from your rules only (masters, compound verdicts, sound ratings, ✕, !).
+  // 45 + 1.3 × the raw score: a name with no ✕, good compounds and good sounds reaches 60+; both compounds exactly on
+  // masters add up to 21 more; each ✕ takes 13 away.
+  const score100 = (raw) => Math.max(0, Math.min(100, Math.round(45 + 1.3 * raw)));
+
+  // ---- new names made from roots: a root with its meaning + an ending with its sense, per tradition and gender.
+  // Only sayable ones, never a name already in the lists; each card says it is new and what it is made of.
+  // [root, meaning] and [ending, gender (M / F / U), how it reads: {r} is the root's meaning]
+  const GEN = {
+    h: {
+      roots: [["Ved", "the Vedas"], ["Dev", "the divine"], ["Hem", "gold"], ["Har", "Shiva"], ["Hari", "Vishnu"], ["Ish", "the Lord"], ["Gyan", "knowledge"],
+        ["Gun", "virtue"], ["Gir", "the mountain"], ["Garv", "pride"], ["Gaur", "radiance"], ["Hit", "welfare"], ["Hiran", "gold"], ["Hans", "the swan"],
+        ["Vir", "courage"], ["Vyom", "the sky"], ["Vasu", "wealth"], ["Vidh", "learning"], ["Vish", "the universe"], ["Yash", "fame"], ["Jay", "victory"],
+        ["Tej", "radiance"], ["Om", "the sacred sound"], ["Pran", "the breath of life"], ["Prem", "love"], ["Param", "the supreme"], ["Uday", "the rising sun"],
+        ["Nand", "joy"], ["Neel", "the blue sky"], ["Kirt", "fame"], ["Kav", "poetry"], ["Shiv", "Shiva"], ["Krish", "Krishna"], ["Raghu", "Rama's line"],
+        ["Rudr", "Rudra"], ["Shubh", "good fortune"], ["Siddh", "accomplishment"], ["Surya", "the sun"], ["Ratn", "the jewel"], ["Bhav", "feeling"],
+        ["Amar", "the immortal"], ["Anant", "the infinite"], ["Eka", "the one"], ["Indu", "the moon"], ["Urj", "energy"], ["Ojas", "vitality"],
+        ["Zen", "meditation"], ["Chandr", "the moon"], ["Divy", "the divine light"], ["Mohan", "Krishna"], ["Lok", "the world"], ["Saty", "truth"],
+        ["Dhruv", "the pole star"], ["Agam", "the scriptures"], ["Nidh", "treasure"], ["Ved", "the Vedas"], ["Vedh", "the Vedas"], ["Evan", "the gods' gift"]],
+      ends: [["ansh", "M", "part of {r}"], ["esh", "M", "lord of {r}"], ["an", "M", "{r}"], ["raj", "M", "king of {r}"], ["dev", "M", "god of {r}"],
+        ["vir", "M", "brave one of {r}"], ["ank", "M", "mark of {r}"], ["av", "M", "{r}"], ["it", "M", "{r} attained"], ["ul", "M", "{r}"],
+        ["ika", "F", "{r} (feminine)"], ["ita", "F", "{r} (feminine)"], ["anshi", "F", "part of {r}"], ["shree", "F", "the grace of {r}"], ["vi", "F", "{r}"],
+        ["ani", "F", "{r}"], ["ya", "F", "{r}"], ["ali", "F", "{r}"], ["isha", "F", "goddess of {r}"], ["iri", "F", "{r}"]],
+    },
+    m: {
+      roots: [["Zay", "growth"], ["Zuh", "brightness"], ["Zeh", "intelligence"], ["Ham", "praise"], ["Haf", "protection"], ["Rah", "mercy"], ["Nur", "light"],
+        ["Sab", "patience"], ["Sal", "peace"], ["Kar", "generosity"], ["Far", "joy"], ["Ihs", "excellence"], ["Am", "hope"], ["Ar", "the lion"],
+        ["Gul", "the rose"], ["Hus", "goodness"], ["Hid", "guidance"], ["Waf", "faithfulness"], ["Zak", "purity"], ["Naj", "the star"], ["Rus", "right guidance"],
+        ["Ehs", "excellence"], ["Haz", "good fortune"], ["Huz", "the deer"], ["Zar", "gold"], ["Sah", "the companion"], ["Mah", "the moon"], ["Ruh", "the soul"]],
+      ends: [["aan", "M", "{r}"], ["eer", "M", "{r}"], ["ir", "M", "{r}"], ["im", "M", "{r}"], ["ad", "M", "{r}"], ["eel", "M", "{r}"], ["an", "M", "{r}"],
+        ["a", "F", "{r} (feminine)"], ["ina", "F", "{r}"], ["iya", "F", "{r}"], ["een", "F", "{r}"], ["ira", "F", "{r}"], ["ish", "F", "{r}"], ["eela", "F", "{r}"]],
+    },
+    s: {
+      roots: [["Gur", "the Guru"], ["Har", "God"], ["Jas", "glory"], ["Man", "the mind"], ["Nav", "the new"], ["Prabh", "God"], ["Raj", "the kingdom"],
+        ["Ek", "the One"], ["Amr", "nectar"], ["Sukh", "peace"], ["Tej", "radiance"], ["Gun", "virtue"], ["Dil", "the heart"], ["Jap", "prayer"],
+        ["Hun", "grace"], ["Sim", "remembrance"], ["Ves", "the Lord"], ["Ehs", "grace"], ["Zor", "strength"], ["Nir", "the Formless"], ["Ser", "the Lord"]],
+      ends: [["preet", "U", "love of {r}"], ["jot", "U", "the light of {r}"], ["deep", "M", "the lamp of {r}"], ["leen", "F", "absorbed in {r}"],
+        ["meet", "U", "friend of {r}"], ["bir", "M", "brave one of {r}"], ["inder", "M", "lord of {r}"], ["noor", "F", "the light of {r}"],
+        ["kirat", "U", "praise of {r}"], ["want", "M", "blessed with {r}"], ["jeet", "M", "victory of {r}"], ["simran", "F", "remembrance of {r}"],
+        ["bani", "F", "the word of {r}"], ["rup", "U", "the form of {r}"], ["mehar", "U", "the grace of {r}"], ["raj", "M", "the rule of {r}"]],
+    },
+    c: {
+      roots: [["El", "God"], ["Ann", "grace"], ["Luc", "light"], ["Mar", "the sea"], ["Ev", "life"], ["Jo", "God's grace"], ["Clar", "brightness"],
+        ["Fel", "happiness"], ["Ver", "truth"], ["Ren", "rebirth"], ["Sol", "the sun"], ["Vic", "victory"], ["Hel", "light"], ["Zo", "life"],
+        ["Ir", "peace"], ["Gal", "joy"], ["Cel", "heaven"], ["Lor", "the laurel"], ["Hon", "honour"], ["Ser", "serenity"], ["Ger", "strength"]],
+      ends: [["ian", "M", "{r}"], ["iel", "M", "{r} of God"], ["an", "M", "{r}"], ["on", "M", "{r}"], ["as", "M", "{r}"], ["en", "M", "{r}"],
+        ["ina", "F", "{r}"], ["ia", "F", "{r}"], ["elle", "F", "{r}"], ["ene", "F", "{r}"], ["ita", "F", "{r}"], ["ora", "F", "{r}"]],
+    },
+    j: {
+      roots: [["Jin", "the Jina"], ["Vir", "Mahavira"], ["Arih", "the Arihant"], ["Rish", "Rishabha"], ["Nem", "Neminath"], ["Shrey", "the highest good"],
+        ["Pras", "serenity"], ["Ahim", "non-violence"], ["Hem", "gold"], ["Gun", "virtue"], ["Dhyan", "meditation"], ["Siddh", "liberation"], ["Vardh", "growth"],
+        ["Kev", "pure knowledge"], ["Gyan", "knowledge"], ["Ujas", "light"], ["Darsh", "insight"], ["Tirth", "the holy ford"], ["Hit", "welfare"], ["Vin", "humility"]],
+      ends: [["esh", "M", "lord of {r}"], ["ansh", "M", "part of {r}"], ["al", "M", "{r}"], ["an", "M", "{r}"], ["it", "M", "{r} attained"],
+        ["ika", "F", "{r} (feminine)"], ["i", "F", "{r}"], ["ita", "F", "{r}"], ["anshi", "F", "part of {r}"], ["ali", "F", "{r}"]],
+    },
+    b: {
+      roots: [["Bodh", "awakening"], ["Dham", "the Dharma"], ["Siddh", "fulfilment"], ["Anand", "joy"], ["Prajn", "wisdom"], ["Shant", "peace"], ["Ratn", "the jewel"],
+        ["Karun", "compassion"], ["Maitr", "loving kindness"], ["Sugat", "the Buddha"], ["Gaut", "Gautama"], ["Ved", "knowledge"], ["Hem", "gold"], ["Uppal", "the lotus"],
+        ["Ten", "the teaching"], ["Pem", "the lotus"], ["Dech", "bliss"], ["Zang", "excellence"], ["Nor", "the jewel"], ["Son", "merit"]],
+      ends: [["an", "M", "{r}"], ["esh", "M", "lord of {r}"], ["ay", "M", "{r}"], ["en", "U", "{r}"], ["zin", "U", "holder of {r}"], ["ika", "F", "{r} (feminine)"],
+        ["i", "F", "{r}"], ["a", "F", "{r}"], ["ma", "F", "{r}"], ["ita", "F", "{r}"]],
+    },
+    p: {
+      roots: [["Far", "glory"], ["Mehr", "kindness"], ["Zar", "gold"], ["Dar", "the possessor"], ["Kai", "the king"], ["Khurs", "the sun"], ["Jam", "the king"],
+        ["Ros", "the hero"], ["Ner", "strength"], ["Hom", "the sacred plant"], ["Zen", "life"], ["Vah", "goodness"], ["Ard", "truth"], ["Gul", "the rose"]],
+      ends: [["ad", "M", "{r}"], ["an", "M", "{r}"], ["ush", "M", "{r}"], ["ir", "M", "{r}"], ["oz", "M", "{r}"], ["naz", "F", "pride of {r}"], ["in", "F", "{r}"],
+        ["a", "F", "{r}"], ["ia", "F", "{r}"], ["ita", "F", "{r}"]],
+    },
+    e: {
+      roots: [["El", "God"], ["Ari", "the lion"], ["Ben", "the son"], ["Dan", "judgement"], ["Gil", "joy"], ["Lev", "the heart"], ["Tal", "dew"], ["Avi", "the father"],
+        ["Or", "light"], ["Shir", "song"], ["Hod", "splendour"], ["Ner", "the candle"], ["Zev", "the wolf"], ["Hil", "praise"]],
+      ends: [["iel", "M", "{r} of God"], ["an", "M", "{r}"], ["on", "M", "{r}"], ["i", "U", "my {r}"], ["it", "F", "{r}"], ["a", "F", "{r}"], ["ia", "F", "{r} of God"]],
+    },
+  };
+  GEN.i = GEN.h;   // other Indian: the Sanskrit roots
+  GEN.w = GEN.c;   // Western: the Latin and Greek roots
+  const GEN_SRC = { h: "Sanskrit", m: "Arabic", s: "Punjabi", c: "Latin / Greek", j: "Sanskrit (Jain)", b: "Pali / Tibetan", p: "Persian", e: "Hebrew", i: "Sanskrit", w: "Latin / Greek" };
+  function genJoin(root, end) {
+    const r = root.toLowerCase(), e = end.toLowerCase();
+    let w = /[aeiou]$/.test(r) && /^[aeiou]/.test(e) ? r.slice(0, -1) + e : r + e;
+    return cap(w);
+  }
+  // sound inventories for coined names (no fixed meaning): openings, a middle syllable, gendered endings
+  const COIN = {
+    h: { on: ["b", "bh", "ch", "d", "dh", "g", "h", "j", "k", "l", "m", "n", "p", "r", "s", "sh", "t", "v", "y", "z", "gl", "pr", "shr", ""], mid: ["", "v", "n", "r", "dh", "sh", "m", "y", "l", "k", "t", "s", "j"],
+      M: ["ansh", "esh", "an", "av", "it", "ay", "raj", "dev", "ik", "ar"], F: ["ika", "ita", "ini", "vi", "ya", "ani", "shi", "ra", "anshi", "ara", "ira", "isa"] },
+    m: { on: ["z", "h", "n", "r", "s", "f", "k", "b", "j", "m", "l", "t", "y", "sh", "gh", "kh", ""], mid: ["", "r", "h", "m", "n", "b", "y", "l", "s", "f", "k", "z"], M: ["aan", "eer", "im", "ad", "an", "iq", "ish", "ain", "id"], F: ["a", "ina", "iya", "een", "ira", "ila", "aara", "ish", "eena"] },
+    s: { on: ["g", "h", "j", "m", "n", "p", "r", "s", "t", "d", "k", "b", "v", "z", ""], mid: ["", "r", "n", "m", "v", "l", "k", "s", "j"], M: ["preet", "jot", "deep", "meet", "bir", "jeet", "inder", "want", "veer", "rup", "mehar", "raj", "dev"], F: ["preet", "jot", "leen", "meet", "noor", "kirat", "deep", "jeet", "simran", "bani", "rup", "mehar"] },
+    c: { on: ["b", "c", "d", "g", "h", "j", "l", "m", "n", "r", "s", "t", "v", "z", "gl", "cl", "p", "f", "k", "y", "br", "fl", ""], mid: ["", "l", "r", "n", "v", "s", "m", "d", "t"], M: ["ian", "iel", "an", "on", "en", "as", "ius", "el", "ar", "ias"], F: ["ina", "ia", "elle", "ene", "ora", "a", "ela", "ana", "ice", "ette", "ara", "isa", "ira", "aria"] },
+    p: { on: ["d", "f", "h", "j", "k", "m", "n", "r", "s", "v", "z", "kh", "b", "g", "t", "sh", "y", "p", ""], mid: ["", "r", "h", "sh", "z", "m", "n", "v", "d"], M: ["ad", "ush", "an", "oz", "ir", "ang", "esh", "ab", "am", "ar"], F: ["naz", "in", "ia", "a", "ita", "eh", "ara", "ira", "ana", "isa"] },
+    e: { on: ["d", "g", "h", "l", "m", "n", "r", "s", "t", "v", "z", "sh", "b", "y", "k", "p", "ch", ""], mid: ["", "l", "r", "n", "v", "m", "d", "t", "s"], M: ["iel", "an", "on", "i", "ir", "el", "or", "av", "am", "ai", "ari"], F: ["it", "a", "ia", "ah", "ella", "iya", "al", "ava", "ira", "ara"] },
+  };
+  COIN.j = COIN.h; COIN.b = COIN.h; COIN.i = COIN.h; COIN.w = COIN.c;
+  function coinNames(comms, gender, ok, cap0) {
+    const out = [], seen = new Set();
+    comms.forEach((cm) => {
+      const C = COIN[cm]; if (!C) return;
+      const list = [];
+      (gender ? [gender] : ["M", "F"]).forEach((g) => C.on.forEach((on) => "aeiou".split("").forEach((v) => C.mid.forEach((mid) => C[g].forEach((end) => {
+        let w = on + v + mid;
+        w = /[aeiou]$/.test(w) && /^[aeiou]/.test(end) ? w.slice(0, -1) + end : w + end;
+        if (w.length < 4 || w.length > 9 || seen.has(w + g) || RUDE.test(w) || !smooth(w) || /(.)\1\1/.test(w) || /[aeiou]{3}/.test(w) || /(.)\1/.test(w.slice(0, 6))) return;
+        seen.add(w + g);
+        list.push({ w: cap(w), g, comm: cm, mean: "", parts: "coined" });
+      })))));
+      // the openings that suit this date of birth, a spread of them (not 300 names from one opening)
+      out.push(...list.filter((n) => ok(n.w)));
+    });
+    return out;
+  }
+  // a quick look at a new word before the full checks: your pair ratings, its compound verdict, and the best
+  // full-name compound verdict over the surnames given
+  function quickEst(w, tails) {
+    const fc = sumChald(w);
+    let best = tails && tails.length ? -9 : 0;
+    (tails || []).forEach((t) => { if (!t.init) best = Math.max(best, cpScore(fc + t.c) + (t.t ? soundScore(w + " " + t.t) - soundScore(t.t) - soundScore(w) : 0)); });
+    // rules that would be a ✕ anyway: a compound on 4 or 8, and letter counts the first name sets off with the surname
+    const r1 = reduce1(fc), plain = (tails || []).filter((t) => !t.init && t.t);
+    let pen = r1 === 4 || r1 === 8 ? -30 : 0;
+    if (plain.length) {
+      const cnt = (str, re) => (str.toUpperCase().match(re) || []).length;
+      const worst = Math.max(...plain.map((t) => {
+        const all = w + t.t, rd = reduce1(fc + t.c);
+        let p = rd === 4 || rd === 8 ? -12 : 0;
+        if (cnt(all, /E/g) >= 3 && cnt(t.t, /E/g) < 3) p -= 30;
+        if (cnt(all, /[DMT]/g) > 2 && cnt(t.t, /[DMT]/g) <= 2) p -= 30;
+        if (cnt(all, /N/g) >= 2 && cnt(t.t, /N/g) < 2) p -= 30;
+        return p;
+      }));
+      pen += worst;
+    }
+    return soundScore(w) + cpScore(fc) + best + pen;
+  }
+  // the best few of a big set of new words, a spread of openings (no more than 6 from one opening)
+  function bestOf(list, tails, n) {
+    const per = {}, out = [];
+    // a spread of openings, but on a strict date of birth (few openings allowed) more from each
+    const nOpen = new Set(list.map((x) => x.w.slice(0, 2).toLowerCase() + x.g)).size || 1, capO = Math.max(6, Math.ceil(n / nOpen));
+    list.map((x) => Object.assign(x, { q: quickEst(x.w, tails) })).sort((a, b) => b.q - a.q).forEach((x) => {
+      const k = x.w.slice(0, 2).toLowerCase() + x.g;
+      if (out.length >= n || (per[k] || 0) >= capO) return;
+      per[k] = (per[k] || 0) + 1; out.push(x);
+    });
+    return out;
+  }
+  // coined names by a beam search: openings that pass the start checks, grown a syllable at a time keeping the
+  // best-sounding (your pair ratings), then each tradition's endings, kept by a quick look at numbers and sounds
+  function coinBeam(cm, gender, ok, tails, n) {
+    const C = COIN[cm]; if (!C) return [];
+    // no stutter: a syllable said twice (Glararav, Vevuvbir, Zezara) is not a name
+    const fine = (w) => !RUDE.test(w) && smooth(w) && !/(.{2})\1/.test(w) && !/([^aeiou])[aeiou]\1/.test(w.slice(0, 5)) && !/(.)\1\1/.test(w) && !/[aeiou]{3}/.test(w) && !/(.)\1/.test(w.slice(0, 6)) && !/[^aeiouy]{3}/.test(w.replace(/(sh|th|dh|bh|kh|gh|ch|zh)/g, "C"));
+    const pick = (arr, k, key) => { const seen = new Set(), out = []; arr.sort((a, b) => b.q - a.q).forEach((x) => { const kk = key(x.w); if (out.length < k && !seen.has(kk + x.w)) { seen.add(kk + x.w); out.push(x); } }); return out; };
+    let stems = [];
+    C.on.forEach((on) => "aeiou".split("").forEach((v) => C.mid.forEach((mid) => {
+      const w = on + v + mid; if (w.length < 2 || !fine(w) || !ok(cap(w) + "an")) return;
+      stems.push({ w, q: soundScore(w) });
+    })));
+    stems = pick(stems, 110, (w) => w.slice(0, 2));
+    const grown = [];
+    stems.forEach((st) => "aeiou".split("").forEach((v2) => C.mid.filter(Boolean).forEach((m2) => {
+      const w = st.w + v2 + m2; if (w.length > 7 || !fine(w)) return;
+      grown.push({ w, q: soundScore(w) });
+    })));
+    const bases = stems.concat(pick(grown, 320, (w) => w.slice(0, 3)));
+    const out = [], seen = new Set();
+    (gender ? [gender] : ["M", "F"]).forEach((g) => bases.forEach((b) => C[g].forEach((end) => {
+      let w = /[aeiou]$/.test(b.w) && /^[aeiou]/.test(end) ? b.w.slice(0, -1) + end : b.w + end;
+      if (w.length < 4 || w.length > 10 || seen.has(w + g) || !fine(w)) return;
+      seen.add(w + g);
+      out.push({ w: cap(w), g, comm: cm, mean: "", parts: "coined" });
+    })));
+    return bestOf(out.filter((x) => ok(x.w)), tails, n);
+  }
+  function genNames(comms, gender) {
+    const out = [], seen = new Set();
+    comms.forEach((cm) => {
+      const G = GEN[cm]; if (!G) return;
+      G.roots.forEach(([root, rm]) => G.ends.forEach(([end, g, how]) => {
+        if (gender && g !== "U" && g !== gender) return;
+        const w = genJoin(root, end), low = w.toLowerCase();
+        const gs = g === "U" ? (gender ? [gender] : ["M", "F"]) : [g];
+        gs.forEach((gg) => {
+          const key = low + "|" + gg;
+          if (seen.has(key) || w.length < 4 || w.length > 10 || RUDE.test(low) || !smooth(low) || /(.)\1\1/.test(low) || /[aeiou]{3}/.test(low)) return;
+          seen.add(key);
+          out.push({ w, g: gg, comm: cm, mean: how.replace("{r}", rm), parts: root + " + " + end });
+        });
+      }));
+    });
+    return out;
+  }
+
   // ---- what to look at: one item per card
   function collectItems(c) {
     const f = FST.for, items = [];
@@ -4710,6 +4903,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       own.forEach((o) => more.forEach((e) => push(o + " " + e, "Your word + a common business ending")));
       words.forEach((w) => more.forEach((e) => { if (w.toLowerCase() !== e.toLowerCase()) push(w + " " + e, "Word from " + lab.toLowerCase() + " + a common ending"); }));
       words.forEach((w) => words.forEach((w2) => { if (w !== w2) push(w + " " + w2, "Two words from " + lab.toLowerCase()); }));
+      c.startMemo = c.startMemo || new Map();
+      const inv = inventWords(words, 1600, "brand|" + lab, null, (w) => startClean(w, c));
+      const endTails = (ends.length ? ends : BRAND_ENDS).map((e) => ({ t: e, c: sumChald(e) }));
+      bestOf(inv.map((w) => ({ w, g: "" })), endTails, 120).forEach((n) => {
+        ends.slice(0, 6).concat(BRAND_ENDS.slice(0, 4)).forEach((e) => push(n.w + " " + e, "Invented word that suits this date of birth + an ending used in " + lab.toLowerCase()));
+        push(n.w, "Invented word that suits this date of birth");
+      });
       return items;
     }
     if (f === "creator") {
@@ -4762,7 +4962,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const pool = FD.dir.filter((x) => {
       const cats = effCats(x);
       if (!(cats.includes(want) || (f === "baby" && c.dev && cats.includes("D")))) return false;
-      if (FST.gender && x.g !== FST.gender) return false;
+      if (FST.gender && x.g !== FST.gender && f !== "gamer") return false;
       if (f === "baby" && !cats.includes("P") && !c.dev) return false;
       if (f === "baby" && FST.style.length && !FST.style.includes(x.style) && !(cats.includes("D") && c.dev && !cats.includes("P"))) return false;
       if (f !== "gamer" && FST.comm.length && ![...x.comm].some((k) => FST.comm.includes(k))) return false;
@@ -4786,7 +4986,47 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (!ok.length) return;
       items.push({ kind: "name", key: x.key, name: x.name, x, mean: x.mean, use: x.use, syl: x.syl, sp: ok, allSp: sp });
     });
+    // new names from roots, after the real ones; never a spelling the lists already hold
+    if ((f === "baby" || f === "stage") && $("fGen").checked && !FST.reg.length && (!FST.style.length || FST.style.includes("m"))) {
+      const known = new Set(FD.dir.flatMap((x) => x.sp.map((s) => s.toLowerCase())));
+      const comms = FST.comm.length ? FST.comm : ["h", "m", "s", "c", "j", "b", "p", "e"];
+      c.startMemo = c.startMemo || new Map();
+      const startOk = (w) => startClean(w, c);
+      const made = genNames(comms, FST.gender);
+      const coined = [];
+      comms.forEach((cm) => coined.push(...coinBeam(cm, FST.gender, startOk, c.tails, comms.length > 2 ? 90 : 420)));
+      made.concat(coined).forEach((n) => {
+        const low = n.w.toLowerCase();
+        if (known.has(low) || taken.has(n.w.toUpperCase() + n.g) || !okSpell(n.w)) return;
+        const syl = (low.match(/[aeiouy]+/g) || []).length;
+        if (syl > maxSyl) return;
+        if (meanSet.length && !meanSet.some((m) => MEAN_RX[m].test(n.mean))) return;
+        const key = "gen|" + low + "|" + n.g;
+        if (OV.hide[key] && !c.showHidden) return;
+        taken.add(n.w.toUpperCase() + n.g);
+        const coined = n.parts === "coined";
+        const x = { name: n.w, sp: [n.w], g: n.g, comm: n.comm, style: "m", cats: "PS", syl, mean: n.mean, coin: coined,
+          src: coined ? "Coined from sounds that suit this date of birth (" + GEN_SRC[n.comm] + " style, no fixed meaning)" : "New name: " + GEN_SRC[n.comm] + " " + n.parts,
+          use: 0, grp: "", sacred: "", iast: "", cur: false, reg: "", key, gen: true };
+        items.push({ kind: "name", key, name: n.w, x, mean: n.mean, use: 0, syl, sp: [n.w], allSp: [n.w], noAdj: true });
+      });
+    }
     if (f === "gamer") {
+      c.startMemo = c.startMemo || new Map();
+      const FIERCE = ["x", "rax", "zor", "vex", "rion", "dra", "kor", "zar", "nix", "tor", "rok", "vyr", "gon", "rix", "lith"];
+      const raw = [];
+      ["b", "d", "g", "h", "k", "n", "r", "s", "t", "v", "z", "dr", "gr", "kr", "vr", "zh", "sh", ""].forEach((on) => "aeiou".split("").forEach((v) => ["", "r", "n", "k", "l", "z", "v"].forEach((mid) => FIERCE.forEach((e) => {
+        const w = on + v + mid + e;
+        if (w.length < 4 || w.length > 9 || RUDE.test(w) || /(.)\1\1/.test(w) || /[aeiou]{3}/.test(w) || /[^aeiou]{3}/.test(w.replace(/(sh|th|zh)/g, "C"))) return;
+        raw.push({ w: cap(w), g: "M" });
+      }))));
+      const knownT = new Set(FD.dir.flatMap((x) => x.sp.map((s) => s.toLowerCase())));
+      bestOf(raw.filter((n) => !knownT.has(n.w.toLowerCase()) && okSpell(n.w) && startClean(n.w, c)), c.tails, 280).forEach((n) => {
+        const key = "tag|" + n.w.toLowerCase();
+        if (taken.has(n.w.toUpperCase() + (FST.gender || "M")) || (OV.hide[key] && !c.showHidden)) return;
+        taken.add(n.w.toUpperCase() + (FST.gender || "M"));
+        items.push({ kind: "tag", key, name: n.w, mean: "Coined gamer tag: a strong-sounding made-up word", use: 0, syl: (n.w.toLowerCase().match(/[aeiouy]+/g) || []).length, sp: [n.w], noAdj: true });
+      });
       // ready gamer-tag ideas from the business list (Phantom, Reaper, Gandiva …)
       (FD.brands || []).forEach((cat) => cat.s.forEach((s) => {
         if (!/^Gamer tag/.test(s[0])) return;
@@ -4809,17 +5049,23 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (c.needFirst && !hf.lvl) { r.why = "first name " + fc + " is not on a master"; r.r = "master"; return r; }
     const g1 = candidateChecks(s, c.base, c.dob), t1 = tallyOf(g1); r.checked++;
     if (t1.bad && !c.showFlags) { r.why = firstBad(g1); r.r = "flag"; return r; }
-    tails.forEach((tl) => {
+    const one = (tl) => {
       const full = tl.t ? s + (tl.j === undefined ? " " : tl.j) + tl.t : s, fullC = fc + tl.c, hF = masterHits(fullC, c.mastL, c.exact);
       if (!c.needOn(hf, hF)) { if (!r.why) { r.why = "full name " + full + " = " + fullC + " is not on a master"; r.r = "master"; } return; }
       if (!c.repeatOk(hf, hF)) { if (!r.why) { r.why = "first and full name are not on " + (c.repeat === "yes" ? "the same" : "different") + " masters"; r.r = "repeat"; } return; }
       const gs = tl.t ? candidateChecks(full, c.base, c.dob) : g1, t = tallyOf(gs); r.checked++;
       if (t.bad && !c.showFlags) { if (!r.why) { r.why = firstBad(gs); r.r = "flag"; } return; }
-      const sc = soundScore(full);
-      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc - 10 * t.bad - 1.5 * t.warn - (tl.init ? 2 : 0);
-      r.fits.push({ full, fullC, hF, t, sc, score, same: hf.ms.filter((m) => hF.ms.includes(m)) });
-    });
-    r.fits.sort((a, b) => b.score - a.score);
+      // the surname's own pairs are the same for every suggestion: not counted, like its ✕ and !
+      const sc = soundScore(full) - (tl.sfix || 0);
+      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc - 10 * t.bad - 1.5 * t.warn;
+      // a middle initial is allowed by your notes, so the score doesn't charge for it; plain names still rank first
+      r.fits.push({ full, fullC, hF, t, sc, score, init: !!tl.init, same: hf.ms.filter((m) => hF.ms.includes(m)) });
+    };
+    // a middle initial is tried only when the plain full names don't work (a surname alone can put every full name on 4 or 8)
+    tails.forEach((tl) => { if (!tl.init) one(tl); });
+    // … or score under 60 out of 100: a middle letter can lift the full-name compound (your notes allow one)
+    if (!r.fits.length || Math.max(...r.fits.map((f) => f.score)) < 11.5) tails.forEach((tl) => { if (tl.init) one(tl); });
+    r.fits.sort((a, b) => (b.score - 2 * b.init) - (a.score - 2 * a.init));
     r.best = r.fits[0] || null;
     return r;
   }
@@ -4849,11 +5095,11 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const mids = f === "baby" ? listOf($("fMid").value) : [];
     const midOpts = mids.length ? ($("fNoMid").checked ? [""].concat(mids) : mids) : [""];
     const tails = [];
-    if (f !== "brand") midOpts.forEach((m) => (surs.length ? surs : [""]).forEach((s) => { const t = [m, s].filter(Boolean).join(" "); tails.push({ t, c: sumChald(t) }); }));
+    if (f !== "brand") midOpts.forEach((m) => (surs.length ? surs : [""]).forEach((s) => { const t = [m, s].filter(Boolean).join(" "); tails.push({ t, c: sumChald(t), sfix: s ? soundScore(s) : 0 }); }));
     // a surname alone can make "first and full name on a master" impossible (S adds 3: a first name on 5 puts the
     // full name on 8). With no middle name given, a middle initial can bridge it; it ranks below the plain full name.
-    if (f === "baby" && !mids.length && surs.length && $("fMidInit").checked && mastL.length && (mode === "both" || mode === "full"))
-      "ABCDEFGHIJKLMNOPRSTUVWY".split("").forEach((L) => surs.forEach((s) => tails.push({ t: L + " " + s, c: CHALDEAN[L] + sumChald(s), init: true })));
+    if (f === "baby" && !mids.length && surs.length && $("fMidInit").checked)
+      "ABCDEFGHIJKLMNOPRSTUVWY".split("").forEach((L) => surs.forEach((s) => tails.push({ t: L + " " + s, c: CHALDEAN[L] + sumChald(s), init: true, sfix: soundScore(s) })));
     const c = {
       base, dob, mastF, mastL, mode, repeat, tails, exact: $("fExact").checked, showFlags: $("fFlags").checked || !!opt.forced,
       genPool, genJoin, starts: f === "brand" || f === "creator" ? [] : ($("fStart").value.toUpperCase().match(/[A-Z]/g) || []), qs: f === "brand" || f === "creator" ? [] : splitParts($("fQ").value), nots: f === "brand" || f === "creator" ? [] : splitParts($("fNot").value),
@@ -4891,7 +5137,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         const it = items[i++];
         if (it.cands && !it.sp) { it.sp = rankHandles(it.cands, it.how, c, it.pool); if (!it.sp.length) continue; }
         const own = it.sp.slice(0, it.kind === "creator" ? 12 : 8);
-        const adj = c.adjust ? adjustments(own, it, it.kind === "brand" ? 4 : 8).filter((s) => !c.starts.length || c.starts.includes(s[0].toUpperCase())) : [];
+        const adj = c.adjust && !it.noAdj ? adjustments(own, it, it.kind === "brand" ? 4 : 8).filter((s) => !c.starts.length || c.starts.includes(s[0].toUpperCase())) : [];
         const gp = it.pool || (it.kind !== "brand" ? c.genPool : null), gj = it.pool ? it.join : c.genJoin;
         const tl = it.kind === "brand" ? it.rests.map((t) => ({ t, c: sumChald(t) })) : tails;
         const tlOf = (s) => gp ? pickTails(sumChald(s), gp, 6, c, gj) : tl;
@@ -4916,7 +5162,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         // every name shown passes the checks, so beyond its numbers a name that families know and like comes first:
         // on the hand-made lists, used by many people in India, modern, with a meaning, two or three syllables
         const longEnd = best.adj && /aa$/i.test(best.s) && !/aa$/i.test(it.sp ? it.sp[0] : "");
-        const fit = 0.8 * best.best.score + (best.adj ? -4 : 0) + (longEnd ? -3 : 0) - 1.5 * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0);
+        const fit = 0.8 * best.best.score - (best.best.init ? 2 : 0) + (best.adj ? -4 : 0) + (longEnd ? -3 : 0) - 1.5 * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0);
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
       }
       prog.firstElementChild.style.width = (items.length ? Math.round(i / items.length * 100) : 100) + "%";
@@ -4962,7 +5208,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   function nameQuality(x, pop) {
     if (!x) return 0;
     const syl = x.syl || 2;
-    return (x.cur ? 5 : 0) + 1.6 * Math.min(pop, 5) + ({ m: 2, c: 0, t: -3 }[x.style] || 0) + (x.mean ? 1.5 : -2)
+    return (x.gen ? -2 : 0) + (x.cur ? 5 : 0) + 1.6 * Math.min(pop, 5) + ({ m: 2, c: 0, t: -3 }[x.style] || 0) + (x.mean ? 1.5 : -2)
       + (syl === 1 ? -0.5 : syl === 4 ? -2 : syl >= 5 ? -4 : 0);
   }
   function fSort() {
@@ -4972,6 +5218,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       used: (a, b) => b.it.use - a.it.use || b.fit - a.fit,
       short: (a, b) => a.it.syl - b.it.syl || a.best.s.length - b.best.s.length || b.fit - a.fit,
       az: (a, b) => a.it.name.localeCompare(b.it.name),
+      score: (a, b) => b.best.best.score - a.best.best.score || b.fit - a.fit,
     }[k] || ((a, b) => b.fit - a.fit);
     fRes.sort(cmp);
   }
@@ -5045,6 +5292,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (b.full !== cur.s) v.appendChild(fCompoundPill(it.kind === "brand" ? "Whole name" : cre ? "With second name" : "Full name", b.fullC, b.hF, fCtx.mastL));
       if (b.same.length) v.appendChild(el("span", "mbadge", "same master " + b.same.join(", ")));
       v.append(vdPill(b.sc < 0 ? "bad" : b.sc > 0 ? "good" : "ok", "Sound " + (b.sc > 0 ? "+" : "") + b.sc), vdPill(b.t.bad ? "bad" : b.t.warn ? "warn" : "good", b.t.bad + " ✕ · " + b.t.warn + " !"));
+      const s100 = score100(b.score), sp = el("span", "cxscore", "Score " + s100 + "/100"); sp.title = "From your rules only: masters, compound verdicts, sound ratings, ✕ and !. 60 or more is a strong name."; v.appendChild(sp);
       bestBox.appendChild(v);
       if (cur.fits.length > 1) bestBox.appendChild(el("div", "fmeta", "Also fits: " + cur.fits.slice(1, 6).map((ft) => ft.full + " = " + ft.fullC + (ft.hF.lvl === 2 ? " (on master)" : ft.hF.lvl ? " (master digit)" : "") + (ft.t.warn ? ", " + ft.t.warn + " !" : "")).join(" · ") + (cur.fits.length > 6 ? " · +" + (cur.fits.length - 6) + " more" : "")));
       if (cur.adj) bestBox.appendChild(el("div", "fmeta", "A small spelling change of " + it.name + ", same name and meaning."));
@@ -5803,10 +6051,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       // one finder run for a person: { name, dob, gender, style, syl, comm, reg, sur, mid, masters, mastF, mastL, match, adjust }
       async run(o) {
         nameIn.value = o.name || ""; dobIn.value = o.dob; masterIn.value = o.masters || "";
-        FST.for = "baby"; FST.gender = o.gender || ""; FST.style = o.style || ["m", "c"]; FST.syl = String(o.syl || "3");
+        FST.for = o.for || "baby"; FST.gender = o.gender || ""; FST.style = o.style || ["m", "c"]; FST.syl = String(o.syl || "3");
+        if (FST.for === "creator") { FST.theme = o.theme || ["gaming"]; FST.pat = ["title", "z0", "init", "rep", "two", "coin", "invent", "leet", "rhyme", "mine"]; }
+        if (FST.for === "brand") { await loadFinder(); const opts = [...$("fGenre").options].filter((x) => x.value); $("fGenre").value = (opts[o.genre || 0] || opts[0]).value; }
         FST.comm = o.comm || []; FST.reg = o.reg || []; FST.mean = o.mean || [];
         const v = { fSur: o.sur || "", fMid: o.mid || "", fMastF: o.mastF || "", fMastL: o.mastL || "", fStart: "", fQ: "", fNot: "", fMatch: o.match || "both" };
         Object.entries(v).forEach(([id, val]) => { if ($(id)) $(id).value = val; });
+        $("fGen").checked = o.gen !== false; $("fStageSur").checked = false;
         $("fAdjust").checked = o.adjust !== false; $("fFlags").checked = false; $("fExact").checked = !!o.exact; $("fDev").checked = false;
         $("fRepeat").value = "either"; $("fSort").value = "fit";
         await loadFinder();
@@ -5820,7 +6071,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         return { ms, forced, runs: fRun - runAt + 1, info: $("fInfo").textContent, M: P.M, B: P.B, items: st ? st.names : 0, drop: st ? st.drop : null,
           why: st ? Object.entries(st.why).sort((a, b) => b[1] - a[1]).slice(0, 12) : [],
           res: fRes.map((r) => { const x = r.it.x || {}; const b = r.best;
-            return { name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
+            return { s100: score100(b.best.score), gen: !!x.gen, name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
               fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc }; }) };
       },
     };

@@ -5732,21 +5732,20 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   // a middle letter for the best spellings that miss the target (Mandeep K Grewal): tried after the search, on the top 40 only
   function cxWithInitials(all, k) {
     if (!k.initTails || !k.initTails.length) return [];
-    const tl = k.tails.concat(k.initTails);
-    return all.filter((v) => !v.reach).sort((a, b) => cxRank(b) - cxRank(a)).slice(0, 40)
-      .map((v) => Object.assign({}, cxEval(v.low, k, tl), { edits: (v.edits || []).concat([{ lab: "middle letter added", tier: 1 }]), cost: (v.cost || 0) + 1 }))
-      .filter((v) => v.reach);
+    const best = all.filter((v) => !v.reach).sort((a, b) => cxRank(b) - cxRank(a));
+    const one = (v, tl) => Object.assign({}, cxEval(v.low, k, tl), { edits: (v.edits || []).concat([{ lab: "middle letter added", tier: 1 }]), cost: (v.cost || 0) + 1 });
+    return best.slice(0, 40).map((v) => one(v, k.initTails)).concat(best.slice(0, 6).flatMap((v) => k.initTails.map((t) => one(v, [t]))));
   }
   // when no spelling reaches the target: the same digit, the closest, other good compounds (no ✕ first)
   function cxAlt(all, k, skip) {
     const t = k.tL[0], seen = new Set(skip || []), uniq = all.filter((v) => v && v.full && !seen.has(v.full) && (seen.add(v.full), true));
     const okFirst = (a, b) => (a.bad - b.bad) || (cxRank(b) - cxRank(a));
     const fc = (v) => v.b.fullC;
-    const digit = t ? uniq.filter((v) => fc(v) !== t && reduce1(fc(v)) === reduce1(t)).sort(okFirst).slice(0, 5) : [];
+    const digit = t ? uniq.filter((v) => fc(v) !== t && reduce1(fc(v)) === reduce1(t)).sort(okFirst).slice(0, 10) : [];
     const inD = new Set(digit.map((v) => v.full));
-    const close = t ? uniq.filter((v) => fc(v) !== t && !inD.has(v.full)).sort((a, b) => (a.bad - b.bad) || Math.abs(fc(a) - t) - Math.abs(fc(b) - t) || cxRank(b) - cxRank(a)).slice(0, 5) : [];
+    const close = t ? uniq.filter((v) => fc(v) !== t && !inD.has(v.full)).sort((a, b) => (a.bad - b.bad) || Math.abs(fc(a) - t) - Math.abs(fc(b) - t) || cxRank(b) - cxRank(a)).slice(0, 10) : [];
     close.forEach((v) => inD.add(v.full));
-    const good = uniq.filter((v) => !inD.has(v.full) && cpInfo(fc(v)) && cpInfo(fc(v)).v === "good" && fc(v) !== t).sort(okFirst).slice(0, 5);
+    const good = uniq.filter((v) => !inD.has(v.full) && cpInfo(fc(v)) && cpInfo(fc(v)).v === "good" && fc(v) !== t).sort(okFirst).slice(0, 10);
     return { digit, close, good };
   }
   const cxRank = (v) => v.score - 1.2 * (v.cost || 0) + (v.tb || 0);
@@ -5845,37 +5844,78 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   async function cxSimilar(k, o, run, prog, origV) {
     try { await loadFinder(); } catch (e) { return { err: "The name lists did not load, so no similar names can be suggested." }; }
     if (run !== cxRunN) return null;
-    // at least four sounds in a row (three for a short name): “ika” alone would match half the lists
-    const ko = skey(k.word), need = ko.length <= 5 ? 3 : Math.max(4, Math.ceil(ko.length * 0.5));
-    const g = o.g, cands = [];
+    // Your two rules for a similar name: (1) its starting letters must suit the person, (2) some of the old name's sound stays.
+    // The sound kept: a run of three sounds (Tayappa → Ayyappa keeps “ayapa”), or the same opening syllable, or the same ending,
+    // with enough of the whole name in common (Laalpianmawia shares “pian” but is another name).
+    const ko = skey(k.word), g = o.g, cands = [], kmap = new Map();
+    if (!k.startMemo) k.startMemo = new Map();
+    const startOk = (w) => startClean(w, k);
+    const open0 = (ko.match(/^[^aeiou]*[aeiou]+/) || [""])[0], end0 = ko.length >= 4 ? ko.slice(-3) : "";
+    const lcs = (a, b) => { const L = new Array(b.length + 1).fill(0); for (let i = 0; i < a.length; i++) { let prev = 0; for (let j = 0; j < b.length; j++) { const t = L[j + 1]; L[j + 1] = a[i] === b[j] ? prev + 1 : Math.max(L[j + 1], L[j]); prev = t; } } return L[b.length]; };
+    const kept = (kx) => {
+      if (Math.abs(kx.length - ko.length) > 4) return null;
+      const m = commonRun(ko, kx), l = lcs(ko, kx), whole = l / Math.max(ko.length, kx.length);
+      const sameOpen = open0.length >= 2 && kx.startsWith(open0), sameEnd = !!end0 && kx.endsWith(end0);
+      // a short name may keep just its ending: Priya → Riya, Siya, Diya
+      const sameEnd2 = ko.length <= 5 && kx.length <= 6 && ko.length >= 3 && kx.endsWith(ko.slice(-2)) && isV(ko[ko.length - 1]);
+      const ok = (m.n >= 3 && whole >= 0.45) || (sameOpen && whole >= 0.4) || (sameEnd && whole >= 0.45) || (sameEnd2 && whole >= 0.5);
+      // a looser match, only to fill the list: two sounds in common and half the name
+      if (!ok) return m.n >= 2 && whole >= 0.5 ? { sim: whole - 0.25, part: ko.slice(m.at, m.at + m.n), loose: true } : null;
+      const part = m.n >= 3 ? ko.slice(m.at, m.at + m.n) : sameOpen ? open0 : sameEnd ? end0 : sameEnd2 ? ko.slice(-2) : ko.slice(m.at, m.at + m.n);
+      return { sim: whole + (sameOpen ? 0.08 : 0) + (sameEnd ? 0.05 : 0) + 0.04 * Math.max(0, m.n - 3), part };
+    };
     FD.dir.forEach((x) => {
       if (!effCats(x).includes("P") || (g && x.g !== g)) return;
       // names from the rolls alone that few people have (Enjmohan, 231 people) are left out of the suggestions
       if (!x.cur && !x.mean && (x.use || 0) < 1000) return;
       if (!x._k) x._k = x.sp.map(skey);
+      x._k.forEach((kx, i) => { if (!kmap.has(kx)) kmap.set(kx, { x, sp: x.sp[i] }); });
       if (x._k.includes(ko)) return;
       let best = null;
-      x._k.forEach((kx, i) => { const m = commonRun(ko, kx); if (m.n >= need && cxPlaced(ko, kx, m) && (!best || m.n > best.n)) best = { n: m.n, at: m.at, kx, i }; });
+      x._k.forEach((kx, i) => { const q = kept(kx); if (q && (!best || q.sim > best.sim)) best = Object.assign(q, { i }); });
       if (!best) return;
-      const sim = best.n / Math.max(ko.length, best.kx.length);
-      if (sim < 0.45) return;   // Laalpianmawia shares “pian” but is another name
-      cands.push({ x, sim, part: ko.slice(best.at, best.at + best.n), sps: x.sp.filter((sp, i) => { const m = commonRun(ko, x._k[i]); return m.n >= need && cxPlaced(ko, x._k[i], m); }).slice(0, 3) });
+      // the person's own community first (a Sikh boy is not offered Andrew)
+      const cm = o.comm && x.comm && x.comm.length ? ([...x.comm].includes(o.comm) ? 0.12 : -0.15) : 0;
+      cands.push({ x, sim: best.sim + cm, part: best.part, loose: !!best.loose, sps: x.sp.filter((sp, i) => kept(x._k[i])).slice(0, 4) });
     });
     // one card per spelling group: a name for both genders counts once
     const seenK = new Set();
     const pool = cands.sort((a, b) => b.sim - a.sim || (b.x.cur - a.x.cur) || b.x.use - a.x.use)
-      .filter((c) => { const kk = c.x._k[0]; if (seenK.has(kk)) return false; seenK.add(kk); return true; }).slice(0, 450);
+      .filter((c) => { const kk = c.x._k[0]; if (seenK.has(kk)) return false; seenK.add(kk); c.sps = c.sps.filter(startOk); return c.sps.length > 0; }).slice(0, 450);
     const known = new Set(FD.dir.flatMap((x) => x._k || []));
+    // keep the old ending, give it a start that suits the date of birth: Sheheer → Zoheer, Mandeep → Pradeep, Sudeep, Kuldeep
+    const inPool = new Set(pool.map((c) => c.x));
+    const w0 = k.word.toLowerCase().replace(/[^a-z]/g, ""), m1 = w0.match(/^[^aeiou]*[aeiou]+/), tailsR = [];
+    if (m1) {
+      const t1 = w0.slice(m1[0].length);
+      if (t1.length >= 2) tailsR.push(t1);
+      const t2 = t1.replace(/^[^aeiou]/, "");
+      if (t2 !== t1 && t2.length >= 3 && !isV(t2[0])) tailsR.push(t2);
+      tailsR.slice().forEach((t) => { if (/ee|oo|aa/.test(t)) { tailsR.push(t.replace(/ee/g, "i").replace(/oo/g, "u").replace(/aa/g, "a")); tailsR.push(t.replace(/ee/g, "ei").replace(/oo/g, "ou").replace(/aa/g, "a")); } });
+    }
+    const C1 = "b bh ch d dh g h j k kh l m n p pr r s sh sr t v y z kr gr tr".split(" "), V1 = ["a", "aa", "e", "i", "o", "u", "ai"];
+    const reo = [], reoInv = [], seenR = new Set();
+    C1.forEach((c1) => V1.forEach((v1) => ["", "n", "l", "r", "v", "j"].forEach((c2) => tailsR.forEach((t) => {
+      const w = c1 + v1 + c2 + t;
+      if (seenR.has(w) || w.length < 4 || w.length > 10) return; seenR.add(w);
+      const kw = skey(w); if (kw === ko) return;
+      const q = kept(kw); if (!q) return;
+      const real = kmap.get(kw);
+      if (real) {
+        if (inPool.has(real.x)) return; inPool.add(real.x);
+        const cm = o.comm && real.x.comm && real.x.comm.length ? ([...real.x.comm].includes(o.comm) ? 0.12 : -0.15) : 0;
+        reo.push({ x: real.x, sim: q.sim + cm, part: q.part, loose: !!q.loose, sps: [real.sp] });
+      } else if (!c2 && !q.loose && !known.has(kw) && !RUDE.test(w) && smooth(w) && cxSayable(w) && startOk(w)) reoInv.push({ x: null, sim: q.sim - 0.05, part: q.part, inv: cap(w) });
+    }))));
     const inv = [...cxInvent(k.word, g)].map(([w]) => [w, skey(w)]).filter(([w, kw]) => !known.has(kw) && kw !== ko).map(([w, kw]) => {
-      const m = commonRun(ko, kw);
-      if (!cxPlaced(ko, kw, m)) m.n = 0;
-      return { x: null, sim: m.n / Math.max(ko.length, kw.length), part: ko.slice(m.at, m.at + m.n), inv: cap(w) };
-    }).filter((c) => c.part.length >= need && c.sim >= 0.45);
-    const items = pool.concat(inv);
+      const q = kept(kw);
+      return q && !q.loose ? { x: null, sim: q.sim - 0.05, part: q.part, inv: cap(w) } : null;
+    }).filter(Boolean);
+    // rule 1 first: only spellings whose start suits this date of birth go on
+    const items = pool.concat(reo, inv, reoInv.sort((a, b) => b.sim - a.sim).slice(0, 60)).map((c) => { c.sps = (c.inv ? [c.inv] : c.sps).filter(startOk); return c; }).filter((c) => c.sps.length);
     const res = [];
     const one = (c) => {
-      const sps = c.inv ? [c.inv] : c.sps;
-      const vs = sps.map((s) => Object.assign({}, cxEval(s, k), { edits: [], cost: 0 }));
+      const vs = c.sps.map((s) => Object.assign({}, cxEval(s, k), { edits: [], cost: 0 }));
       vs.sort((a, b) => b.score - a.score);
       c.v = vs[0];
       c.fit = c.v.score + c.v.tb + 10 * c.sim + cxPop(c);
@@ -5891,14 +5931,15 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       cxSpread([c.v], k, Object.assign({}, o1, { w0: lo, g: c.x ? c.x.g : o.g, nd0: (lo.match(/aa|ee|oo|uu/g) || []).length, len0: lo.length }), seen).forEach((t) => {
         const w = cxEval(t, k), m = seen.get(t);
         const cand = Object.assign({}, w, { edits: m.edits, cost: m.cost });
-        if (cxRank(cand) > cxRank(c.v) + 0.5) c.v = cand;
+        if (cxRank(cand) > cxRank(c.v) + 0.5 && startOk(cand.s)) c.v = cand;
       });
       c.fit = cxRank(c.v) + 10 * c.sim + cxPop(c);
     };
     if (!(await cxBatch(top, better, run, (f) => prog(0.7 + 0.3 * f)))) return null;
     res.sort((a, b) => b.fit - a.fit);
     const keep = (c) => k.only ? c.v.reach : (k.hasT && c.v.reach) || c.v.score > origV.score || c.v.bad < origV.bad;
-    return { res: res.filter(keep).slice(0, 24), n: items.length, ninv: inv.length };
+    const okStart = res.filter((c) => startOk(c.v.s));
+    return { res: okStart.filter(keep).slice(0, 24), all: okStart, n: items.length, ninv: inv.length };
   }
 
   // ---- display
@@ -6261,7 +6302,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
               fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: !!b.best.init, combos: b.best.combos || [] }; }) };
       },
   };
-  if (/[?&]nftest\b/.test(location.search)) window.NF_TEST = NF;
+  if (/[?&]nftest\b/.test(location.search)) { window.NF_TEST = NF; NF.rvCorrect = (c) => rvCorrect(c); NF.rvCase = (i) => rvCase(i); }
 
   // ======================= review: 200 practice cases, and compare & calculate =======================
   const RV_COMM = [["h", 35], ["m", 20], ["s", 10], ["c", 10], ["j", 8], ["b", 6], ["p", 5], ["e", 6]];
@@ -6311,24 +6352,51 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const got = await cxSpellings(k.word, k, o, run, null);
     if (!got) return { err: "Interrupted" };
     const orig = Object.assign({}, cxEval(k.word, k, [k.tails[0]]), { edits: [], cost: 0 });
-    got.all = got.all.concat(cxWithInitials(got.all.concat([orig]), k));
-    const sp = got.all.filter((v) => v.reach).sort((a, b) => cxRank(b) - cxRank(a)).slice(0, 5);
+    got.all = got.all.concat(cxWithInitials(got.all.concat([orig]), k));   // review: middle-letter versions also fill the fallback lists
+    const sp = got.all.filter((v) => v.reach).sort((a, b) => cxRank(b) - cxRank(a)).slice(0, 10);
     const alt = cxAlt(got.all, k, new Set(sp.map((v) => v.full).concat([got.orig.full])));
-    const sim = await cxSimilar(k, Object.assign({}, o, { g: c.g }), run, () => {}, orig);
-    return { orig, sp, alt, sim: sim && sim.res ? sim.res.slice(0, 5).map((x) => Object.assign({}, x.v, { simX: x.x })) : [] };
+    const sim = await cxSimilar(k, Object.assign({}, o, { g: c.g, comm: c.comm }), run, () => {}, orig);
+    // names of the person's own community first (Hindu, Sikh, Jain and Buddhist names are shared)
+    const COMPAT = { h: "hsjbi", s: "sh", j: "jh", b: "bh", i: "ih", m: "m", c: "cw", e: "e", p: "p", w: "wc" };
+    const own = (x) => !x.x || !x.x.comm || [...x.x.comm].some((q) => (COMPAT[c.comm] || c.comm).includes(q));
+    const sA = sim && sim.all ? sim.all : [], tier = (x) => (x.x ? 0 : 3) + (x.v.reach ? 0 : x.v.bad ? 2 : 1) + (own(x) ? 0 : 1.5) + (x.loose ? 4 : 0);
+    const simL = sA.map((x, i) => [x, i]).sort((a, b) => tier(a[0]) - tier(b[0]) || a[1] - b[1]).map((a) => a[0]).slice(0, 10);
+    return { orig, sp, alt, sim: simL.map((x) => Object.assign({}, x.v, { simX: x.x, simPart: x.part, simInv: !x.x })) };
   }
   const rvItem = (v, kind) => ({ kind, full: v.full, s100: score100(v.nscore !== undefined ? v.nscore : v.score), fc: v.r ? v.r.fc : v.fc, fullC: v.b ? v.b.fullC : v.fullC,
-    bad: v.bad, warn: v.warn, dasha: v.ds && v.ds.cur ? v.ds.cur.l : "", combos: (v.b && v.b.combos) || [], mid: v.tail && v.tail.mid ? v.tail.mid : "", note: kind === "c" ? (v.edits || []).map((e) => e.lab).join(", ") : kind === "s" ? (v.simX ? (v.simX.mean || "") : "invented") : "" });
+    bad: v.bad, warn: v.warn, dasha: v.ds && v.ds.cur ? v.ds.cur.l : "", combos: (v.b && v.b.combos) || [], mid: v.tail && v.tail.mid ? v.tail.mid : "", note: kind === "c" ? (v.edits || []).map((e) => e.lab).join(", ") : kind === "s" ? ["keeps “" + (v.simPart || "") + "” from the old name", v.simX ? (v.simX.mean || "real name") : "invented"].filter(Boolean).join(" · ") : "" });
   async function rvCompute(c) {
     await loadFinder();
     const snap = rvSnap();
     try {
-      const fr = await NF.run({ name: c.name, dob: c.dob, gender: c.g, comm: [c.comm], style: [c.tone], syl: 4, sur: c.sur, masters: "", mastL: String(c.target), match: "full", exact: true, for: "baby" });
-      const fin = fr.res.slice(0, 6).map((x) => ({ kind: "f", full: x.full, s100: x.s100, fc: x.fc, fullC: x.fullC, bad: x.bad, warn: x.warn, combos: x.combos || [], note: (x.gen ? (x.coin ? "coined" : "new name") : "real name") + (x.mean ? " · " + x.mean : "") + (x.init ? " · middle initial" : "") }));
+      // ten brand new names: the case's tone first; then any tone; then the same digit as the target; coined names last
+      const base = { name: c.name, dob: c.dob, gender: c.g, comm: [c.comm], sur: c.sur, masters: "", mastL: String(c.target), match: "full", for: "baby" };
+      const fr = await NF.run(Object.assign({}, base, { style: [c.tone], syl: 4, exact: true }));
+      const finAll = [], seenF = new Set(), coined = [];
+      const take = (list, why) => list.filter((x) => x.bad === 0).forEach((x) => {
+        if (seenF.has(x.full)) return; seenF.add(x.full);
+        const it = Object.assign({}, x, { why });
+        if (x.coin) coined.push(it); else finAll.push(it);
+      });
+      take(fr.res, "");
+      if (finAll.length < 10) take((await NF.run(Object.assign({}, base, { style: ["m", "c", "t"], syl: 9, exact: true }))).res, "another tone");
+      if (finAll.length < 10) take((await NF.run(Object.assign({}, base, { style: [c.tone], syl: 4, exact: false }))).res.filter((x) => x.fullC !== c.target), "same digit as " + c.target);
+      if (finAll.length < 10) take((await NF.run(Object.assign({}, base, { style: ["m", "c", "t"], syl: 9, exact: false }))).res.filter((x) => x.fullC !== c.target), "same digit, another tone");
+      // still short: real names on another good compound (never random coined words before these)
+      if (finAll.length < 10) take((await NF.run(Object.assign({}, base, { mastL: "", match: "both", style: [c.tone], syl: 4, exact: false }))).res.filter((x) => x.fullC !== c.target && cpInfo(x.fullC) && cpInfo(x.fullC).v === "good"), "another good compound");
+      if (finAll.length < 10) take((await NF.run(Object.assign({}, base, { mastL: "", match: "both", style: ["m", "c", "t"], syl: 9, exact: false }))).res.filter((x) => x.fullC !== c.target && cpInfo(x.fullC) && cpInfo(x.fullC).v === "good"), "another good compound");
+      const finList = finAll.concat(coined).slice(0, 10);
+      const fin = finList.map((x) => ({ kind: "f", full: x.full, s100: x.s100, fc: x.fc, fullC: x.fullC, bad: x.bad, warn: x.warn, combos: x.combos || [], note: (x.why ? x.why + " · " : "") + (x.gen ? (x.coin ? "coined" : "new name") : "real name") + (x.mean ? " · " + x.mean : "") + (x.init ? " · middle initial" : "") }));
       const cr = await rvCorrect(c);
       const orig = cr.orig ? rvItem(cr.orig, "o") : null;
       const A = cr.alt || { digit: [], close: [], good: [] };
-      return { fin, fInfo: fr.info, orig, sp: (cr.sp || []).map((v) => rvItem(v, "c")), dg: A.digit.map((v) => rvItem(v, "d")), cl: A.close.map((v) => rvItem(v, "n")), gd: A.good.map((v) => rvItem(v, "g")), sim: (cr.sim || []).map((v) => rvItem(v, "s")), err: cr.err || "", v: 2 };
+      // corrected names: ten, on the target first, then the same digit, the closest, other good compounds
+      const seenC = new Set(), corr = [];
+      [[cr.sp || [], ""], [A.digit, "same digit"], [A.close, "closest"], [A.good, "another good compound"]].forEach(([l, why]) => l.forEach((v) => {
+        if (corr.length >= 10 || seenC.has(v.full)) return; seenC.add(v.full);
+        const it = rvItem(v, "c"); if (why) it.note = why + (it.note ? " · " + it.note : ""); corr.push(it);
+      }));
+      return { fin, fInfo: fr.info, orig, corr, sp: (cr.sp || []).map((v) => rvItem(v, "c")), dg: A.digit.map((v) => rvItem(v, "d")), cl: A.close.map((v) => rvItem(v, "n")), gd: A.good.map((v) => rvItem(v, "g")), sim: (cr.sim || []).map((v) => rvItem(v, "s")), err: cr.err || "", v: 5 };
     } finally { rvRestore(snap); }
   }
   function rvSave(i) {
@@ -6346,7 +6414,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       await loadFinder();
       const c = rvCase(i);
       out.appendChild(el("p", "note", "Working out case " + i + " (a few seconds)…"));
-      let sg = rvCache.get(i) || (RV[i] && RV[i].sugg && RV[i].sugg.v === 2 ? RV[i].sugg : null);
+      let sg = rvCache.get(i) || (RV[i] && RV[i].sugg && RV[i].sugg.v === 5 ? RV[i].sugg : null);
       if (!sg) { sg = await rvCompute(c); rvCache.set(i, sg); }
       out.textContent = "";
       const rec = RV[i] = Object.assign({ votes: {}, verdict: "", comment: "" }, RV[i] || {}, { case: c, sugg: sg });
@@ -6379,12 +6447,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         });
         box.appendChild(sec);
       };
-      section("New names (Name finder, " + COMM_LAB[c.comm] + ", " + RV_TONE[c.tone] + ")", sg.fin, "No new name reached the target with these choices. " + (sg.fInfo || ""));
-      section("Correction: on the target", sg.sp, "No respelling of " + c.first + " (same sound, a small change or a middle letter) reaches " + c.target + " exactly; see the lists below.");
-      if (sg.dg && sg.dg.length) section("Correction: same digit as " + c.target, sg.dg, "");
-      if (sg.cl && sg.cl.length && sg.sp.length < 3) section("Correction: closest to " + c.target, sg.cl, "");
-      if (sg.gd && sg.gd.length) section("Correction: other good compounds", sg.gd, "");
-      section("Correction: similar names", sg.sim, "No similar name reaches " + c.target + ".");
+      section("1. Brand new names (" + sg.fin.length + ") · Name finder, " + COMM_LAB[c.comm] + ", " + RV_TONE[c.tone], sg.fin, "No new name reached the target with these choices. " + (sg.fInfo || ""));
+      section("2. Similar names (" + sg.sim.length + ") · a suitable start, and some of the old sound kept", sg.sim, "No similar name with a suitable start keeps the sound of " + c.first + ".");
+      section("3. Corrected names (" + sg.corr.length + ") · same sound or a small change; on " + c.target + " first, then the same digit, the closest, other good compounds", sg.corr, "No respelling of " + c.first + " was found.");
       const vd = el("div", "fbar"); vd.appendChild(el("span", "lab", "This case overall:"));
       [["good", "Good"], ["ok", "Partly right"], ["bad", "Not good"]].forEach(([val, lab]) => {
         const b = el("button", "btn", lab); b.type = "button"; b.setAttribute("aria-pressed", String(rec.verdict === val));

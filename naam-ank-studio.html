@@ -3887,6 +3887,36 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     });
     return rows;
   }
+  // Letter-number combinations of the full name: numbers that come the same number of times form a combination
+  // (1-5, 2-4-5 …), judged with the Combination Theory table. Strongly negative (1-4, 1-8, 4-5, 4-8, 4-9, the 2-8-4
+  // Kaal Sarp line) is a ✕, negative a !, positive (1-5 Raj Yog …) adds to the score.
+  function nameComboList(words) {
+    const cnt = {}; for (let n = 1; n <= 8; n++) cnt[n] = 0;
+    words.join("").split("").forEach((ch) => { if (CHALDEAN[ch]) cnt[CHALDEAN[ch]]++; });
+    const by = {};
+    for (let n = 1; n <= 8; n++) if (cnt[n] > 0) (by[cnt[n]] = by[cnt[n]] || []).push(n);
+    return Object.entries(by).filter(([, ns]) => ns.length >= 2).map(([f, ns]) => ({ f: Number(f), ns }));
+  }
+  function nameComboRows() {
+    const rows = [], add = (s, t, d, q) => rows.push({ s, t, d, q });
+    if (!P.words.length) return rows;
+    const combos = nameComboList(P.words);
+    if (!combos.length) { add("ok", "No letter-number combination", "No two numbers come the same number of times in the full name."); return rows; }
+    combos.forEach(({ f, ns }) => {
+      const tag = ns.join("-") + " (each ×" + f + ")";
+      for (let a = 0; a < ns.length; a++) for (let b = a + 1; b < ns.length; b++) {
+        const k = ns[a] + "-" + ns[b], c2 = C2[k];
+        if (!c2) continue;
+        const sev = /highly negative|very negative/i.test(c2[1]) ? "bad" : /negative|not favourable/i.test(c2[1]) ? "warn" : c2[2] === "good" ? "good" : "ok";
+        add(sev, "Combination " + k + " in the name" + (ns.length > 2 ? " (part of " + tag + ")" : " (each ×" + f + ")") + ": " + c2[1], c2[3], k);
+      }
+      if (ns.length === 3) {
+        const line = LINES3.find((l) => [l[0], l[1], l[2]].sort().join() === ns.slice().sort().join());
+        if (line) add(line[4] === "bad" ? "bad" : line[4] === "good" ? "good" : "ok", "Line " + line.slice(0, 3).join("-") + " in the name: " + line[5], line[3] + " line of the grid.", line.slice(0, 3).join("-"));
+      }
+    });
+    return rows;
+  }
   // Count rules the notes give for the full name (not multiplication)
   function countRows() {
     const rows = [], add = (s, t, d, q) => rows.push({ s, t, d, q });
@@ -4049,6 +4079,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       ["Sounds (your ratings)", soundRows()],
       ["Multiplication (same letter twice in a row)", multRows(dob)],
       ["Letter counts in the full name", countRows()],
+      ["Letter-number combinations (full name)", nameComboRows()],
       ["Date of birth (Ank Kundali)", dobRows(dob)],
       ["Phone number", phoneRows()],
     ];
@@ -4680,7 +4711,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     return q;
   }
   // the name groups of the Notes checks tab (date-of-birth and phone groups left out; master numbers scored separately)
-  function candidateChecks(name, base, dob) {
+  function candidateChecks(name, base, dob, noCombos) {
     const keep = P;
     P = personFor(name, base); P.first = firstLetters();
     try {
@@ -4691,6 +4722,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         ["Sounds (your ratings)", soundRows()],
         ["Multiplication (same letter twice in a row)", multRows(dob)],
         ["Letter counts in the full name", countRows()],
+        ["Letter-number combinations (full name)", noCombos ? [] : nameComboRows()],
       ];
       // sounds and multiplication that sit only in the surname / middle name are the same for every
       // suggestion: they are shown, but don't count against the first name
@@ -5150,24 +5182,26 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const fc = sumChald(s), hf = masterHits(fc, c.mastF, c.exact);
     const r = { s, fc, hf, fits: [], why: "", checked: 0 };
     if (c.needFirst && !hf.lvl) { r.why = "first name " + fc + " is not on a master"; r.r = "master"; return r; }
-    const g1 = candidateChecks(s, c.base, c.dob), t1 = tallyOf(g1); r.checked++;
+    // the first name alone is checked without the combinations: they belong to the full name
+    const hasRest = tails.some((t) => t.t), g1 = candidateChecks(s, c.base, c.dob, hasRest), t1 = tallyOf(g1); r.checked++;
     if (t1.bad && !c.showFlags) { r.why = firstBad(g1); r.r = "flag"; return r; }
     const one = (tl) => {
       const full = tl.t ? s + (tl.j === undefined ? " " : tl.j) + tl.t : s, fullC = fc + tl.c, hF = masterHits(fullC, c.mastL, c.exact);
       if (!c.needOn(hf, hF)) { if (!r.why) { r.why = "full name " + full + " = " + fullC + " is not on a master"; r.r = "master"; } return; }
       if (!c.repeatOk(hf, hF)) { if (!r.why) { r.why = "first and full name are not on " + (c.repeat === "yes" ? "the same" : "different") + " masters"; r.r = "repeat"; } return; }
-      const gs = tl.t ? candidateChecks(full, c.base, c.dob) : g1, t = tallyOf(gs); r.checked++;
+      const gs = tl.t ? candidateChecks(full, c.base, c.dob) : hasRest ? candidateChecks(s, c.base, c.dob) : g1, t = tallyOf(gs); r.checked++;
+      const cmb = (gs.find((g) => /^Letter-number/.test(g[0])) || [0, []])[1], cmbGood = cmb.filter((x) => x.s === "good").length;
       if (t.bad && !c.showFlags) { if (!r.why) { r.why = firstBad(gs); r.r = "flag"; } return; }
       // the surname's own pairs are the same for every suggestion: not counted, like its ✕ and !
       const sc = soundScore(full) - (tl.sfix || 0);
-      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc - 10 * t.bad - 1.5 * t.warn;
+      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc + 1.5 * cmbGood - 10 * t.bad - 1.5 * t.warn;
       // a middle initial is allowed by your notes, so the score doesn't charge for it; plain names still rank first
-      r.fits.push({ full, fullC, hF, t, sc, score, init: !!tl.init, same: hf.ms.filter((m) => hF.ms.includes(m)) });
+      r.fits.push({ full, fullC, hF, t, sc, score, init: !!tl.init, combos: cmb.filter((x) => x.s !== "ok").map((x) => (x.s === "good" ? "✓" : x.s === "bad" ? "✕" : "!") + x.q), same: hf.ms.filter((m) => hF.ms.includes(m)) });
     };
     // a middle initial is tried only when the plain full names don't work (a surname alone can put every full name on 4 or 8)
     tails.forEach((tl) => { if (!tl.init) one(tl); });
     // … or score under 60 out of 100: a middle letter can lift the full-name compound (your notes allow one)
-    if (!r.fits.length || Math.max(...r.fits.map((f) => f.score)) < 11.5) tails.forEach((tl) => { if (tl.init) one(tl); });
+    if (!r.fits.length || Math.max(...r.fits.map((f) => f.score)) < 11.5 || (c.tLreach && !r.fits.some((f) => c.tLreach(f.fullC)))) tails.forEach((tl) => { if (tl.init) one(tl); });
     r.fits.sort((a, b) => (b.score - 2 * b.init) - (a.score - 2 * a.init));
     r.best = r.fits[0] || null;
     return r;
@@ -5556,11 +5590,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   ];
   // silent letters: the H of Hrithik and Rhea, the h of a final -ah; the first letter may change for these
   const CX_SILENT = [["r", "hr", 2, "start"], ["hr", "r", 1, "start"], ["r", "rh", 2, "start"], ["rh", "r", 1, "start"], ["ah", "a", 1, "end"]];
+  // small sound changes families recognise (regional spellings): Vikram / Bikram, Shivani / Sivani, Gaurav / Gorav, Kailash / Kelash
+  const CX_NEAR = [["v", "b", 3], ["b", "v", 3], ["sh", "s", 3], ["s", "sh", 3], ["au", "o", 3], ["o", "au", 3], ["ai", "e", 3], ["e", "ai", 3]];
   const CX_LOOSE = [["iya", "ia", 2], ["ia", "iya", 2], ["i", "ei", 3], ["ei", "i", 2], ["u", "uu", 2, "end"], ["ch", "chh", 2], ["chh", "ch", 2]];
   const isV = (ch) => !!ch && "aeiou".includes(ch);
   function cxOnce(s, o) {
     const out = [];
-    (o.loose ? CX_RULES.concat(CX_SILENT, CX_LOOSE) : CX_RULES.concat(CX_SILENT)).forEach(([a, b, tier, where]) => {
+    (o.loose ? CX_RULES.concat(CX_SILENT, CX_LOOSE, CX_NEAR) : CX_RULES.concat(CX_SILENT)).forEach(([a, b, tier, where]) => {
       for (let i = s.indexOf(a); i >= 0; i = s.indexOf(a, i + 1)) {
         if (where === "end" && i + a.length !== s.length) continue;
         if (where === "start" && (i !== 0 || !isV(s[a.length]))) continue;   // Hr / Rh only before a vowel: Hrithik, Rhea
@@ -5577,6 +5613,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         if (a === "f" && s[i + 1] === "h") continue;
         if ((a === "v" || a === "w") && (i === s.length - 1 || isV(s[i - 1] || "a"))) continue;   // Vishva ↔ Vishwa
         if (a === "ia" && i === 0) continue;
+        if (tier === 3 && i === 0 && !where) continue;                                   // a near change never touches the first letter
+        if ((a === "s" && b === "sh" && s[i + 1] === "h") || (a === "o" && s[i - 1] === "a") || (a === "e" && (s[i - 1] === "a" || s[i + 1] === "e" || s[i - 1] === "e"))) continue;
         out.push([s.slice(0, i) + b + s.slice(i + a.length), { lab: a + " → " + b, tier }]);
       }
     });
@@ -5587,6 +5625,11 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (s[i + 1] === ch) { out.push([s.slice(0, i) + s.slice(i + 1), { lab: ch + ch + " → " + ch, tier: 1 }]); continue; }
       if (s[i - 1] === ch || !isV(s[i - 1]) || !isV(s[i + 1])) continue;   // between vowels only: Ritika → Rittika, not Mohamedd
       out.push([s.slice(0, i) + ch + s.slice(i), { lab: ch + " → " + ch + ch, tier: 2 }]);
+    }
+    // a final a added or dropped for girls too (Mansi / Mansa is not it, but Anjali / Anjalia is not either): only after a consonant
+    if (o.loose && o.g === "F") {
+      if (/[^aeiouyh]$/.test(s) && s.length >= 4) out.push([s + "a", { lab: "a added at the end", tier: 3 }]);
+      if (/[^aeiouyh]a$/.test(s) && s.length >= 5) out.push([s.slice(0, -1), { lab: "final a dropped", tier: 3 }]);
     }
     // Arjun ↔ Arjuna: boys' names
     if (o.loose && o.g === "M") {
@@ -5630,8 +5673,11 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         if ($("cxMidSp").checked && !/\s/.test(w)) sameSound(w, 8).forEach((t) => addT(j(t, sur), t, w));
       });
     }
+    const initTails = [];
+    if (!mids.length && sur && tL.length) "ABDEGHJKLMNPRSTVY".split("").forEach((L) => { const t = j(typedMid, L + " " + sur); initTails.push({ t, c: sumChald(t), mid: L, from: "", sur, sfrom: "", init: true }); });
     const k = {
       base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF.length ? tF : P.masters.slice(), mastL: tL.length ? tL : P.masters.slice(), exact: hasT, showFlags: true,
+      tLreach: tL.length ? (n) => masterHits(n, tL, true).lvl === 2 : null, initTails,
       needFirst: false, needOn: () => true, repeatOk: () => true, age: P.ageObj ? P.ageObj.age : null, tails, word, rest, sur, mids, typedMid, tF, tL, hasT, only: hasT && $("cxOnly").checked, memo: new Map(),
     };
     return k;
@@ -5672,6 +5718,26 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const val = (p) => p && RUN[p.l] ? CX_DV[RUN[p.l][0]] : 0;
     const left = cur.end - age, soon = nx && left < 5;
     return { cur, nx, left, pts: val(cur) + (nx ? (soon ? 0.5 : 0.2) * val(nx) : 0) };
+  }
+  // a middle letter for the best spellings that miss the target (Mandeep K Grewal): tried after the search, on the top 40 only
+  function cxWithInitials(all, k) {
+    if (!k.initTails || !k.initTails.length) return [];
+    const tl = k.tails.concat(k.initTails);
+    return all.filter((v) => !v.reach).sort((a, b) => cxRank(b) - cxRank(a)).slice(0, 40)
+      .map((v) => Object.assign({}, cxEval(v.low, k, tl), { edits: (v.edits || []).concat([{ lab: "middle letter added", tier: 1 }]), cost: (v.cost || 0) + 1 }))
+      .filter((v) => v.reach);
+  }
+  // when no spelling reaches the target: the same digit, the closest, other good compounds (no ✕ first)
+  function cxAlt(all, k, skip) {
+    const t = k.tL[0], seen = new Set(skip || []), uniq = all.filter((v) => v && v.full && !seen.has(v.full) && (seen.add(v.full), true));
+    const okFirst = (a, b) => (a.bad - b.bad) || (cxRank(b) - cxRank(a));
+    const fc = (v) => v.b.fullC;
+    const digit = t ? uniq.filter((v) => fc(v) !== t && reduce1(fc(v)) === reduce1(t)).sort(okFirst).slice(0, 5) : [];
+    const inD = new Set(digit.map((v) => v.full));
+    const close = t ? uniq.filter((v) => fc(v) !== t && !inD.has(v.full)).sort((a, b) => (a.bad - b.bad) || Math.abs(fc(a) - t) - Math.abs(fc(b) - t) || cxRank(b) - cxRank(a)).slice(0, 5) : [];
+    close.forEach((v) => inD.add(v.full));
+    const good = uniq.filter((v) => !inD.has(v.full) && cpInfo(fc(v)) && cpInfo(fc(v)).v === "good" && fc(v) !== t).sort(okFirst).slice(0, 5);
+    return { digit, close, good };
   }
   const cxRank = (v) => v.score - 1.2 * (v.cost || 0) + (v.tb || 0);
   // runs the evaluations in slices so the page stays responsive
@@ -5969,7 +6035,15 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         k.hasT ? top.length + " of the " + better.length.toLocaleString() + " spellings " + (k.only ? "that reach " : "that reach or come closest to ") + tgt + ", best first. The changed letters are marked."
           : top.length + " of the " + better.length.toLocaleString() + " spellings that score higher than " + orig.s + ", best first. The changed letters are marked.");
       top.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { rank: i + 1, sub: v.low === orig.low ? "first name unchanged" : "said like " + orig.s })));
-    } else if (k.hasT) {
+    }
+    if (k.hasT && top.length < 6) {
+      const alt = cxAlt(got.all, k, new Set(top.map((v) => v.full).concat([got.orig.full])));
+      const sec = (title, note, list, pre) => { if (!list.length) return; cxHead(out, title, note); list.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { label: pre + (i + 1), sub: v.low === orig.low ? "first name unchanged" : "said like " + orig.s }))); };
+      sec("Same digit as the target", "Full names whose compound adds up to the same digit as " + k.tL.join("/") + ". Your rule: the same digit is acceptable when the exact compound can't be reached.", alt.digit, "D");
+      sec("Closest to the target", "The nearest full-name compounds, with how far each is from " + k.tL.join("/") + ".", alt.close, "C");
+      sec("Other good compounds", "Spellings whose full name lands on another good compound from your notes.", alt.good, "G");
+    }
+    if (!top.length && k.hasT) {
       // the arithmetic: the surname's share of a two-digit full-name target
       const exactL = k.tL.filter((t) => t > 9), sc = k.sur ? sumChald(k.sur) : 0;
       if (exactL.length && k.sur) out.appendChild(el("p", "note", exactL.map((t) => "With " + k.sur + " (" + sc + "), a full name of " + t + " needs the first " + (k.mids.length ? "and middle names" : "name") + " to add up to " + (t - sc) + (t - sc < 12 ? ", which a first name can hardly do" : "") + ".").join(" ") + " First names usually come to 15–45 in Chaldean."));
@@ -5981,7 +6055,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         out.appendChild(el("p", "note", "For the first name on " + k.tF.join("/") + " and the full name on " + k.tL.join("/") + (k.sur ? " with " + k.sur : "") + ", the middle name has to add up to " + mid.join(" or ") + (mid.includes(9) ? " (9: or no middle name)" : "") + (k.mids.length ? ". Your middle names: " + k.mids.map((m) => m + " " + reduce1(sumChald(m))).join(", ") + "." : ".")));
       }
       out.appendChild(el("p", "note", "No spelling of " + orig.s + " that keeps the sound reaches " + tgt + (k.tails.length > 1 ? " with these middle names" : "") + ". " + (k.tL.length && !k.mids.length ? "Add possible middle names to bring the full name onto the target, " : "Try more middle names, ") + "tick “Allow close sounds” or “Let the first letter change”, or use a single-digit target. Similar names are below."));
-    } else {
+    } else if (!top.length) {
       out.appendChild(el("p", "note", orig.bad || orig.warn ? "No spelling of " + orig.s + " that keeps the sound scores higher than the one you have." : orig.s + " already passes every check from your notes, and no respelling scores higher."));
     }
     cxState = Object.assign(cxState, { k, o, orig, best, top, sig: cxSig() });
@@ -6174,7 +6248,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
           why: st ? Object.entries(st.why).sort((a, b) => b[1] - a[1]).slice(0, 12) : [],
           res: fRes.map((r) => { const x = r.it.x || {}; const b = r.best;
             return { s100: score100(b.best.score), gen: !!x.gen, name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
-              fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: !!b.best.init }; }) };
+              fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: !!b.best.init, combos: b.best.combos || [] }; }) };
       },
   };
   if (/[?&]nftest\b/.test(location.search)) window.NF_TEST = NF;
@@ -6227,21 +6301,24 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const got = await cxSpellings(k.word, k, o, run, null);
     if (!got) return { err: "Interrupted" };
     const orig = Object.assign({}, cxEval(k.word, k, [k.tails[0]]), { edits: [], cost: 0 });
+    got.all = got.all.concat(cxWithInitials(got.all.concat([orig]), k));
     const sp = got.all.filter((v) => v.reach).sort((a, b) => cxRank(b) - cxRank(a)).slice(0, 5);
+    const alt = cxAlt(got.all, k, new Set(sp.map((v) => v.full).concat([got.orig.full])));
     const sim = await cxSimilar(k, Object.assign({}, o, { g: c.g }), run, () => {}, orig);
-    return { orig, sp, sim: sim && sim.res ? sim.res.slice(0, 5).map((x) => Object.assign({}, x.v, { simX: x.x })) : [] };
+    return { orig, sp, alt, sim: sim && sim.res ? sim.res.slice(0, 5).map((x) => Object.assign({}, x.v, { simX: x.x })) : [] };
   }
   const rvItem = (v, kind) => ({ kind, full: v.full, s100: score100(v.nscore !== undefined ? v.nscore : v.score), fc: v.r ? v.r.fc : v.fc, fullC: v.b ? v.b.fullC : v.fullC,
-    bad: v.bad, warn: v.warn, dasha: v.ds && v.ds.cur ? v.ds.cur.l : "", note: kind === "c" ? (v.edits || []).map((e) => e.lab).join(", ") : kind === "s" ? (v.simX ? (v.simX.mean || "") : "invented") : "" });
+    bad: v.bad, warn: v.warn, dasha: v.ds && v.ds.cur ? v.ds.cur.l : "", combos: (v.b && v.b.combos) || [], mid: v.tail && v.tail.mid ? v.tail.mid : "", note: kind === "c" ? (v.edits || []).map((e) => e.lab).join(", ") : kind === "s" ? (v.simX ? (v.simX.mean || "") : "invented") : "" });
   async function rvCompute(c) {
     await loadFinder();
     const snap = rvSnap();
     try {
       const fr = await NF.run({ name: c.name, dob: c.dob, gender: c.g, comm: [c.comm], style: [c.tone], syl: 4, sur: c.sur, masters: "", mastL: String(c.target), match: "full", exact: true, for: "baby" });
-      const fin = fr.res.slice(0, 6).map((x) => ({ kind: "f", full: x.full, s100: x.s100, fc: x.fc, fullC: x.fullC, bad: x.bad, warn: x.warn, note: (x.gen ? (x.coin ? "coined" : "new name") : "real name") + (x.mean ? " · " + x.mean : "") + (x.init ? " · middle initial" : "") }));
+      const fin = fr.res.slice(0, 6).map((x) => ({ kind: "f", full: x.full, s100: x.s100, fc: x.fc, fullC: x.fullC, bad: x.bad, warn: x.warn, combos: x.combos || [], note: (x.gen ? (x.coin ? "coined" : "new name") : "real name") + (x.mean ? " · " + x.mean : "") + (x.init ? " · middle initial" : "") }));
       const cr = await rvCorrect(c);
       const orig = cr.orig ? rvItem(cr.orig, "o") : null;
-      return { fin, fInfo: fr.info, orig, sp: (cr.sp || []).map((v) => rvItem(v, "c")), sim: (cr.sim || []).map((v) => rvItem(v, "s")), err: cr.err || "" };
+      const A = cr.alt || { digit: [], close: [], good: [] };
+      return { fin, fInfo: fr.info, orig, sp: (cr.sp || []).map((v) => rvItem(v, "c")), dg: A.digit.map((v) => rvItem(v, "d")), cl: A.close.map((v) => rvItem(v, "n")), gd: A.good.map((v) => rvItem(v, "g")), sim: (cr.sim || []).map((v) => rvItem(v, "s")), err: cr.err || "", v: 2 };
     } finally { rvRestore(snap); }
   }
   function rvSave(i) {
@@ -6259,7 +6336,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       await loadFinder();
       const c = rvCase(i);
       out.appendChild(el("p", "note", "Working out case " + i + " (a few seconds)…"));
-      let sg = rvCache.get(i) || (RV[i] && RV[i].sugg);
+      let sg = rvCache.get(i) || (RV[i] && RV[i].sugg && RV[i].sugg.v === 2 ? RV[i].sugg : null);
       if (!sg) { sg = await rvCompute(c); rvCache.set(i, sg); }
       out.textContent = "";
       const rec = RV[i] = Object.assign({ votes: {}, verdict: "", comment: "" }, RV[i] || {}, { case: c, sugg: sg });
@@ -6275,7 +6352,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         if (!list.length) sec.appendChild(el("p", "note", empty));
         list.forEach((v) => {
           const key = v.kind + ":" + v.full, row = el("div", "rvrow"), info = el("div");
-          info.append(el("div", "nm", v.full), el("div", "meta", "Score " + v.s100 + "/100 · first " + v.fc + " · full " + v.fullC + (v.fullC === c.target ? " ✓ target" : "") + " · " + v.bad + " ✕ · " + v.warn + " !" + (v.dasha ? " · dasha " + v.dasha : "") + (v.note ? " · " + v.note : "")));
+          info.append(el("div", "nm", v.full), el("div", "meta", "Score " + v.s100 + "/100 · first " + v.fc + " · full " + v.fullC + (v.fullC === c.target ? " ✓ target" : reduce1(v.fullC) === reduce1(c.target) ? " (same digit as " + c.target + ")" : " (" + (v.fullC > c.target ? "+" : "") + (v.fullC - c.target) + " from " + c.target + ")") + " · " + v.bad + " ✕ · " + v.warn + " !" + (v.dasha ? " · dasha " + v.dasha : "") + (v.combos && v.combos.length ? " · combinations " + v.combos.join(" ") : "") + (v.note ? " · " + v.note : "")));
           const vote = el("div", "rvvote");
           [["up", "👍", 1], ["down", "👎", -1]].forEach(([cls, ic, val]) => {
             const b = el("button", cls, ic); b.type = "button"; b.setAttribute("aria-label", (val > 0 ? "Good: " : "Not good: ") + v.full);
@@ -6288,7 +6365,10 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         box.appendChild(sec);
       };
       section("New names (Name finder, " + COMM_LAB[c.comm] + ", " + RV_TONE[c.tone] + ")", sg.fin, "No new name reached the target with these choices. " + (sg.fInfo || ""));
-      section("Correction: same sound, on the target", sg.sp, "No respelling of " + c.first + " reaches " + c.target + ".");
+      section("Correction: on the target", sg.sp, "No respelling of " + c.first + " (same sound, a small change or a middle letter) reaches " + c.target + " exactly; see the lists below.");
+      if (sg.dg && sg.dg.length) section("Correction: same digit as " + c.target, sg.dg, "");
+      if (sg.cl && sg.cl.length && sg.sp.length < 3) section("Correction: closest to " + c.target, sg.cl, "");
+      if (sg.gd && sg.gd.length) section("Correction: other good compounds", sg.gd, "");
       section("Correction: similar names", sg.sim, "No similar name reaches " + c.target + ".");
       const vd = el("div", "fbar"); vd.appendChild(el("span", "lab", "This case overall:"));
       [["good", "Good"], ["ok", "Partly right"], ["bad", "Not good"]].forEach(([val, lab]) => {
@@ -6337,7 +6417,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       age: P.ageObj ? P.ageObj.age : null, tails: [], tF, tL, hasT: tF.length + tL.length > 0, memo: new Map() };
     $("cmpInfo").textContent = "Moolank " + P.M + " · Bhagyank " + P.B + " · age " + fmtAge(P.ageObj.age) + (tF.length || tL.length ? " · targets: first " + (tF.join("/") || "—") + ", full " + (tL.join("/") || "—") : "") + ". The surname's own sounds don't count in the score, as in the Name finder.";
     const tb = el("table", "cmpt"), hr = el("tr");
-    ["Name", "First name", "Full name", "Start checks", "Sound", "✕", "!", "Dasha now", "Target", "Score /100", "Δ vs first", ""].forEach((h) => hr.appendChild(el("th", "", h)));
+    ["Name", "First name", "Full name", "Start checks", "Combinations", "Sound", "✕", "!", "Dasha now", "Target", "Score /100", "Δ vs first", ""].forEach((h) => hr.appendChild(el("th", "", h)));
     tb.appendChild(hr);
     let first = null;
     names.forEach((nm) => {
@@ -6352,10 +6432,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (isFirst) first = s100;
       const d = s100 - first, dd = el("td", "n " + (d > 0 ? "up" : d < 0 ? "down" : ""), isFirst ? "—" : (d > 0 ? "+" : "") + d);
       const tr = el("tr");
-      tr.append(el("td", "", v.full), el("td", "n", ci(v.r.fc)), el("td", "n", rest ? ci(v.b.fullC) : "—"), el("td", "n", start), el("td", "n", (v.b.sc > 0 ? "+" : "") + v.b.sc),
+      const cmbRows = (g.find((x) => /^Letter-number/.test(x[0])) || [0, []])[1];
+      const cmbTxt = nameComboList(toks.map((t) => t.toUpperCase())).map((x) => x.ns.join("-") + " ×" + x.f).join(", ") || "none";
+      const cmbV = cmbRows.filter((x) => x.s !== "ok").map((x) => (x.s === "good" ? "✓" : x.s === "bad" ? "✕" : "!") + x.q).join(" ");
+      tr.append(el("td", "", v.full), el("td", "n", ci(v.r.fc)), el("td", "n", rest ? ci(v.b.fullC) : "—"), el("td", "n", start), el("td", "n", cmbTxt + (cmbV ? " · " + cmbV : "")), el("td", "n", (v.b.sc > 0 ? "+" : "") + v.b.sc),
         el("td", "n", String(v.bad)), el("td", "n", String(v.warn)), el("td", "n", v.ds && v.ds.cur ? v.ds.cur.l + " until " + fmtAge(v.ds.cur.end) : "—"), el("td", "n", tOk), el("td", "n", String(s100)), dd);
       const act = el("td"), wb = el("button", "kbbtn", "Why"); wb.type = "button";
-      const why = el("tr", "why"), wc = el("td"); wc.colSpan = 12; why.appendChild(wc); why.hidden = true;
+      const why = el("tr", "why"), wc = el("td"); wc.colSpan = 13; why.appendChild(wc); why.hidden = true;
       wb.addEventListener("click", () => { if (!wc.children.length) wc.appendChild(checksList(v.full, k)); why.hidden = !why.hidden; });
       const ob = el("button", "kbbtn", "Open"); ob.type = "button"; ob.title = "Open this name in the person card";
       ob.addEventListener("click", () => { dobIn.value = $("cmpDob").value.trim() || dobIn.value; openCandidate(v.full); showTab("checks"); });

@@ -413,7 +413,7 @@ NOT_NAMES = {"allah", "allahu", "muslim", "muslima", "islam", "quran", "bab", "b
              "lord", "saint", "prophet", "yhwh", "jehovah", "yahweh", "elohim", "satan", "lucifer"}
 def plausible(k):
     """a rarely given name: no rude word, sayable, not too long"""
-    return (k not in NOT_NAMES and not RUDE_REG.search(k) and re.search(r"[aeiouy]", k) and not re.search(r"(.)", k)
+    return (k not in NOT_NAMES and not RUDE_REG.search(k) and re.search(r"[aeiouy]", k) and not re.search(r"(.)\1\1", k)
             and not re.search(r"[^aeiouy]{4}", k) and syllables(k) <= 4)
 # ---------------------------------------------------------------- names used in India (electoral-roll counts)
 # work/india_clean.json is made by india_names.py from the naampy table (every state and territory with rolls:
@@ -470,6 +470,11 @@ def india_comm(k, reg):
         return {"h"}
     return {"i"}
 in_added = in_merged = 0
+VCLASS = {"a": "a", "i": "i", "y": "i", "u": "u", "e": "e", "o": "o"}
+def same_end(a, b):
+    """Saba / Sabe are two names in the rolls' machine spellings: a spelling joins a name only when it ends the same way"""
+    ea, eb = a.lower()[-1], b.lower()[-1]
+    return VCLASS.get(ea, "c") == VCLASS.get(eb, "c") or (a.lower().endswith("ee") and eb == "i") or (b.lower().endswith("ee") and ea == "i")
 for disp, sps, nf, nm, rec, regions, states, west_only in INDIA:
     tot = nf + nm
     sps = [x for x in sps if re.fullmatch(r"[A-Z][a-z]{2,13}", x)]
@@ -489,8 +494,7 @@ for disp, sps, nf, nm, rec, regions, states, west_only in INDIA:
         if hit:
             if c * 5 < tot and not hit.curated:
                 continue   # the other gender's name, rarely given to this one
-            merge(hit, sps, usage=c)
-            hit.usage = max(hit.usage, c)
+            merge(hit, [s0 for s0 in sps if same_end(s0, hit.sp[0])], usage=c)
             if c >= IN_COUNT.get(id(hit), 0):   # the largest group of the rolls speaks for the name
                 IN_COUNT[id(hit)] = c
                 hit.src = src
@@ -523,6 +527,14 @@ for disp, sps, nf, nm, rec, regions, states, west_only in INDIA:
             NORM_INDEX.setdefault((nk(s0), g), n)
         in_added += 1
 print(f"names used in India: {in_added} added, {in_merged} matched to names already in the directory")
+# how many people have a name: India's voter rolls only (the UK / Canada baby counts no longer count, nor show)
+uk_cleared = 0
+for n0 in ALL:
+    n0.usage = IN_COUNT.get(id(n0), n0.usage if n0.src.startswith("Used in India") else 0)
+    if n0.src.startswith("Used by families in the UK") or n0.src.startswith("Popular in the UK"):
+        n0.src = ""
+        uk_cleared += 1
+print(f"UK / Canada counts cleared from {uk_cleared} names")
 
 # ---------------------------------------------------------------- 3c. given names recorded in Wiktionary
 # Names that Wiktionary lists as a given name in an Indian, Muslim, Jewish or Parsi tradition, with no baby counts

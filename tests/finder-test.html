@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name finder test</title>
+<style>
+  :root { --bg: #fbfaf7; --fg: #1d1b17; --muted: #6b665c; --line: #e2ded5; --good: #2f6b3a; --bad: #a33b2b; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { color: var(--muted); margin: 4px 0 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  td.n { font-variant-numeric: tabular-nums; }
+  .low { color: var(--bad); font-weight: 600; }
+  .ok { color: var(--good); }
+  .names { color: var(--muted); max-width: 520px; }
+  #sum { font-size: 15px; margin: 12px 0 20px; }
+  iframe { width: 1px; height: 1px; border: 0; position: absolute; left: -9999px; }
+  button { font: inherit; padding: 6px 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Name finder test</h1>
+  <p>Runs the Name finder of naam-ank-studio.html for a spread of dates of birth, genders, surnames and master numbers, and scores what it suggests. A <b>decent</b> name passes every check (0 ✕), has at most 3 cautions (!), is a real name in use (on the hand-made lists, or at least 3,000 people in India have it), has a meaning, keeps one of its own spellings (not a small change made up to reach a master) and has at most 4 syllables.</p>
+  <button id="go" type="button">Run the test</button>
+  <div id="sum"></div>
+  <table id="tbl"></table>
+</main>
+<iframe id="fr" src="../naam-ank-studio.html?nftest" title="studio"></iframe>
+<script>
+// [label, dob, gender, surname, masters (person card), match]
+const CASES = [
+  ["M1 boy", "01-01-2020", "M", "Sharma", "", "both"],
+  ["M1 girl", "10-04-2023", "F", "Patel", "", "both"],
+  ["M2 boy", "02-12-2000", "M", "Verma", "", "both"],
+  ["M2 girl", "20-06-2024", "F", "Reddy", "", "both"],
+  ["M3 boy", "03-05-2018", "M", "Gupta", "", "both"],
+  ["M3 girl", "21-09-2022", "F", "Singh", "", "both"],
+  ["M4 boy", "04-04-2004", "M", "Khan", "", "both"],
+  ["M4 girl", "13-08-2021", "F", "Das", "", "both"],
+  ["M5 boy", "14-03-1995", "M", "Thakur", "", "both"],
+  ["M5 girl", "23-11-2025", "F", "Iyer", "", "both"],
+  ["M6 boy", "06-11-2021", "M", "Joshi", "", "both"],
+  ["M6 girl", "24-02-2019", "F", "Mehta", "", "both"],
+  ["M7 boy", "07-01-1985", "M", "Ansari", "", "both"],
+  ["M7 girl", "16-10-2024", "F", "Nair", "", "both"],
+  ["M8 boy", "08-08-2016", "M", "Yadav", "", "both"],
+  ["M8 girl", "26-07-2025", "F", "Kapoor", "", "both"],
+  ["M9 boy", "09-03-2017", "M", "Mishra", "", "both"],
+  ["M9 girl", "27-12-2023", "F", "Chatterjee", "", "both"],
+  ["masters 5,6 boy", "02-12-2000", "M", "Sharma", "5, 6", "both"],
+  ["masters 1,5 girl", "14-03-1995", "F", "Patel", "1, 5", "both"],
+  ["masters 23 boy", "08-08-2016", "M", "Gupta", "23, 5", "either"],
+  ["masters 6 girl", "07-01-1985", "F", "Singh", "6", "both"],
+  ["no surname boy", "29-09-2023", "M", "", "", "both"],
+  ["no surname girl", "31-12-2019", "F", "", "", "both"],
+];
+const decent = (r) => r.bad === 0 && r.warn <= 3 && (r.cur || r.use >= 3000) && (r.mean || r.cur) && !r.adj && (r.syl || 9) <= 4;
+const good5 = (r) => r.bad === 0 && r.warn <= 5 && (r.cur || r.use >= 3000) && (r.mean || r.cur) && !r.adj && (r.syl || 9) <= 4;
+const med = (a) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const td = (v, cls) => "<td class='" + (cls || "") + "'>" + v + "</td>";
+window.REPORT = null;
+async function runAll() {
+  const T = document.getElementById("fr").contentWindow.NF_TEST;
+  if (!T) { document.getElementById("sum").textContent = "The studio did not load with ?nftest."; return; }
+  const tbl = document.getElementById("tbl");
+  tbl.innerHTML = "<tr><th>Case</th><th>M·B</th><th>Shown</th><th>Decent</th><th>Up to 5 !</th><th>Decent in top 30</th><th>! top 30</th><th>Used by (median, top 30)</th><th>Meaning</th><th>Small changes</th><th>Initials</th><th>s</th><th>Top 15</th></tr>";
+  const rows = [];
+  for (const [lab, dob, g, sur, masters, match] of CASES) {
+    const r = await T.run({ dob, gender: g, sur, masters, match, name: sur ? "Test " + sur : "Test" });
+    const top = r.res.slice(0, 30), dec = r.res.filter(decent), d30 = top.filter(decent).length;
+    const row = { lab, mb: r.M + "·" + r.B, n: r.res.length, forced: r.forced, dec: dec.length, g5: r.res.filter(good5).length, d30,
+      warn: top.length ? (top.reduce((s, x) => s + x.warn, 0) / top.length) : 0, use: med(top.map((x) => x.use)),
+      mean: top.length ? top.filter((x) => x.mean).length / top.length : 0, adj: top.length ? top.filter((x) => x.adj).length / top.length : 0,
+      ini: new Set(top.map((x) => x.sp[0])).size, ms: r.ms, top: top.slice(0, 15).map((x) => x.sp + (x.adj ? "*" : "") + (x.bad ? "✕" : "")), dnames: dec.slice(0, 40).map((x) => x.sp) };
+    rows.push(row);
+    tbl.insertAdjacentHTML("beforeend", "<tr>" + td(lab) + td(row.mb) + td(row.n + (r.forced ? " (✕ shown)" : ""), "n" + (r.forced ? " low" : "")) + td(row.dec, "n " + (row.dec < 30 ? "low" : "ok")) + td(row.g5, "n") + td(row.d30 + " / " + top.length, "n " + (row.d30 < 20 ? "low" : "ok"))
+      + td(row.warn.toFixed(1), "n") + td(row.use.toLocaleString("en-IN"), "n") + td(Math.round(row.mean * 100) + "%", "n") + td(Math.round(row.adj * 100) + "%", "n") + td(row.ini, "n") + td((row.ms / 1000).toFixed(1), "n") + td(row.top.join(", "), "names") + "</tr>");
+  }
+  const decs = rows.map((r) => r.dec), d30s = rows.map((r) => r.d30);
+  const sum = { medG5: med(rows.map((r) => r.g5)), cases: rows.length, minDecent: Math.min(...decs), medDecent: med(decs), casesUnder30: decs.filter((d) => d < 30).length, medD30: med(d30s), casesTop30Under20: d30s.filter((d) => d < 20).length, forced: rows.filter((r) => r.forced).length };
+  document.getElementById("sum").innerHTML = "Decent names per case: lowest <b>" + sum.minDecent + "</b>, median <b>" + sum.medDecent + "</b>; cases under 30 decent: <b>" + sum.casesUnder30 + "</b> of " + sum.cases + ". Decent in the top 30: median <b>" + sum.medD30 + "</b>; cases under 20: <b>" + sum.casesTop30Under20 + "</b>. Cases where nothing passed: <b>" + sum.forced + "</b>. With up to 5 ! allowed: median <b>" + sum.medG5 + "</b>.";
+  window.REPORT = { sum, rows };
+}
+document.getElementById("go").addEventListener("click", runAll);
+</script>
+</body>
+</html>

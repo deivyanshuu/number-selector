@@ -683,7 +683,7 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="fbar fgo">
         <button class="btn primary" id="fGo" type="button">Find names</button>
         <label class="field" style="min-width:170px"><span class="lab">Sort by</span>
-          <select id="fSort"><option value="fit">Best fit to the numbers</option><option value="used">Most used today</option><option value="short">Shortest first</option><option value="az">A to Z</option></select></label>
+          <select id="fSort"><option value="fit">Best overall: numbers and how well known</option><option value="used">Most used today</option><option value="short">Shortest first</option><option value="az">A to Z</option></select></label>
         <span class="grow"></span>
         <button class="btn" id="fShowStar" type="button">★ Shortlist</button>
         <button class="btn" id="fShowHidden" type="button">Hidden names</button>
@@ -4380,7 +4380,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     });
   }
   // bump when the data files change, so browsers don't keep an old copy of the name list
-  const DATA_V = "2026-12-06g";
+  const DATA_V = "2026-12-07a";
   async function fetchJson(path, label) {
     if (location.protocol === "file:") return scriptData(path, label);
     let r = null, err = null;
@@ -4420,7 +4420,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         const keep = x.sp.filter((s, i) => i === 0 || !other.has(s.toLowerCase()) || mine.has(s.toLowerCase()));
         if (keep.length) x.sp = keep;
       });
-      FD.dir = list; FD.brands = brands; FD.cr = crw;
+      FD.dir = list; FD.brands = brands; FD.cr = crw; FD.inUse = inUse;
       FD.crTheme = Object.fromEntries(crw.themes.map(([id, lab, ws]) => [id, { lab, ws }]));
       FST.theme = FST.theme.filter((t) => FD.crTheme[t]); if (!FST.theme.length) FST.theme = ["gaming"];
       segBuild("fTheme", crw.themes.map(([id, lab, ws]) => [id, lab, ws.slice(0, 6).join(", ")]), "theme", true);
@@ -4602,6 +4602,11 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (w.length > 1) {
         groups[3][1].forEach((r) => { const k = r.t.split(":")[0]; if (/^[A-Z]{2,8}$/.test(k) && !firstU.includes(k)) r.fixed = true; });
         groups[4][1].forEach((r) => { const m = r.t.match(/ in ([A-Z]+)/); if (m && m[1] !== w[0]) r.fixed = true; });
+        // a count rule the surname / middle name sets off on its own (Chatterjee has three E's) is the same for
+        // every first name too
+        P = personFor(name.split(/\s+/).slice(1).join(" "), base);
+        const restQ = new Set(countRows().filter((r) => r.s === "bad" || r.s === "warn").map((r) => r.q));
+        groups[5][1].forEach((r) => { if (restQ.has(r.q)) r.fixed = true; });
       }
       return groups;
     } finally { P = keep; }
@@ -4631,10 +4636,11 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         if (a.length === 1 && b.length === 2 && b[0] === a && (low[i + 1] === a || low[i - 1] === a)) continue;   // a → aa only on a single a
         if (a.length === 1 && VOW.test(a) && (VOW.test(low[i - 1] || "") || VOW.test(low[i + 1] || ""))) continue; // not inside ai, au, ia …
         if (a === "t" && low[i + 1] === "h") continue;
+        if (a === "th" && i + 2 === low.length) continue;   // a final th stays: Siddharth, Hetarth (not Hetart)
         if ((a === "v" || a === "w") && (i === low.length - 1 || VOW.test(low[i - 1] || "a"))) continue;   // only after a consonant: Vishva ↔ Vishwa
         if (i === 0 && a[0] !== b[0]) continue;
         const t = low.slice(0, i) + b + low.slice(i + a.length);
-        if (!/(.)/.test(t)) out.push(t);
+        if (!/(.)\1\1/.test(t)) out.push(t);
       }
     });
     // Arjun ↔ Arjuna, Keshav ↔ Keshava: boys' Indian names only
@@ -4652,7 +4658,12 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const pairs = it.kind === "brand" ? ADJ_BRAND : it.x && /[hsjbmp]/.test(it.x.comm) ? ADJ : null;
     if (!pairs) return [];
     const have = new Set(sps.map((s) => s.toLowerCase())), out = [];
-    sps.slice(0, 3).forEach((s) => adjOnce(s, it.x ? it.x.g : "", pairs, !!(it.x && /[hjb]/.test(it.x.comm))).forEach((t) => { const k = t.toLowerCase(); if (!have.has(k)) { have.add(k); out.push(t); } }));
+    const g = it.x ? it.x.g : "", other = FD.inUse && (g === "M" ? FD.inUse.F : g === "F" ? FD.inUse.M : null), mine = FD.inUse && FD.inUse[g];
+    sps.slice(0, 3).forEach((s) => adjOnce(s, g, pairs, !!(it.x && /[hjb]/.test(it.x.comm))).forEach((t) => {
+      const k = t.toLowerCase();
+      if (have.has(k) || (other && other.has(k) && !(mine && mine.has(k)))) return;
+      have.add(k); out.push(t);
+    }));
     return out.slice(0, max);
   }
 
@@ -4759,6 +4770,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (x.syl > maxSyl && !(cats.includes("D") && c.dev && !cats.includes("P"))) return false;
       if (meanSet.length && !meanSet.some((m) => x.grp.includes(m) || MEAN_RX[m].test(x.mean))) return false;
       if (OV.hide[x.key] && !c.showHidden) return false;
+      // names seen only in the voter rolls with no meaning: suggested only when common (10,000 people or more), so
+      // not Goumect, Webha or Goma
+      if (f === "baby" && !x.cur && !x.mean && (x.use || 0) < 10000 && !c.dev) return false;
       return true;
     });
     // names in real use first, so a spelling shared by two names stays with the better-known one
@@ -4865,6 +4879,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 
     const items = collectItems(c);
     const stat = { names: items.length, sp: 0, adj: 0, combos: 0, drop: { master: 0, flag: 0, repeat: 0 }, why: {} };
+    c.stat = stat;
     const res = [];
     let i = 0;
     prog.hidden = false; prog.firstElementChild.style.width = "0";
@@ -4885,7 +4900,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         adj.forEach((s) => { const r = evalSpelling(s, tlOf(s), c); r.adj = true; if (r.best) rs.push(r); });
         stat.sp += own.length; stat.adj += adj.length;
         rs.forEach((r) => { stat.combos += r.checked; });
-        const ok = rs.filter((r) => r.best).sort((a, b) => (b.best.score - 3 * b.adj) - (a.best.score - 3 * a.adj) || a.adj - b.adj);
+        rs.forEach((r) => { r.spi = r.adj ? 0 : Math.min(Math.max(own.indexOf(r.s), 0), 3); });
+        const spPen = (r) => 3 * r.adj + 1.5 * r.spi;
+        const ok = rs.filter((r) => r.best).sort((a, b) => (b.best.score - spPen(b)) - (a.best.score - spPen(a)) || a.adj - b.adj);
         if (!ok.length) {
           const r0 = rs.find((r) => r.r) || {};
           stat.drop[r0.r || "flag"]++;
@@ -4896,8 +4913,10 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         const pop = Math.log10((it.use || 0) + 1);
         // names families give today come first: the curated list, then names with recorded use; long or traditional ones later
         const x0 = it.x, inUse = x0 && (x0.cur || x0.use >= 20);
-        const fit = best.best.score + (best.adj ? -3 : 0) + Math.min(pop, 3.5) * 1.2 + (x0 && x0.cur ? 4 : 0) + (inUse ? 2 : 0)
-          - (x0 && x0.style === "t" ? 2 : 0) - (x0 && x0.syl > 4 ? 2 : 0);
+        // every name shown passes the checks, so beyond its numbers a name that families know and like comes first:
+        // on the hand-made lists, used by many people in India, modern, with a meaning, two or three syllables
+        const longEnd = best.adj && /aa$/i.test(best.s) && !/aa$/i.test(it.sp ? it.sp[0] : "");
+        const fit = 0.8 * best.best.score + (best.adj ? -4 : 0) + (longEnd ? -3 : 0) - 1.5 * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0);
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
       }
       prog.firstElementChild.style.width = (items.length ? Math.round(i / items.length * 100) : 100) + "%";
@@ -4939,6 +4958,12 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       }
       fMoreRender();
     })();
+  }
+  function nameQuality(x, pop) {
+    if (!x) return 0;
+    const syl = x.syl || 2;
+    return (x.cur ? 5 : 0) + 1.6 * Math.min(pop, 5) + ({ m: 2, c: 0, t: -3 }[x.style] || 0) + (x.mean ? 1.5 : -2)
+      + (syl === 1 ? -0.5 : syl === 4 ? -2 : syl >= 5 ? -4 : 0);
   }
   function fSort() {
     const k = $("fSort").value;
@@ -4999,7 +5024,6 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       tag(STYLE_LAB[x.style] || "");
       tag(x.syl + (x.syl === 1 ? " syllable" : " syllables"));
       effCats(x).split("").forEach((k) => tag(CAT_LAB[k]));
-      if (x.use) tag(x.use.toLocaleString() + " babies in UK / Canada registers");
       if (/guessed/.test(x.src || "")) tag("community guessed from the spelling");
       else if (x.src && !/^Used by/.test(x.src)) tag(x.src);
     } else (it.tags || [it.mean]).forEach(tag);
@@ -5215,7 +5239,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     }
     // Arjun ↔ Arjuna: boys' names
     if (o.loose && o.g === "M") {
-      if (/[^aeiouyh]$/.test(s) && s.length >= 4) out.push([s + "a", { lab: "a added at the end", tier: 2 }]);
+      if (/[^aeiouyh]$/.test(s) && s.length >= 4 && !(FD.inUse && FD.inUse.F.has(s + "a") && !FD.inUse.M.has(s + "a"))) out.push([s + "a", { lab: "a added at the end", tier: 2 }]);
       if (/[^aeiouyh]a$/.test(s) && s.length >= 5) out.push([s.slice(0, -1), { lab: "final a dropped", tier: 2 }]);
     }
     const nd = (t) => (t.match(/aa|ee|oo|uu/g) || []).length;
@@ -5772,6 +5796,35 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   function sanitize(obj) { const out = {}; if (obj && typeof obj === "object") Object.keys(obj).forEach((k) => { const v = obj[k]; if (KEY_RE.test(k) && [2, 1, 0, -1, -2].includes(v)) out[k] = v; }); return out; }
   function sanitizeNotes(obj) { const out = {}; if (obj && typeof obj === "object") Object.keys(obj).forEach((k) => { const v = obj[k]; if (KEY_RE.test(k) && typeof v === "string" && v.trim()) out[k] = v.slice(0, 2000); }); return out; }
   function sanitizeCustom(arr) { return Array.isArray(arr) ? [...new Set(arr.filter((k) => typeof k === "string" && /^[A-Z]{3,8}$/.test(k)))].slice(0, 300) : []; }
+
+  // ======================= test hook (only with ?nftest in the address: tests/finder-test.html) =======================
+  if (/[?&]nftest\b/.test(location.search)) {
+    window.NF_TEST = {
+      // one finder run for a person: { name, dob, gender, style, syl, comm, reg, sur, mid, masters, mastF, mastL, match, adjust }
+      async run(o) {
+        nameIn.value = o.name || ""; dobIn.value = o.dob; masterIn.value = o.masters || "";
+        FST.for = "baby"; FST.gender = o.gender || ""; FST.style = o.style || ["m", "c"]; FST.syl = String(o.syl || "3");
+        FST.comm = o.comm || []; FST.reg = o.reg || []; FST.mean = o.mean || [];
+        const v = { fSur: o.sur || "", fMid: o.mid || "", fMastF: o.mastF || "", fMastL: o.mastL || "", fStart: "", fQ: "", fNot: "", fMatch: o.match || "both" };
+        Object.entries(v).forEach(([id, val]) => { if ($(id)) $(id).value = val; });
+        $("fAdjust").checked = o.adjust !== false; $("fFlags").checked = false; $("fExact").checked = !!o.exact; $("fDev").checked = false;
+        $("fRepeat").value = "either"; $("fSort").value = "fit";
+        await loadFinder();
+        const t0 = performance.now();
+        finderRun();
+        const runAt = fRun;
+        await new Promise((ok) => { (function w() { if (!$("fProg").hidden || /^(Checking|Loading)/.test($("fInfo").textContent)) setTimeout(w, 60); else setTimeout(ok, 30); })(); });
+        const ms = Math.round(performance.now() - t0);
+        const forced = !!(fCtx && fCtx.forced);
+        const st = fCtx && fCtx.stat;
+        return { ms, forced, runs: fRun - runAt + 1, info: $("fInfo").textContent, M: P.M, B: P.B, items: st ? st.names : 0, drop: st ? st.drop : null,
+          why: st ? Object.entries(st.why).sort((a, b) => b[1] - a[1]).slice(0, 12) : [],
+          res: fRes.map((r) => { const x = r.it.x || {}; const b = r.best;
+            return { name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
+              fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc }; }) };
+      },
+    };
+  }
 
   // ======================= start =======================
   try { const s = lsGet(LS_KEY); if (s) ratings = sanitize(JSON.parse(s)); } catch (e) {}

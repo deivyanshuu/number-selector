@@ -52,7 +52,6 @@ def ikey(s, strong=True):
     if strong:
         k = k.replace("o", "u")
         k = re.sub(r"(?<=.)a(?=.)", "", k)
-        k = re.sub(r"(.)+", r"", k)
     return k
 
 

@@ -5372,6 +5372,16 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (hit.lvl) { const mb = el("span", "mbadge", (hit.lvl === 2 ? "on master " : "master digit ") + hit.ms.join(", ")); mb.title = "Master numbers: " + masters.join(", "); frag.appendChild(mb); }
     return frag;
   }
+  // a name from the review or the calculator, with its date of birth (and target), in the whole studio: every tab shows its calculation
+  function openFull(full, dob) {
+    if (dob) dobIn.value = dob;
+    masterIn.value = "";
+    nameIn.value = full;
+    [dobIn, masterIn, nameIn].forEach((x) => x.dispatchEvent(new Event("input", { bubbles: true })));
+    openCandidate(full);
+    showTab("checks");
+    const top = document.querySelector("section.person"); if (top) top.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   function openCandidate(full) {
     nameIn.value = full; $("phoneIn").value = "";
     lsSet("lpv-name", full); lsSet("lpv-phone", "");
@@ -6345,7 +6355,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const hd = el("div", "rvhead");
       hd.append(el("span", "note", "Case " + i + " of " + RV_N), el("span", "big", c.name),
         el("span", "fmeta", c.dob + " · Moolank " + kk.moolank + " · Bhagyank " + kk.bhag + " · " + (c.g === "M" ? "boy" : "girl") + " · " + COMM_LAB[c.comm] + " · " + RV_TONE[c.tone] + " tone · target full-name compound " + c.target + " (" + (cpInfo(c.target) || {}).name + ")"));
+      { const ob = el("button", "kbbtn", "Open the name as it is"); ob.type = "button"; ob.addEventListener("click", () => openFull(c.name, c.dob)); hd.appendChild(ob); }
       if (sg.orig) hd.appendChild(el("span", "fmeta", "As it is: first name " + sg.orig.fc + ", full name " + sg.orig.fullC + ", " + sg.orig.bad + " ✕ · " + sg.orig.warn + " ! · score " + sg.orig.s100 + "/100"));
+      hd.appendChild(el("span", "note", "✕ and ! on each name count what the name itself changes. Open shows every calculation (compounds, Ank Kundali, dasha, sounds, all checks); those checks also list the rules set by the date of birth and the surname, which are the same for every name here."));
       box.appendChild(hd);
       const section = (title, list, empty) => {
         const sec = el("div", "rvsec"); sec.appendChild(el("h3", "", title));
@@ -6360,6 +6372,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
             b.addEventListener("click", () => { rec.votes[key] = rec.votes[key] === val ? 0 : val; if (!rec.votes[key]) delete rec.votes[key]; vote.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(rec.votes[key] === (x.classList.contains("up") ? 1 : -1)))); rvSave(i); });
             vote.appendChild(b);
           });
+          const ob = el("button", "kbbtn", "Open"); ob.type = "button"; ob.title = "See every calculation for " + v.full + ": compounds, Ank Kundali, dasha, sounds, checks";
+          ob.addEventListener("click", () => openFull(v.full, c.dob));
+          vote.prepend(ob);
           row.append(info, vote); sec.appendChild(row);
         });
         box.appendChild(sec);
@@ -6441,8 +6456,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const why = el("tr", "why"), wc = el("td"); wc.colSpan = 13; why.appendChild(wc); why.hidden = true;
       wb.addEventListener("click", () => { if (!wc.children.length) wc.appendChild(checksList(v.full, k)); why.hidden = !why.hidden; });
       const ob = el("button", "kbbtn", "Open"); ob.type = "button"; ob.title = "Open this name in the person card";
-      ob.addEventListener("click", () => { dobIn.value = $("cmpDob").value.trim() || dobIn.value; openCandidate(v.full); showTab("checks"); });
-      act.append(wb); if (!window.NAAM_REVIEW) act.append(ob); tr.appendChild(act);
+      const dobC = $("cmpDob").value.trim();
+      ob.addEventListener("click", () => openFull(v.full, dobC || dobIn.value));
+      act.append(wb, ob); tr.appendChild(act);
       tb.append(tr, why);
     });
     out.appendChild(tb);
@@ -6478,9 +6494,6 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   if (window.NAAM_REVIEW) {
     document.querySelector("header.top h1").textContent = "Naam Ank Review";
     document.querySelector("header.top .sub").textContent = "200 practice cases to mark, and a calculator to compare names, with the same rules and your own sound ratings as the Naam Ank Studio.";
-    document.querySelectorAll(".mtab").forEach((t) => { t.hidden = t.dataset.tab !== "review"; });
-    document.querySelector("section.person").hidden = true;
-    kDockOff = true; $("kDock").hidden = true;
     $("cmpDob").placeholder = "DD-MM-YYYY";
     showTab("review"); rvCountShow(); rvShow(Number(lsGet("lpv-rv-last")) || 1);
   }

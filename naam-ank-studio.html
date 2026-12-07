@@ -462,6 +462,27 @@ details.kbd .kb { font-size: 13.5px; }
 .cxcmp .up { color: var(--vp1-fg); }
 .cxcmp .down { color: var(--vn2); }
 #pane-correct .panel { grid-template-columns: minmax(0, 1fr); }
+#pane-review .panel { grid-template-columns: minmax(0, 1fr); }
+#cmpNames { font: 500 15px var(--mono); min-height: 120px; }
+.cmpwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cmpt { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 13.5px; }
+.cmpt th, .cmpt td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmpt th { font-size: 12px; color: var(--muted); font-weight: 500; }
+.cmpt td.n { font-family: var(--mono); white-space: nowrap; }
+.cmpt .up { color: var(--vp1-fg); font-weight: 600; } .cmpt .down { color: var(--vn2); font-weight: 600; }
+.cmpt tr.why td { background: var(--surface); }
+.rvcase { display: grid; gap: var(--s4); border-top: 2px solid var(--rule); padding-top: var(--s4); }
+.rvhead { display: grid; gap: 4px; }
+.rvhead .big { font: 500 28px/1.15 var(--display); }
+.rvsec h3 { margin: var(--s2) 0; font: 500 19px/1.2 var(--display); text-transform: none; letter-spacing: 0; color: var(--fg); }
+.rvrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s4); align-items: center; padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+.rvrow .nm { font: 500 18px var(--display); }
+.rvrow .meta { font-size: 12.5px; color: var(--muted); }
+.rvvote { display: flex; gap: 4px; }
+.rvvote button { font-size: 18px; min-width: 44px; min-height: 40px; border: 1px solid var(--line); background: transparent; border-radius: var(--r); cursor: pointer; }
+.rvvote button[aria-pressed="true"].up { background: var(--vp1); border-color: var(--vp2); }
+.rvvote button[aria-pressed="true"].down { background: var(--vn1); border-color: var(--vn2); }
+#rvExportBox { font: 12px var(--mono); }
 .fbody h3 .opt { font: 400 12.5px var(--body); color: var(--faint); margin-left: var(--s2); }
 .cxcmpstep { margin-top: var(--s7); }
 .cxcmpstep .fnum { font-size: 34px; }
@@ -547,6 +568,7 @@ details.kbd .kb { font-size: 13.5px; }
   <nav class="mtabs" role="tablist" aria-label="Worksheets">
     <button class="mtab" role="tab" data-tab="finder" aria-selected="false">Name finder</button>
     <button class="mtab" role="tab" data-tab="correct" aria-selected="false">Name correction</button>
+    <button class="mtab" role="tab" data-tab="review" aria-selected="false">Review &amp; compare</button>
     <button class="mtab" role="tab" data-tab="sounds" aria-selected="true">Sounds</button>
     <button class="mtab" role="tab" data-tab="combos" aria-selected="false">Combinations</button>
     <button class="mtab" role="tab" data-tab="compound" aria-selected="false">Compound</button>
@@ -796,6 +818,42 @@ details.kbd .kb { font-size: 13.5px; }
         <p class="note">Score: the same as the Name finder. A compound exactly on a master number adds 8, on the same single digit 4. Compound verdicts from your notes add 3 or take away 2 or 6. Your two-letter pair ratings add up. Each ✕ takes away 10 and each ! takes away 1.5. Spellings that need more changes rank a little lower.</p>
         <p class="note">Similar names: names from the name lists that share at least four sounds in a row with the name (Anshul, Anshuman and Priyansh share “ansh” with Piyanshu), plus a few made from that shared part with a common ending, marked invented. Each is scored the same way, with its own best spelling.</p>
       </details>
+    </div>
+  </section>
+
+  <!-- REVIEW & COMPARE -->
+  <section class="pane" id="pane-review" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="fhero"><div>
+        <h2>Compare &amp; calculate</h2>
+        <p class="note">Type names, one per line, with the date of birth (and a target if you like). Every number from your rules sits side by side: compounds and their verdicts, the three start checks, sounds, ✕ and !, the dasha running now, the target, and the score out of 100. Change a letter and press Calculate again to compare.</p>
+      </div></div>
+      <div class="frow">
+        <div class="field wide"><label for="cmpNames">Names (one per line)</label><textarea id="cmpNames" rows="5" spellcheck="false" placeholder="Riya Sharma&#10;Riyaa Sharma&#10;Riya K Sharma"></textarea></div>
+        <div class="field"><label for="cmpDob">Date of birth</label><input type="text" id="cmpDob" class="mono" placeholder="from the person card" autocomplete="off"></div>
+        <div class="field"><label for="cmpTF">Target: first name</label><input type="text" id="cmpTF" class="mono" placeholder="e.g. 23 or 5" autocomplete="off"></div>
+        <div class="field"><label for="cmpTL">Target: full name</label><input type="text" id="cmpTL" class="mono" placeholder="e.g. 41 or 5" autocomplete="off"></div>
+      </div>
+      <div class="fbar"><button class="btn primary" id="cmpGo" type="button">Calculate</button><span class="note" id="cmpInfo"></span></div>
+      <div id="cmpOut" class="cmpwrap"></div>
+    </div>
+    <div class="panel">
+      <div class="fhero"><div>
+        <h2>Review: 200 practice cases</h2>
+        <p class="note">Each case is a random name, not chosen to be good, with a random date of birth, gender, community, tone (modern, classic, traditional) and a random good full-name compound to reach. The studio suggests new names and a correction. Mark each suggestion 👍 or 👎, give the case a verdict and write what you would change. In the studio on claude.ai your reviews are saved to your account so Claude can read them and improve the rules; elsewhere they stay in this browser (Export copies them).</p>
+      </div></div>
+      <div class="fbar">
+        <button class="btn" id="rvPrev" type="button">‹ Previous</button>
+        <label class="field" style="min-width:110px"><span class="lab">Case (1–200)</span><input type="number" id="rvNum" min="1" max="200" value="1"></label>
+        <button class="btn" id="rvNext" type="button">Next ›</button>
+        <button class="btn" id="rvNextNew" type="button">Next not reviewed</button>
+        <span class="grow"></span>
+        <span class="note" id="rvCount"></span>
+        <button class="btn" id="rvExport" type="button">Export my reviews</button>
+      </div>
+      <div class="fprog" id="rvProg" hidden><span></span></div>
+      <div id="rvOut"></div>
+      <textarea id="rvExportBox" rows="6" hidden readonly></textarea>
     </div>
   </section>
 
@@ -2543,7 +2601,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   cpAdd([57, 75], "Divine Jupiter", "warn", "Mixed; financial caution. Much better compounds exist for balancing.");
   cpAdd([66], "Creative Jupiter", "warn", "Generally avoidable; good for design / Vastu / creative fields.");
   cpAdd([13, 31], "Karmic Rahu (karmic 4)", "bad", "Never give 13/31 as a name compound.");
-  cpAdd([22], "Master number of Rahu", "warn", "Illusion; does very well or poorly. Letter T has the same effect.");
+  cpAdd([22], "Master number of Rahu", "bad", "Not recommended: a compound of 4, and we never balance a name on 4. Illusion; does very well or poorly. Letter T has the same effect.");
   cpAdd([40], "Most negative Rahu", "bad", "Strongly avoid for personal names.");
   cpAdd([49], "Absolute avoidable 4", "bad", "Highly avoid: sudden accidents, fire danger (Himashree Boro = 49).");
   cpAdd([58, 85], "Powerful Rahu", "bad", "Avoidable for personal names; company names only (auto, tech, land, metal).");
@@ -6091,8 +6149,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   function sanitizeCustom(arr) { return Array.isArray(arr) ? [...new Set(arr.filter((k) => typeof k === "string" && /^[A-Z]{3,8}$/.test(k)))].slice(0, 300) : []; }
 
   // ======================= test hook (only with ?nftest in the address: tests/finder-test.html) =======================
-  if (/[?&]nftest\b/.test(location.search)) {
-    window.NF_TEST = {
+  const NF = {
       // one finder run for a person: { name, dob, gender, style, syl, comm, reg, sur, mid, masters, mastF, mastL, match, adjust }
       async run(o) {
         nameIn.value = o.name || ""; dobIn.value = o.dob; masterIn.value = o.masters || "";
@@ -6117,10 +6174,198 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
           why: st ? Object.entries(st.why).sort((a, b) => b[1] - a[1]).slice(0, 12) : [],
           res: fRes.map((r) => { const x = r.it.x || {}; const b = r.best;
             return { s100: score100(b.best.score), gen: !!x.gen, name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
-              fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc }; }) };
+              fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: !!b.best.init }; }) };
       },
-    };
+  };
+  if (/[?&]nftest\b/.test(location.search)) window.NF_TEST = NF;
+
+  // ======================= review: 200 practice cases, and compare & calculate =======================
+  const RV_COMM = [["h", 35], ["m", 20], ["s", 10], ["c", 10], ["j", 8], ["b", 6], ["p", 5], ["e", 6]];
+  const RV_SUR = { h: ["Sharma", "Verma", "Gupta", "Patel", "Reddy", "Nair", "Iyer", "Das", "Joshi", "Mehta", "Rao", "Yadav", "Mishra", "Kulkarni"],
+    m: ["Khan", "Ahmed", "Ansari", "Shaikh", "Siddiqui", "Qureshi", "Syed", "Pathan"], s: ["Singh", "Gill", "Sandhu", "Dhillon", "Grewal", "Bedi"],
+    c: ["Fernandes", "Dsouza", "Thomas", "Joseph", "Pereira", "Mathew", "George"], j: ["Jain", "Shah", "Mehta", "Doshi", "Kothari"],
+    b: ["Lama", "Bhutia", "Tamang", "Barua", "Sherpa"], p: ["Irani", "Wadia", "Mistry", "Daruwala", "Bharucha"], e: ["Cohen", "Samuel", "Benjamin", "Abraham", "Isaac"] };
+  // good full-name compounds from your notes (none of 4 or 8)
+  const RV_GOOD = [19, 37, 73, 46, 64, 55, 11, 12, 21, 39, 23, 32, 41, 15, 51, 33, 69, 25, 52, 34, 43, 27, 45, 54];
+  const RV_TONE = { m: "Modern", c: "Classic", t: "Traditional" };
+  const RV_N = 200;
+  let RV = {}; try { RV = JSON.parse(lsGet("lpv-review") || "{}") || {}; } catch (e) { RV = {}; }
+  const rvCache = new Map();
+  function rvCase(i) {
+    const r = rngOf("review-case-" + i), pick = (a) => a[Math.floor(r() * a.length)];
+    let t = r() * 100, comm = "h";
+    for (const [cm, w] of RV_COMM) { if ((t -= w) < 0) { comm = cm; break; } }
+    const g = r() < 0.5 ? "M" : "F", tone = pick(["m", "c", "t"]);
+    const y = 1960 + Math.floor(r() * 66), m = 1 + Math.floor(r() * 12), d = 1 + Math.floor(r() * 28);
+    const P0 = (x) => effCats(x).includes("P") && x.g === g;
+    let pool = FD.dir.filter((x) => P0(x) && x.comm.includes(comm) && x.style === tone);
+    if (pool.length < 15) pool = FD.dir.filter((x) => P0(x) && x.comm.includes(comm));
+    if (!pool.length) pool = FD.dir.filter(P0);
+    const x = pick(pool), first = pick(x.sp);
+    let sur = pick(RV_SUR[comm]);
+    if (comm === "s" && g === "F" && r() < 0.5) sur = "Kaur";
+    // a target the surname leaves room for: a first name adds about 8 to 45 (Reddy is 16, so never 15)
+    const sc = sumChald(sur), fit = RV_GOOD.filter((t) => t >= sc + 8 && t <= sc + 45);
+    return { i, comm, g, tone, dob: p2(d) + "-" + p2(m) + "-" + y, first, sur, name: first + " " + sur, target: pick(fit.length ? fit : RV_GOOD), mean: x.mean || "" };
   }
+  // the person card, the finder's and the correction's settings are put back after a case has been worked out
+  const RV_CX = ["cxTF", "cxTL", "cxMid", "cxGender"], RV_CXC = ["cxOnly", "cxMidSp", "cxNoMid", "cxSurSp", "cxDbl", "cxLoose", "cxFirst"];
+  function rvSnap() { return { name: nameIn.value, dob: dobIn.value, master: masterIn.value, fs: lsGet("lpv-finder2"), st: JSON.stringify(FST), cx: RV_CX.map((id) => $(id).value), cxc: RV_CXC.map((id) => $(id).checked) }; }
+  function rvRestore(q) {
+    nameIn.value = q.name; dobIn.value = q.dob; masterIn.value = q.master;
+    if (q.fs !== null) lsSet("lpv-finder2", q.fs);
+    Object.assign(FST, JSON.parse(q.st)); fLoad();
+    RV_CX.forEach((id, k) => { $(id).value = q.cx[k]; }); RV_CXC.forEach((id, k) => { $(id).checked = q.cxc[k]; });
+    renderPerson();
+  }
+  async function rvCorrect(c) {
+    nameIn.value = c.name; dobIn.value = c.dob; masterIn.value = "";
+    $("cxTF").value = ""; $("cxTL").value = String(c.target); $("cxMid").value = ""; $("cxGender").value = c.g;
+    $("cxOnly").checked = true; $("cxSurSp").checked = true; $("cxNoMid").checked = true;
+    const k = cxCtx(); if (k.err) return { err: k.err };
+    const o = cxOpts(k), run = cxRunN;
+    const got = await cxSpellings(k.word, k, o, run, null);
+    if (!got) return { err: "Interrupted" };
+    const orig = Object.assign({}, cxEval(k.word, k, [k.tails[0]]), { edits: [], cost: 0 });
+    const sp = got.all.filter((v) => v.reach).sort((a, b) => cxRank(b) - cxRank(a)).slice(0, 5);
+    const sim = await cxSimilar(k, Object.assign({}, o, { g: c.g }), run, () => {}, orig);
+    return { orig, sp, sim: sim && sim.res ? sim.res.slice(0, 5).map((x) => Object.assign({}, x.v, { simX: x.x })) : [] };
+  }
+  const rvItem = (v, kind) => ({ kind, full: v.full, s100: score100(v.nscore !== undefined ? v.nscore : v.score), fc: v.r ? v.r.fc : v.fc, fullC: v.b ? v.b.fullC : v.fullC,
+    bad: v.bad, warn: v.warn, dasha: v.ds && v.ds.cur ? v.ds.cur.l : "", note: kind === "c" ? (v.edits || []).map((e) => e.lab).join(", ") : kind === "s" ? (v.simX ? (v.simX.mean || "") : "invented") : "" });
+  async function rvCompute(c) {
+    await loadFinder();
+    const snap = rvSnap();
+    try {
+      const fr = await NF.run({ name: c.name, dob: c.dob, gender: c.g, comm: [c.comm], style: [c.tone], syl: 4, sur: c.sur, masters: "", mastL: String(c.target), match: "full", exact: true, for: "baby" });
+      const fin = fr.res.slice(0, 6).map((x) => ({ kind: "f", full: x.full, s100: x.s100, fc: x.fc, fullC: x.fullC, bad: x.bad, warn: x.warn, note: (x.gen ? (x.coin ? "coined" : "new name") : "real name") + (x.mean ? " · " + x.mean : "") + (x.init ? " · middle initial" : "") }));
+      const cr = await rvCorrect(c);
+      const orig = cr.orig ? rvItem(cr.orig, "o") : null;
+      return { fin, fInfo: fr.info, orig, sp: (cr.sp || []).map((v) => rvItem(v, "c")), sim: (cr.sim || []).map((v) => rvItem(v, "s")), err: cr.err || "" };
+    } finally { rvRestore(snap); }
+  }
+  function rvSave(i) {
+    lsSet("lpv-review", JSON.stringify(RV));
+    if (db && RV[i]) { try { db.doc("review/c" + i).set(Object.assign({ updatedAt: new Date().toISOString() }, RV[i])).catch(() => {}); } catch (e) {} }
+    rvCountShow();
+  }
+  function rvCountShow() { const n = Object.values(RV).filter((x) => x && (x.verdict || x.comment || Object.keys(x.votes || {}).length)).length; $("rvCount").textContent = n + " of " + RV_N + " reviewed" + (db ? " · saved to your account" : " · saved in this browser"); }
+  let rvBusy = false;
+  async function rvShow(i) {
+    i = Math.max(1, Math.min(RV_N, Math.round(i) || 1)); $("rvNum").value = i;
+    if (rvBusy) return; rvBusy = true;
+    const out = $("rvOut"); out.textContent = "";
+    try {
+      await loadFinder();
+      const c = rvCase(i);
+      out.appendChild(el("p", "note", "Working out case " + i + " (a few seconds)…"));
+      let sg = rvCache.get(i) || (RV[i] && RV[i].sugg);
+      if (!sg) { sg = await rvCompute(c); rvCache.set(i, sg); }
+      out.textContent = "";
+      const rec = RV[i] = Object.assign({ votes: {}, verdict: "", comment: "" }, RV[i] || {}, { case: c, sugg: sg });
+      const box = el("div", "rvcase");
+      const kk = kundali(+c.dob.slice(0, 2), +c.dob.slice(3, 5), +c.dob.slice(6), $("incCentury").checked);
+      const hd = el("div", "rvhead");
+      hd.append(el("span", "note", "Case " + i + " of " + RV_N), el("span", "big", c.name),
+        el("span", "fmeta", c.dob + " · Moolank " + kk.moolank + " · Bhagyank " + kk.bhag + " · " + (c.g === "M" ? "boy" : "girl") + " · " + COMM_LAB[c.comm] + " · " + RV_TONE[c.tone] + " tone · target full-name compound " + c.target + " (" + (cpInfo(c.target) || {}).name + ")"));
+      if (sg.orig) hd.appendChild(el("span", "fmeta", "As it is: first name " + sg.orig.fc + ", full name " + sg.orig.fullC + ", " + sg.orig.bad + " ✕ · " + sg.orig.warn + " ! · score " + sg.orig.s100 + "/100"));
+      box.appendChild(hd);
+      const section = (title, list, empty) => {
+        const sec = el("div", "rvsec"); sec.appendChild(el("h3", "", title));
+        if (!list.length) sec.appendChild(el("p", "note", empty));
+        list.forEach((v) => {
+          const key = v.kind + ":" + v.full, row = el("div", "rvrow"), info = el("div");
+          info.append(el("div", "nm", v.full), el("div", "meta", "Score " + v.s100 + "/100 · first " + v.fc + " · full " + v.fullC + (v.fullC === c.target ? " ✓ target" : "") + " · " + v.bad + " ✕ · " + v.warn + " !" + (v.dasha ? " · dasha " + v.dasha : "") + (v.note ? " · " + v.note : "")));
+          const vote = el("div", "rvvote");
+          [["up", "👍", 1], ["down", "👎", -1]].forEach(([cls, ic, val]) => {
+            const b = el("button", cls, ic); b.type = "button"; b.setAttribute("aria-label", (val > 0 ? "Good: " : "Not good: ") + v.full);
+            b.setAttribute("aria-pressed", String(rec.votes[key] === val));
+            b.addEventListener("click", () => { rec.votes[key] = rec.votes[key] === val ? 0 : val; if (!rec.votes[key]) delete rec.votes[key]; vote.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(rec.votes[key] === (x.classList.contains("up") ? 1 : -1)))); rvSave(i); });
+            vote.appendChild(b);
+          });
+          row.append(info, vote); sec.appendChild(row);
+        });
+        box.appendChild(sec);
+      };
+      section("New names (Name finder, " + COMM_LAB[c.comm] + ", " + RV_TONE[c.tone] + ")", sg.fin, "No new name reached the target with these choices. " + (sg.fInfo || ""));
+      section("Correction: same sound, on the target", sg.sp, "No respelling of " + c.first + " reaches " + c.target + ".");
+      section("Correction: similar names", sg.sim, "No similar name reaches " + c.target + ".");
+      const vd = el("div", "fbar"); vd.appendChild(el("span", "lab", "This case overall:"));
+      [["good", "Good"], ["ok", "Partly right"], ["bad", "Not good"]].forEach(([val, lab]) => {
+        const b = el("button", "btn", lab); b.type = "button"; b.setAttribute("aria-pressed", String(rec.verdict === val));
+        if (rec.verdict === val) b.classList.add("primary");
+        b.addEventListener("click", () => { rec.verdict = rec.verdict === val ? "" : val; vd.querySelectorAll(".btn").forEach((x) => x.classList.remove("primary")); if (rec.verdict === val) b.classList.add("primary"); rvSave(i); });
+        vd.appendChild(b);
+      });
+      box.appendChild(vd);
+      const cf = el("div", "field"), lab = el("label", "", "Comment (what is wrong, what you would suggest instead)"), ta = el("textarea");
+      lab.htmlFor = "rvComment"; ta.id = "rvComment"; ta.rows = 3; ta.value = rec.comment || "";
+      let tmr = null; ta.addEventListener("input", () => { rec.comment = ta.value.slice(0, 3000); clearTimeout(tmr); tmr = setTimeout(() => rvSave(i), 600); });
+      cf.append(lab, ta); box.appendChild(cf);
+      const cmpB = el("button", "btn", "Compare these in the calculator above"); cmpB.type = "button";
+      cmpB.addEventListener("click", () => { $("cmpNames").value = [c.name].concat(sg.fin.slice(0, 3).map((v) => v.full), sg.sp.slice(0, 3).map((v) => v.full), sg.sim.slice(0, 2).map((v) => v.full)).join("\n"); $("cmpDob").value = c.dob; $("cmpTL").value = String(c.target); $("cmpTF").value = ""; cmpRun(); $("pane-review").scrollIntoView({ behavior: "smooth" }); });
+      box.appendChild(cmpB);
+      out.appendChild(box);
+      rvSave(i);
+    } catch (e) { out.textContent = ""; out.appendChild(el("p", "note", "Could not work out this case (" + e.message + ").")); }
+    finally { rvBusy = false; }
+  }
+  $("rvPrev").addEventListener("click", () => rvShow(Number($("rvNum").value) - 1));
+  $("rvNext").addEventListener("click", () => rvShow(Number($("rvNum").value) + 1));
+  $("rvNum").addEventListener("change", () => rvShow(Number($("rvNum").value)));
+  $("rvNextNew").addEventListener("click", () => { for (let k = 1; k <= RV_N; k++) { const x = RV[k]; if (!x || !(x.verdict || x.comment || Object.keys(x.votes || {}).length)) { rvShow(k); return; } } });
+  $("rvExport").addEventListener("click", () => {
+    const box = $("rvExportBox"), slim = {};
+    Object.entries(RV).forEach(([k, x]) => { if (x && (x.verdict || x.comment || Object.keys(x.votes || {}).length)) slim[k] = { case: x.case, verdict: x.verdict, comment: x.comment, votes: x.votes }; });
+    box.value = JSON.stringify(slim, null, 1); box.hidden = false; box.select();
+    try { navigator.clipboard.writeText(box.value); } catch (e) {}
+  });
+  document.querySelector('.mtab[data-tab="review"]').addEventListener("click", () => { rvCountShow(); if (!$("rvOut").children.length) rvShow(Number($("rvNum").value) || 1); });
+
+  // ---- compare & calculate: every number side by side
+  function cmpRun() {
+    const out = $("cmpOut"); out.textContent = "";
+    const names = $("cmpNames").value.split(/\n+/).map((x) => x.trim()).filter((x) => /[A-Za-z]{2}/.test(x)).slice(0, 12);
+    if (!names.length) { $("cmpInfo").textContent = "Type at least one name."; return; }
+    const keepDob = dobIn.value;
+    if ($("cmpDob").value.trim()) dobIn.value = $("cmpDob").value.trim();
+    computePerson();
+    if (!P.k) { $("cmpInfo").textContent = P.dobErr || "Enter a date of birth."; dobIn.value = keepDob; computePerson(); return; }
+    const tF = parseMasters($("cmpTF").value), tL = parseMasters($("cmpTL").value);
+    const k = { base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF, mastL: tL, exact: true, showFlags: true, needFirst: false, needOn: () => true, repeatOk: () => true,
+      age: P.ageObj ? P.ageObj.age : null, tails: [], tF, tL, hasT: tF.length + tL.length > 0, memo: new Map() };
+    $("cmpInfo").textContent = "Moolank " + P.M + " · Bhagyank " + P.B + " · age " + fmtAge(P.ageObj.age) + (tF.length || tL.length ? " · targets: first " + (tF.join("/") || "—") + ", full " + (tL.join("/") || "—") : "") + ". The surname's own sounds don't count in the score, as in the Name finder.";
+    const tb = el("table", "cmpt"), hr = el("tr");
+    ["Name", "First name", "Full name", "Start checks", "Sound", "✕", "!", "Dasha now", "Target", "Score /100", "Δ vs first", ""].forEach((h) => hr.appendChild(el("th", "", h)));
+    tb.appendChild(hr);
+    let first = null;
+    names.forEach((nm) => {
+      const toks = nm.split(/\s+/).map((t) => t.replace(/[^A-Za-z]/g, "")).filter(Boolean), rest = toks.slice(1).map(cap).join(" ");
+      const sfix = toks.length > 1 ? soundScore(toks[toks.length - 1]) : 0;
+      const v = cxEval(toks[0], k, [{ t: rest, c: rest ? sumChald(rest) : 0, mid: "", from: "", sfix }]);
+      const s100 = score100(v.nscore), g = candidateChecks(v.full, k.base, k.dob);
+      const start = (g[1][1] || []).map((r) => r.s === "bad" ? "✕" : r.s === "warn" ? "!" : "✓").join(" ");
+      const ci = (n) => n > 9 ? n + " → " + reduce1(n) + " · " + (cpInfo(n) || {}).name + " (" + ({ good: "good", ok: "neutral", warn: "caution", bad: "avoid" }[(cpInfo(n) || {}).v] || "") + ")" : n + (is48(n) ? " (4/8)" : "");
+      const tOk = (tF.length ? (v.okF ? "first ✓ " : "first ✗ ") : "") + (tL.length ? (v.okL ? "full ✓" : "full ✗") : "") || "—";
+      const isFirst = first === null;
+      if (isFirst) first = s100;
+      const d = s100 - first, dd = el("td", "n " + (d > 0 ? "up" : d < 0 ? "down" : ""), isFirst ? "—" : (d > 0 ? "+" : "") + d);
+      const tr = el("tr");
+      tr.append(el("td", "", v.full), el("td", "n", ci(v.r.fc)), el("td", "n", rest ? ci(v.b.fullC) : "—"), el("td", "n", start), el("td", "n", (v.b.sc > 0 ? "+" : "") + v.b.sc),
+        el("td", "n", String(v.bad)), el("td", "n", String(v.warn)), el("td", "n", v.ds && v.ds.cur ? v.ds.cur.l + " until " + fmtAge(v.ds.cur.end) : "—"), el("td", "n", tOk), el("td", "n", String(s100)), dd);
+      const act = el("td"), wb = el("button", "kbbtn", "Why"); wb.type = "button";
+      const why = el("tr", "why"), wc = el("td"); wc.colSpan = 12; why.appendChild(wc); why.hidden = true;
+      wb.addEventListener("click", () => { if (!wc.children.length) wc.appendChild(checksList(v.full, k)); why.hidden = !why.hidden; });
+      const ob = el("button", "kbbtn", "Open"); ob.type = "button"; ob.title = "Open this name in the person card";
+      ob.addEventListener("click", () => { dobIn.value = $("cmpDob").value.trim() || dobIn.value; openCandidate(v.full); showTab("checks"); });
+      act.append(wb, ob); tr.appendChild(act);
+      tb.append(tr, why);
+    });
+    out.appendChild(tb);
+    dobIn.value = keepDob; computePerson();
+  }
+  $("cmpGo").addEventListener("click", cmpRun);
+  $("cmpNames").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) cmpRun(); });
 
   // ======================= start =======================
   try { const s = lsGet(LS_KEY); if (s) ratings = sanitize(JSON.parse(s)); } catch (e) {}

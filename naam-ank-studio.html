@@ -92,6 +92,9 @@ textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 1
 textarea:disabled { opacity: .6; }
 .check { display: flex; gap: var(--s2); align-items: center; font-size: 14px; color: var(--fg); min-height: 32px; cursor: pointer; }
 .check input { width: 17px; height: 17px; accent-color: var(--fg); flex: none; margin: 0; }
+.fban { border: 0; margin: var(--s2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, max-content); gap: 0 var(--s4); }
+.fban legend { grid-column: 1 / -1; padding: 0; font-size: 12.5px; color: var(--muted); margin-bottom: 2px; }
+@media (max-width: 560px) { .fban { grid-template-columns: 1fr; } }
 .perr { color: var(--vn2); font-size: 13px; margin: 0; }
 
 /* buttons: one shape for all; ink fills the primary, everything else is a hairline */
@@ -696,6 +699,12 @@ details.kbd .kb { font-size: 13.5px; }
             <div class="fopts">
               <label class="check"><input type="checkbox" id="fExact"> Exact master compound only (not just the same single digit)</label>
               <label class="check"><input type="checkbox" id="fFlags"> Also show spellings with ✕ from your notes (marked)</label>
+              <fieldset class="fban"><legend>Leave out names whose letters are enemies of the Moolank (M) or Bhagyank (B)</legend>
+                <label class="check"><input type="checkbox" id="fBan1M"> 1st letter against M</label>
+                <label class="check"><input type="checkbox" id="fBan1B"> 1st letter against B</label>
+                <label class="check"><input type="checkbox" id="fBan2M"> 2nd letter against M</label>
+                <label class="check"><input type="checkbox" id="fBan2B"> 2nd letter against B</label>
+              </fieldset>
               <label class="check"><input type="checkbox" id="fStrictB"> Bhagyank clash in the first two letters is a ✕ (your notes: Bhagyank is secondary, the Moolank compulsory, so by default it is a !)</label>
               <label class="check"><input type="checkbox" id="fStrictPairs"> Every negative-rated pair is a ✕ (by default only the opening pair and a negative sound score are; other negative pairs are a ! and lower the rank: “minimize negative combinations”)</label>
             </div>
@@ -4478,7 +4487,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 
   // the choices on the page (buttons), kept with the text boxes in localStorage
   const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["title", "mine", "z0", "rep", "two"] };
-  const F_IDS = ["fSur", "fMid", "fNoMid", "fMidInit", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fGenre", "fOwn", "fSort"];
+  const F_IDS = ["fSur", "fMid", "fNoMid", "fMidInit", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fBan1M", "fBan1B", "fBan2M", "fBan2B", "fGenre", "fOwn", "fSort"];
   const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer, writer"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
     baby: "Personal names only: names people give children today in every community, plus classic and (if you pick it) traditional names. No surname tricks: the first name is the name.",
@@ -5178,9 +5187,21 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   }
 
   // ---- one spelling: its first-name compound, then each surname / middle name
+  // the four boxes: the 1st or 2nd letter is an enemy of the Moolank or the Bhagyank (Name Numerology chart)
+  function letterBan(s, base, ban) {
+    const Ls = s.toUpperCase().replace(/[^A-Z]/g, "");
+    const tests = [[0, base.M, "Moolank"], [0, base.B, "Bhagyank"], [1, base.M, "Moolank"], [1, base.B, "Bhagyank"]];
+    for (let i = 0; i < 4; i++) {
+      if (!ban[i]) continue;
+      const [pos, t, tn] = tests[i], L = Ls[pos], n = L && CHALDEAN[L];
+      if (n && t && n !== t && relation(t, n) === "enemy") return (pos ? "2nd" : "1st") + " letter " + L + " (" + n + ") is against " + tn + " " + t;
+    }
+    return "";
+  }
   function evalSpelling(s, tails, c) {
     const fc = sumChald(s), hf = masterHits(fc, c.mastF, c.exact);
     const r = { s, fc, hf, fits: [], why: "", checked: 0 };
+    if (c.banL && c.banL.some(Boolean)) { const w = letterBan(s, c.base, c.banL); if (w) { r.why = w; r.r = "letter"; return r; } }
     if (c.needFirst && !hf.lvl) { r.why = "first name " + fc + " is not on a master"; r.r = "master"; return r; }
     // the first name alone is checked without the combinations: they belong to the full name
     const hasRest = tails.some((t) => t.t), g1 = candidateChecks(s, c.base, c.dob, hasRest), t1 = tallyOf(g1); r.checked++;
@@ -5239,6 +5260,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       "ABCDEFGHIJKLMNOPRSTUVWY".split("").forEach((L) => surs.forEach((s) => tails.push({ t: L + " " + s, c: CHALDEAN[L] + sumChald(s), init: true, sfix: soundScore(s) })));
     const c = {
       base, dob, mastF, mastL, mode, repeat, tails, exact: $("fExact").checked, showFlags: $("fFlags").checked || !!opt.forced,
+      banL: ["fBan1M", "fBan1B", "fBan2M", "fBan2B"].map((id) => $(id).checked),
       genPool, genJoin, starts: f === "brand" || f === "creator" ? [] : ($("fStart").value.toUpperCase().match(/[A-Z]/g) || []), qs: f === "brand" || f === "creator" ? [] : splitParts($("fQ").value), nots: f === "brand" || f === "creator" ? [] : splitParts($("fNot").value),
       dev: $("fDev").checked, adjust: $("fAdjust").checked, showHidden: false, forced: !!opt.forced,
       needFirst: (mode === "both" || mode === "first") && mastF.length > 0 || repeat !== "either",
@@ -5261,7 +5283,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (repeat !== "either" && !tails.some((t) => t.t) && f !== "brand" && f !== "creator" && !genPool) { info.textContent = "“Same master for first and full name” needs a surname or a middle name. Add one, or set it to “Either way”."; return; }
 
     const items = collectItems(c);
-    const stat = { names: items.length, sp: 0, adj: 0, combos: 0, drop: { master: 0, flag: 0, repeat: 0 }, why: {} };
+    const stat = { names: items.length, sp: 0, adj: 0, combos: 0, drop: { master: 0, flag: 0, repeat: 0, letter: 0 }, why: {} };
     c.stat = stat;
     const res = [];
     let i = 0;
@@ -5319,6 +5341,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         (stat.sp + stat.adj).toLocaleString() + " spellings" + (stat.adj ? " (" + stat.adj.toLocaleString() + " of them small changes)" : "") + " and " + stat.combos.toLocaleString() + " full names checked"];
       if (stat.drop.master && mode !== "any") parts.push(stat.drop.master.toLocaleString() + " not on your masters");
       if (stat.drop.flag) parts.push(stat.drop.flag.toLocaleString() + " with a ✕ from your notes");
+      if (stat.drop.letter) parts.push(stat.drop.letter.toLocaleString() + " left out by the letter boxes (against M or B)");
       if (stat.drop.repeat) parts.push(stat.drop.repeat.toLocaleString() + " not on " + (repeat === "yes" ? "the same" : "different") + " masters");
       info.textContent = parts.join(" · ") + ".";
       if (c.forced) {

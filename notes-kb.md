@@ -2390,6 +2390,9 @@ Word for word from the course slides (JyotirVastu Academy, Pairing Combination T
 - Very detail-oriented, research-oriented and research-minded individuals.
 - (Watermark: Box 2: the words 'skills, which help them attract' sit under the watermark; letter shapes are visible and consistent with this reading, but partly covered.)
 
+#### 3-6-7-8 (class 29, course score +0)
+- Very intelligent and knowledgeable individuals, but they may not achieve success.
+
 #### 4-5-6-7 (class 30, course score -1)
 - Individuals tend to make very impulsive decisions.
 - They may enter into love or relationships without thinking through the consequences.
@@ -2752,6 +2755,7 @@ Word for word from the course slides (JyotirVastu Academy, Pairing Combination T
 #### 1-2-3-5-7-8 (class 32, course score -1.5)
 - Indicates a confused mindset and an unstable state of mind.
 - Considered a highly challenging combination and may create difficulties across various areas of life.
+- Overall on the slide: bad
 
 #### 1-2-3-6-7-8 (class 32, course score +0)
 - Individuals perform their work with great sincerity and dedication.
@@ -2770,7 +2774,77 @@ Word for word from the course slides (JyotirVastu Academy, Pairing Combination T
 - May indicate a manipulative, dishonest and deceptive mindset.
 - Considered a combination associated with failures and setbacks.
 
-Not captured yet: 3-6-7-8, 1-2-5-7-8, 3-4-5-6-8, 1-2-4-6-7-8, 1-2-5-6-7-8, 1-3-4-5-6-7, 1-3-4-5-6-8, 1-3-4-5-7-8, 1-3-4-6-7-8, 1-3-5-6-7-8, 1-4-5-6-7-8, 2-3-4-5-6-7, 2-3-4-5-6-8, 2-3-4-5-7-8, 2-3-4-6-7-8, 2-3-5-6-7-8, 2-4-5-6-7-8, 3-4-5-6-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-8, 1-2-3-4-5-7-8, 1-2-3-4-6-7-8, 1-2-3-5-6-7-8, 1-2-4-5-6-7-8, 1-3-4-5-6-7-8, 2-3-4-5-6-7-8, 1-2-3-4-5-6-7-8
+#### 1-2-4-6-7-8 (class 32, course score -1)
+- Individuals may remain in a confused state of mind.
+- They may find it difficult to make the right decisions and may regret their decisions later.
+- Not considered favourable for business; comparatively suitable for a job or service.
+
+#### 1-2-5-6-7-8 (class 32, course score -1)
+- Individuals may change their decisions frequently.
+- Indicates a restless and unsettled state of mind.
+- They may not be very reliable in relationships.
+
+#### 1-3-4-5-6-7 (class 32, course score +1)
+- Individuals have a strong desire to continuously learn and acquire knowledge.
+- They show a keen interest in education and studies.
+- They readily embrace opportunities to learn and expand their knowledge.
+- They are constantly driven to gain more knowledge and feel that there is always more to learn.
+
+#### 1-3-4-5-6-8 (class 32, course score +1)
+- Individuals are likely to enjoy various luxuries in life.
+- Indicates good communication skills.
+- Individuals possess strong leadership qualities.
+
+#### 1-3-4-6-7-8 (class 32, course score -1.5)
+- May indicate disturbances in married life.
+- Professional life may also experience challenges and instability.
+- Overall, this is considered an unfavourable combination, indicating disturbances across various aspects of life.
+- Overall on the slide: bad
+
+#### 1-3-5-6-7-8 (class 32, course score +0.5)
+- Individuals possess very good communication skills.
+- May have a harsh nature and rude behaviour.
+- They tend to be highly logical in their approach.
+
+#### 1-4-5-6-7-8 (class 32, course score -1)
+- May indicate significant ego-related issues.
+- Individuals may find it difficult to connect with others easily.
+
+#### 2-3-4-5-6-7 (class 32, course score -0.5)
+- They tend to be highly argumentative.
+- A favourable combination for business.
+- Individuals may have an attitude that their opinions are always right and others are wrong.
+
+#### 2-3-4-5-6-8 (class 32, course score -1)
+- Individuals may show little interest in education and studies.
+- They may have difficulty respecting elders.
+
+#### 2-3-4-5-7-8 (class 32, course score -1.5)
+- Individuals may experience significant struggles in life.
+- May indicate anxiety, depression and panic attacks.
+- May face difficulties in achieving success in their place of birth.
+
+#### 2-3-4-6-7-8 (class 32, course score -1.5)
+- May indicate mental and emotional disturbances.
+- Individuals may experience anxiety-related issues.
+- May indicate disturbances in married life.
+
+#### 2-3-5-6-7-8 (class 32, course score -1.5)
+- Considered a highly challenging combination.
+- Individuals may experience struggles across various aspects of life.
+- Their education and studies may not prove beneficial in their chosen field.
+- Overall on the slide: bad
+
+#### 2-4-5-6-7-8 (class 32, course score -2)
+- Considered a highly unfavourable combination.
+- Overall on the slide: bad
+
+#### 3-4-5-6-7-8 (class 32, course score +0)
+- Individuals are very hardworking and sincere.
+- They may achieve success in fields different from their area of study.
+- The education and studies they pursue may not prove useful in their eventual career.
+
+Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-8, 1-2-3-4-5-7-8, 1-2-3-4-6-7-8, 1-2-3-5-6-7-8, 1-2-4-5-6-7-8, 1-3-4-5-6-7-8, 2-3-4-5-6-7-8, 1-2-3-4-5-6-7-8
 <!--PAIR-SLIDES-END-->
 
 === END OF NOTES (images 1–657 all transcribed) ===

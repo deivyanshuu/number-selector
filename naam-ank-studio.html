@@ -699,7 +699,7 @@ details.kbd .kb { font-size: 13.5px; }
             <div class="fopts">
               <label class="check"><input type="checkbox" id="fExact"> Exact master compound only (not just the same single digit)</label>
               <label class="check"><input type="checkbox" id="fFlags"> Also show spellings with ✕ from your notes (marked)</label>
-              <fieldset class="fban"><legend>Leave out names whose letters are enemies of the Moolank (M) or Bhagyank (B)</legend>
+              <fieldset class="fban"><legend>Leave out names whose letters are enemies of the Moolank (M) or Bhagyank (B). A and H as the first letter are always allowed.</legend>
                 <label class="check"><input type="checkbox" id="fBan1M"> 1st letter against M</label>
                 <label class="check"><input type="checkbox" id="fBan1B"> 1st letter against B</label>
                 <label class="check"><input type="checkbox" id="fBan2M"> 2nd letter against M</label>
@@ -5194,6 +5194,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     for (let i = 0; i < 4; i++) {
       if (!ban[i]) continue;
       const [pos, t, tn] = tests[i], L = Ls[pos], n = L && CHALDEAN[L];
+      if (pos === 0 && (L === "A" || L === "H")) continue;   // A and H open any name, whatever the Moolank (your notes)
       if (n && t && n !== t && relation(t, n) === "enemy") return (pos ? "2nd" : "1st") + " letter " + L + " (" + n + ") is against " + tn + " " + t;
     }
     return "";

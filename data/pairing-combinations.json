@@ -13,36 +13,11 @@
   "score": "average of tones to the nearest 0.5, from -2 to +2 (course score); the owner's own rating in the app always comes first",
   "unreadable": "words partly hidden by the watermark, read from the visible letters"
  },
- "count": 195,
+ "count": 220,
  "missing": [
-  "3-4-8",
-  "3-5-6",
-  "2-6-7-8",
-  "3-4-5-6",
-  "3-4-5-7",
-  "3-4-5-8",
-  "3-4-6-7",
-  "3-4-6-8",
-  "3-4-7-8",
-  "3-5-6-7",
-  "3-5-6-8",
-  "3-5-7-8",
   "3-6-7-8",
   "1-2-5-7-8",
   "3-4-5-6-8",
-  "1-2-3-4-5-6",
-  "1-2-3-4-5-7",
-  "1-2-3-4-5-8",
-  "1-2-3-4-6-7",
-  "1-2-3-4-6-8",
-  "1-2-3-4-7-8",
-  "1-2-3-5-6-7",
-  "1-2-3-5-6-8",
-  "1-2-3-5-7-8",
-  "1-2-3-6-7-8",
-  "1-2-4-5-6-7",
-  "1-2-4-5-6-8",
-  "1-2-4-5-7-8",
   "1-2-4-6-7-8",
   "1-2-5-6-7-8",
   "1-3-4-5-6-7",
@@ -1620,6 +1595,48 @@
    "score": -1.0,
    "unreadable": []
   },
+  "3-4-8": {
+   "class": 27,
+   "file": "27-pairing-combination-theory-3/348.png",
+   "points": [
+    "Individuals are extremely passionate about learning and acquiring knowledge.",
+    "Despite having a strong interest in studies, they may struggle to complete their education due to a lack of discipline.",
+    "May face several obstacles and challenges in their academic journey.",
+    "A reasonably good combination for married life and employment."
+   ],
+   "course_says": "A reasonably good combination for married life and employment.",
+   "rules": [],
+   "overall": null,
+   "tones": [
+    0,
+    -1,
+    -1,
+    1
+   ],
+   "score": 0.0,
+   "unreadable": []
+  },
+  "3-5-6": {
+   "class": 27,
+   "file": "27-pairing-combination-theory-3/356.png",
+   "points": [
+    "Very intelligent, polite and soft-spoken individuals.",
+    "Strong possibility of pursuing higher education.",
+    "Likely to earn name, fame and respect in society.",
+    "Very honest and passionate about whatever field they choose to work in."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "score": 1.0,
+   "unreadable": []
+  },
   "3-5-7": {
    "class": 28,
    "file": "28-pairing-combination-theory-4/357.png",
@@ -3055,6 +3072,214 @@
    "score": 0.0,
    "unreadable": []
   },
+  "2-6-7-8": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/2678.png",
+   "points": [
+    "Indicates name, fame and respect in society.",
+    "Individuals are charitable and very helpful by nature.",
+    "They are very soft-spoken and communicate politely.",
+    "Approximately 90% possibility of separation, divorce or breakups."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    1,
+    -2
+   ],
+   "score": 0.0,
+   "unreadable": []
+  },
+  "3-4-5-6": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3456.png",
+   "points": [
+    "A good combination.",
+    "Possess good communication skills.",
+    "Polite in conversations and very soft-spoken.",
+    "Very creative, with a strong imagination.",
+    "Good for finance, mathematics and calculations."
+   ],
+   "course_says": "A good combination.",
+   "rules": [],
+   "overall": "good",
+   "tones": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "score": 1.0,
+   "unreadable": []
+  },
+  "3-4-5-7": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3457.png",
+   "points": [
+    "Individuals may experience major ups and downs in life.",
+    "This combination may bring hurdles, specifically in education.",
+    "Lack of focus in life."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -1,
+    -1
+   ],
+   "score": -1.0,
+   "unreadable": []
+  },
+  "3-4-5-8": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3458.png",
+   "points": [
+    "Individuals have a strong craving for knowledge and always want to learn more.",
+    "Very intelligent individuals.",
+    "Possess a logical approach towards life and are quick thinkers.",
+    "Very disciplined, organised and strict by nature."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "score": 1.0,
+   "unreadable": [
+    "Box 1: the words 'knowledge and always want to learn' sit under the watermark; letter shapes are visible and consistent with this reading, but partly covered."
+   ]
+  },
+  "3-4-6-7": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3467.png",
+   "points": [
+    "Individuals have an extreme attraction and inclination towards luxuries and an equally strong hunger for knowledge.",
+    "They are constantly seeking to acquire more knowledge.",
+    "Indicates the possibility of love marriage."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    0,
+    1,
+    0
+   ],
+   "score": 0.5,
+   "unreadable": []
+  },
+  "3-4-6-8": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3468.png",
+   "points": [
+    "Individuals desire to live a disciplined and organised life but may struggle to do so.",
+    "They may want to achieve a lot in life but may not be able to accomplish everything they desire.",
+    "They may remain very confused about their life goals.",
+    "If this combination is present in a male's chart, there may be a strong possibility of health-related concerns for his female partner."
+   ],
+   "course_says": null,
+   "rules": [
+    "If this combination is present in a male's chart, there may be a strong possibility of health-related concerns for his female partner."
+   ],
+   "overall": null,
+   "tones": [
+    0,
+    -1,
+    -1,
+    -1
+   ],
+   "score": -1.0,
+   "unreadable": []
+  },
+  "3-4-7-8": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3478.png",
+   "points": [
+    "Individuals are very organised and disciplined.",
+    "A good combination for research.",
+    "They have a strong interest in spirituality and deep mysteries.",
+    "Whether working in a company or running a business, they want every piece of information in detail. This nature may create difficulties for them.",
+    "Not favourable for a materialistic lifestyle."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    0,
+    -1,
+    -1
+   ],
+   "score": 0.0,
+   "unreadable": []
+  },
+  "3-5-6-7": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3567.png",
+   "points": [
+    "Individuals will constantly talk about the Supreme Power."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    0
+   ],
+   "score": 0.0,
+   "unreadable": []
+  },
+  "3-5-6-8": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3568.png",
+   "points": [
+    "Individuals are very good-natured.",
+    "A good combination for studies.",
+    "Very intelligent individuals with high moral values."
+   ],
+   "course_says": "A good combination for studies.",
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    1
+   ],
+   "score": 1.0,
+   "unreadable": []
+  },
+  "3-5-7-8": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3578.png",
+   "points": [
+    "Individuals are very knowledgeable and highly intelligent.",
+    "Possess excellent communication skills, which help them attract others.",
+    "They communicate politely and sensibly.",
+    "Very detail-oriented, research-oriented and research-minded individuals."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "score": 1.0,
+   "unreadable": [
+    "Box 2: the words 'skills, which help them attract' sit under the watermark; letter shapes are visible and consistent with this reading, but partly covered."
+   ]
+  },
   "4-5-6-7": {
    "class": 30,
    "file": "30-pairing-combination-theory-6/4567.png",
@@ -4206,6 +4431,245 @@
     -1
    ],
    "score": -1.0,
+   "unreadable": []
+  },
+  "1-2-3-4-5-6": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123456.png",
+   "points": [
+    "Individuals possess excellent communication skills.",
+    "Indicates name, fame and respect in society.",
+    "They are very knowledgeable and intelligent.",
+    "A very good combination for business and professional success."
+   ],
+   "course_says": "A very good combination for business and professional success.",
+   "rules": [],
+   "overall": null,
+   "tones": [
+    2,
+    1,
+    1,
+    2
+   ],
+   "score": 1.5,
+   "unreadable": []
+  },
+  "1-2-3-4-5-7": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123457.png",
+   "points": [
+    "Individuals may experience low self-confidence and emotional disturbances.",
+    "Indicates breaks or disruptions in education.",
+    "Confusion may arise while choosing a profession."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -1,
+    -1
+   ],
+   "score": -1.0,
+   "unreadable": []
+  },
+  "1-2-3-4-5-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123458.png",
+   "points": [
+    "Individuals have a very strong desire to achieve success.",
+    "They are determined and focused on achieving their goals and aims in life.",
+    "They have high aspirations and want to achieve a great deal in life."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    1
+   ],
+   "score": 1.0,
+   "unreadable": []
+  },
+  "1-2-3-4-6-7": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123467.png",
+   "points": [
+    "Individuals are very disciplined and hardworking.",
+    "Indicates good leadership skills.",
+    "They may lack focus or interest in education and studies."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    -1
+   ],
+   "score": 0.5,
+   "unreadable": []
+  },
+  "1-2-3-4-6-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123468.png",
+   "points": [
+    "Individuals are very disciplined and hardworking.",
+    "They remain focused on personal and professional growth.",
+    "Indicates excellent leadership qualities."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    2
+   ],
+   "score": 1.5,
+   "unreadable": []
+  },
+  "1-2-3-4-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123478.png",
+   "points": [
+    "This is a very challenging and struggling combination.",
+    "May indicate depression, anxiety and panic attacks.",
+    "Impulsive decisions may lead to losses, followed by regret."
+   ],
+   "course_says": "This is a very challenging and struggling combination.",
+   "rules": [],
+   "overall": "bad",
+   "tones": [
+    -2,
+    -2,
+    -1
+   ],
+   "score": -1.5,
+   "unreadable": []
+  },
+  "1-2-3-5-6-7": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123567.png",
+   "points": [
+    "Individuals are highly focused on their goals and are likely to achieve success.",
+    "Indicates a strong inclination towards spirituality."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    0
+   ],
+   "score": 0.5,
+   "unreadable": []
+  },
+  "1-2-3-5-6-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123568.png",
+   "points": [
+    "Individuals may experience an unstable or restless state of mind.",
+    "May not be favourable for personal life, business or married life.",
+    "Indicates a strong inclination towards travelling."
+   ],
+   "course_says": "May not be favourable for personal life, business or married life.",
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -1,
+    0
+   ],
+   "score": -0.5,
+   "unreadable": []
+  },
+  "1-2-3-5-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123578.png",
+   "points": [
+    "Indicates a confused mindset and an unstable state of mind.",
+    "Considered a highly challenging combination and may create difficulties across various areas of life."
+   ],
+   "course_says": "Considered a highly challenging combination and may create difficulties across various areas of life.",
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -2
+   ],
+   "score": -1.5,
+   "unreadable": []
+  },
+  "1-2-3-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/123678.png",
+   "points": [
+    "Individuals perform their work with great sincerity and dedication.",
+    "Despite their sincere efforts, they may experience instability in their professional lives."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    -1
+   ],
+   "score": 0.0,
+   "unreadable": []
+  },
+  "1-2-4-5-6-7": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/124567.png",
+   "points": [
+    "May indicate a tendency towards cheating, fraud and dishonest practices.",
+    "Married life may be disturbed."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -2,
+    -1
+   ],
+   "score": -1.5,
+   "unreadable": []
+  },
+  "1-2-4-5-6-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/124568.png",
+   "points": [
+    "Indicates name, fame and recognition at the workplace.",
+    "Individuals possess good leadership skills.",
+    "Favourable for various career paths and professional life."
+   ],
+   "course_says": "Favourable for various career paths and professional life.",
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    1
+   ],
+   "score": 1.0,
+   "unreadable": []
+  },
+  "1-2-4-5-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/124578.png",
+   "points": [
+    "May indicate a manipulative, dishonest and deceptive mindset.",
+    "Considered a combination associated with failures and setbacks."
+   ],
+   "course_says": "Considered a combination associated with failures and setbacks.",
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -2,
+    -2
+   ],
+   "score": -2.0,
    "unreadable": []
   }
  }

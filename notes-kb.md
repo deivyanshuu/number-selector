@@ -1906,6 +1906,18 @@ Word for word from the course slides (JyotirVastu Academy, Pairing Combination T
 - Their academic education may not prove useful in their professional life.
 - May eventually pursue a career in a field entirely different from their area of study.
 
+#### 3-4-8 (class 27, course score +0)
+- Individuals are extremely passionate about learning and acquiring knowledge.
+- Despite having a strong interest in studies, they may struggle to complete their education due to a lack of discipline.
+- May face several obstacles and challenges in their academic journey.
+- A reasonably good combination for married life and employment.
+
+#### 3-5-6 (class 27, course score +1)
+- Very intelligent, polite and soft-spoken individuals.
+- Strong possibility of pursuing higher education.
+- Likely to earn name, fame and respect in society.
+- Very honest and passionate about whatever field they choose to work in.
+
 #### 3-5-7 (class 28, course score +0.5)
 - Very knowledgeable individuals, but they may struggle to express themselves or share their knowledge with others.
 - Highly research-oriented and spiritual by nature.
@@ -2319,6 +2331,65 @@ Word for word from the course slides (JyotirVastu Academy, Pairing Combination T
 - They tend to run away from problems and challenges instead of facing and resolving them.
 - A good combination for occult sciences, research, PhD and higher education.
 
+#### 2-6-7-8 (class 29, course score +0)
+- Indicates name, fame and respect in society.
+- Individuals are charitable and very helpful by nature.
+- They are very soft-spoken and communicate politely.
+- Approximately 90% possibility of separation, divorce or breakups.
+
+#### 3-4-5-6 (class 29, course score +1)
+- A good combination.
+- Possess good communication skills.
+- Polite in conversations and very soft-spoken.
+- Very creative, with a strong imagination.
+- Good for finance, mathematics and calculations.
+- Overall on the slide: good
+
+#### 3-4-5-7 (class 29, course score -1)
+- Individuals may experience major ups and downs in life.
+- This combination may bring hurdles, specifically in education.
+- Lack of focus in life.
+
+#### 3-4-5-8 (class 29, course score +1)
+- Individuals have a strong craving for knowledge and always want to learn more.
+- Very intelligent individuals.
+- Possess a logical approach towards life and are quick thinkers.
+- Very disciplined, organised and strict by nature.
+- (Watermark: Box 1: the words 'knowledge and always want to learn' sit under the watermark; letter shapes are visible and consistent with this reading, but partly covered.)
+
+#### 3-4-6-7 (class 29, course score +0.5)
+- Individuals have an extreme attraction and inclination towards luxuries and an equally strong hunger for knowledge.
+- They are constantly seeking to acquire more knowledge.
+- Indicates the possibility of love marriage.
+
+#### 3-4-6-8 (class 29, course score -1)
+- Individuals desire to live a disciplined and organised life but may struggle to do so.
+- They may want to achieve a lot in life but may not be able to accomplish everything they desire.
+- They may remain very confused about their life goals.
+- If this combination is present in a male's chart, there may be a strong possibility of health-related concerns for his female partner.
+
+#### 3-4-7-8 (class 29, course score +0)
+- Individuals are very organised and disciplined.
+- A good combination for research.
+- They have a strong interest in spirituality and deep mysteries.
+- Whether working in a company or running a business, they want every piece of information in detail. This nature may create difficulties for them.
+- Not favourable for a materialistic lifestyle.
+
+#### 3-5-6-7 (class 29, course score +0)
+- Individuals will constantly talk about the Supreme Power.
+
+#### 3-5-6-8 (class 29, course score +1)
+- Individuals are very good-natured.
+- A good combination for studies.
+- Very intelligent individuals with high moral values.
+
+#### 3-5-7-8 (class 29, course score +1)
+- Individuals are very knowledgeable and highly intelligent.
+- Possess excellent communication skills, which help them attract others.
+- They communicate politely and sensibly.
+- Very detail-oriented, research-oriented and research-minded individuals.
+- (Watermark: Box 2: the words 'skills, which help them attract' sit under the watermark; letter shapes are visible and consistent with this reading, but partly covered.)
+
 #### 4-5-6-7 (class 30, course score -1)
 - Individuals tend to make very impulsive decisions.
 - They may enter into love or relationships without thinking through the consequences.
@@ -2635,7 +2706,71 @@ Word for word from the course slides (JyotirVastu Academy, Pairing Combination T
 - They tend to depend on others even for taking small decisions.
 - They may not use their own judgement or independent thinking.
 
-Not captured yet: 3-4-8, 3-5-6, 2-6-7-8, 3-4-5-6, 3-4-5-7, 3-4-5-8, 3-4-6-7, 3-4-6-8, 3-4-7-8, 3-5-6-7, 3-5-6-8, 3-5-7-8, 3-6-7-8, 1-2-5-7-8, 3-4-5-6-8, 1-2-3-4-5-6, 1-2-3-4-5-7, 1-2-3-4-5-8, 1-2-3-4-6-7, 1-2-3-4-6-8, 1-2-3-4-7-8, 1-2-3-5-6-7, 1-2-3-5-6-8, 1-2-3-5-7-8, 1-2-3-6-7-8, 1-2-4-5-6-7, 1-2-4-5-6-8, 1-2-4-5-7-8, 1-2-4-6-7-8, 1-2-5-6-7-8, 1-3-4-5-6-7, 1-3-4-5-6-8, 1-3-4-5-7-8, 1-3-4-6-7-8, 1-3-5-6-7-8, 1-4-5-6-7-8, 2-3-4-5-6-7, 2-3-4-5-6-8, 2-3-4-5-7-8, 2-3-4-6-7-8, 2-3-5-6-7-8, 2-4-5-6-7-8, 3-4-5-6-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-8, 1-2-3-4-5-7-8, 1-2-3-4-6-7-8, 1-2-3-5-6-7-8, 1-2-4-5-6-7-8, 1-3-4-5-6-7-8, 2-3-4-5-6-7-8, 1-2-3-4-5-6-7-8
+### 6-number combinations
+
+#### 1-2-3-4-5-6 (class 32, course score +1.5)
+- Individuals possess excellent communication skills.
+- Indicates name, fame and respect in society.
+- They are very knowledgeable and intelligent.
+- A very good combination for business and professional success.
+
+#### 1-2-3-4-5-7 (class 32, course score -1)
+- Individuals may experience low self-confidence and emotional disturbances.
+- Indicates breaks or disruptions in education.
+- Confusion may arise while choosing a profession.
+
+#### 1-2-3-4-5-8 (class 32, course score +1)
+- Individuals have a very strong desire to achieve success.
+- They are determined and focused on achieving their goals and aims in life.
+- They have high aspirations and want to achieve a great deal in life.
+
+#### 1-2-3-4-6-7 (class 32, course score +0.5)
+- Individuals are very disciplined and hardworking.
+- Indicates good leadership skills.
+- They may lack focus or interest in education and studies.
+
+#### 1-2-3-4-6-8 (class 32, course score +1.5)
+- Individuals are very disciplined and hardworking.
+- They remain focused on personal and professional growth.
+- Indicates excellent leadership qualities.
+
+#### 1-2-3-4-7-8 (class 32, course score -1.5)
+- This is a very challenging and struggling combination.
+- May indicate depression, anxiety and panic attacks.
+- Impulsive decisions may lead to losses, followed by regret.
+- Overall on the slide: bad
+
+#### 1-2-3-5-6-7 (class 32, course score +0.5)
+- Individuals are highly focused on their goals and are likely to achieve success.
+- Indicates a strong inclination towards spirituality.
+
+#### 1-2-3-5-6-8 (class 32, course score -0.5)
+- Individuals may experience an unstable or restless state of mind.
+- May not be favourable for personal life, business or married life.
+- Indicates a strong inclination towards travelling.
+
+#### 1-2-3-5-7-8 (class 32, course score -1.5)
+- Indicates a confused mindset and an unstable state of mind.
+- Considered a highly challenging combination and may create difficulties across various areas of life.
+
+#### 1-2-3-6-7-8 (class 32, course score +0)
+- Individuals perform their work with great sincerity and dedication.
+- Despite their sincere efforts, they may experience instability in their professional lives.
+
+#### 1-2-4-5-6-7 (class 32, course score -1.5)
+- May indicate a tendency towards cheating, fraud and dishonest practices.
+- Married life may be disturbed.
+
+#### 1-2-4-5-6-8 (class 32, course score +1)
+- Indicates name, fame and recognition at the workplace.
+- Individuals possess good leadership skills.
+- Favourable for various career paths and professional life.
+
+#### 1-2-4-5-7-8 (class 32, course score -2)
+- May indicate a manipulative, dishonest and deceptive mindset.
+- Considered a combination associated with failures and setbacks.
+
+Not captured yet: 3-6-7-8, 1-2-5-7-8, 3-4-5-6-8, 1-2-4-6-7-8, 1-2-5-6-7-8, 1-3-4-5-6-7, 1-3-4-5-6-8, 1-3-4-5-7-8, 1-3-4-6-7-8, 1-3-5-6-7-8, 1-4-5-6-7-8, 2-3-4-5-6-7, 2-3-4-5-6-8, 2-3-4-5-7-8, 2-3-4-6-7-8, 2-3-5-6-7-8, 2-4-5-6-7-8, 3-4-5-6-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-8, 1-2-3-4-5-7-8, 1-2-3-4-6-7-8, 1-2-3-5-6-7-8, 1-2-4-5-6-7-8, 1-3-4-5-6-7-8, 2-3-4-5-6-7-8, 1-2-3-4-5-6-7-8
 <!--PAIR-SLIDES-END-->
 
 === END OF NOTES (images 1–657 all transcribed) ===

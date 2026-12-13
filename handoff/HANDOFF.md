@@ -180,6 +180,13 @@ course notes where they conflict.
   closest → other good compounds, each middle letter tried separately); similar names to 10 (real before
   invented, own community first, loose last). Results are cached per case with a version number (`v: 5`): bump
   it when the list logic changes or old cached lists will show.
+- **Life reading (beta tab)** (`lifeReading` → `renderLife`, asked 2026-12-14): a reading of the person in the
+  person card, in sections (nature, career, money, relationships, health tendencies, challenges, periods,
+  combinations, what to work on, supports). It only re-arranges what the notes library (`#kbSrc`), the app's tables
+  (C2, LINES3, PAIRING, RUN, CP) and the pairing combination slides (`PSL`) already say; every line shows its slide
+  and opens those notes. `lrFromKb` cuts notes bullets into items and routes each by its label and by keyword
+  (`LR_RE`, `LR_LABEL`); `LR_SKIP` drops class remarks and name-giving advice. Where nothing applies it says so
+  under "Not covered yet". Not on the live site yet.
 
 ## 6. Data and sources
 

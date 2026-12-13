@@ -18,6 +18,10 @@ Sources (all aggregate counts, nothing about any person; raw files stay out of g
                                    from the naampy package 0.2.0 (MIT; data CC0, Harvard Dataverse)
   india_rolls/in_rolls_state_year_fn_naampy_x100.csv.gz   (optional, the full 31-state table, if present: used
                                    instead of the 12-state one)
+  india_rolls/in_rolls_state_year_native_fn_naampy_x10_en.csv.gz   (optional: the states whose rolls are printed
+                                   only in their own script, such as Tamil Nadu, West Bengal and Telangana, in English
+                                   letters; only states the table above lacks are added)
+  Both optional files: https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/WZGJBM (CC0)
 
 Output: data/names-more.json and data/names-more.js
   {"v": 1, "about": {...}, "cols": [...], "rows": [[spelling, inF, inM, usF, usM, ukF, ukM, recent, comm, key], ...]}
@@ -76,21 +80,64 @@ if os.path.exists(uk):
 # ---------------------------------------------------------------- India (electoral rolls, aggregate)
 full = os.path.join(SRC, "india_rolls", "in_rolls_state_year_fn_naampy_x100.csv.gz")
 part = os.path.join(SRC, "india_rolls_12", "in_rolls_state_year_fn_naampy.csv.gz")
+# English spellings of the states whose rolls are printed only in their own script (Tamil Nadu, West Bengal,
+# Telangana and others): naampy's "x10_en" table on Harvard Dataverse, doi:10.7910/DVN/WZGJBM, CC0.
+native_en = os.path.join(SRC, "india_rolls", "in_rolls_state_year_native_fn_naampy_x10_en.csv.gz")
 roll = full if os.path.exists(full) else part
-if os.path.exists(roll):
-    with gzip.open(roll, "rt", encoding="utf-8") as f:
+IN_STATES = Counter()
+
+
+def read_rolls(path, skip_states=()):
+    """Add one aggregate roll table (state, birth year, first name, female and male counts). Columns are found by
+    name, so the English and native tables both work. States in skip_states are left out (already counted)."""
+    seen = set()
+    with gzip.open(path, "rt", encoding="utf-8") as f:
         r = csv.reader(f)
-        next(r)
-        for state, year, name, nf, nm, *_ in r:
+        head = [h.strip().lower() for h in next(r)]
+
+        def col(*want, avoid=()):
+            for w in want:
+                for i, h in enumerate(head):
+                    if w in h and not any(a in h for a in avoid):
+                        return i
+            raise SystemExit(path + ": no column like " + "/".join(want) + " in " + ",".join(head))
+        iS, iY = col("state"), col("birth_year", "year")
+        iN = col("first_name_en", "fn_en", "name_en", "english", "first_name", avoid=("native",))
+        iF, iM = col("n_female", "female", avoid=("prop",)), col("n_male", "male", avoid=("female", "prop"))
+        for row in r:
+            if len(row) <= max(iS, iY, iN, iF, iM):
+                continue
+            state = row[iS].strip()
+            if state in skip_states:
+                continue
+            seen.add(state)
+            name = row[iN].strip()
+            if not name or not re.fullmatch(r"[A-Za-z]+", name):
+                continue          # only one-word names in Latin letters
             try:
-                rec = float(year) >= 1985
+                nf, nm = int(float(row[iF] or 0)), int(float(row[iM] or 0))
+            except ValueError:
+                continue
+            try:
+                rec = float(row[iY]) >= 1985
             except ValueError:
                 rec = False
-            add(name, 0, int(nf), rec)
-            add(name, 1, int(nm), False)
+            add(name, 0, nf, rec)
+            add(name, 1, nm, False)
             if rec:
-                REC[name.strip().lower()] += int(nm)
-    print("India rolls:", os.path.basename(roll))
+                REC[name.lower()] += nm
+            IN_STATES[state] += nf + nm
+    return seen
+
+
+if os.path.exists(roll):
+    have = read_rolls(roll)
+    print("India rolls:", os.path.basename(roll), len(have), "states")
+    if os.path.exists(native_en):
+        more = read_rolls(native_en, skip_states=have)
+        print("India rolls, native-script states in English:", len(more), "more:", ", ".join(sorted(more)))
+    for st, n in sorted(IN_STATES.items(), key=lambda t: -t[1]):
+        print("   %-32s %12d people" % (st, n))
 
 # ---------------------------------------------------------------- what counts as a name in use
 RUDE = re.compile(r"fuck|shit|cunt|porn|nazi|hitler|slut|whore|piss|sex|bitch|bastard|satan|lucifer|devil|"
@@ -215,7 +262,8 @@ about = {
     "sources": {
         "us": "USA: Social Security Administration baby names 1880-2017 (R package babynames, CC0)",
         "uk": "UK: England & Wales 1996-2020, Scotland 1974-2020, Northern Ireland 1997-2020 (R package ukbabynames, CC0; ONS, NRS, NISRA under the Open Government Licence)",
-        "in": "India: electoral-roll first-name counts (naampy, " + ("31 states" if roll == full else "12 states and territories") + "; CC0)",
+        "in": "India: electoral-roll first-name counts (naampy, " + str(len(IN_STATES)) + " states and territories"
+              + (", native-script states in English letters" if os.path.exists(native_en) else "") + "; CC0)",
     },
     "min": MIN,
 }

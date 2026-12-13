@@ -4515,7 +4515,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     });
   }
   // bump when the data files change, so browsers don't keep an old copy of the name list
-  const DATA_V = "2026-12-07a";
+  const DATA_V = "2026-12-14a";
   async function fetchJson(path, label) {
     if (location.protocol === "file:") return scriptData(path, label);
     let r = null, err = null;
@@ -4530,11 +4530,98 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     fLoadMsg("Loading " + label + "…");
     return r.json();
   }
+  // ---- the bigger name list (data/names-more.json): how many people have each spelling, by gender, in India's
+  // voter rolls and among babies born in the USA and the UK. It adds the spellings families really write to the
+  // names already here, says which gender a spelling belongs to, and adds the names in use that the lists lacked.
+  // Records it adds carry more: true and are never used by the review cases.
+  const moreKey = (s) => s.toLowerCase().replace(/x/g, "ksh").replace(/w/g, "v").replace(/z/g, "j").replace(/ph/g, "f").replace(/q/g, "k")
+    .replace(/ck/g, "k").replace(/(.)y(?=[^aeiou]|$)/g, "$1i").replace(/ee/g, "i").replace(/oo/g, "u").replace(/ou/g, "u").replace(/ai/g, "e")
+    .replace(/(.)\1+/g, "$1").replace(/([^aeiou])h/g, "$1").replace(/([^aeiou])r$/, "$1ra");
+  const mGc = (r, g) => g === "F" ? r[1] + r[3] + r[5] : r[2] + r[4] + r[6];      // everyone with the spelling, this gender
+  const mIn = (r, g) => g === "F" ? r[1] : r[2];                                   // in India's voter rolls
+  const mAbroad = (r, g) => g === "F" ? r[3] + r[5] : r[4] + r[6];                 // babies in the USA and the UK
+  // a spelling families write for this gender: 20 or more people, and half of everyone with it is this gender
+  function attested(s, g) {
+    const r = FD.cnt && FD.cnt.get(s.toLowerCase());
+    if (!r) return false;
+    const m = mGc(r, g), o = mGc(r, g === "M" ? "F" : "M");
+    return m >= 20 && m >= o;
+  }
+  function mergeMore(list, more) {
+    FD.cnt = new Map(); FD.nMore = 0;
+    if (!more || !Array.isArray(more.rows)) return;
+    const rows = more.rows.filter((r) => Array.isArray(r) && /^[A-Za-z]{2,}$/.test(r[0]));
+    rows.forEach((r) => FD.cnt.set(r[0].toLowerCase(), r));
+    const byK = new Map();
+    rows.forEach((r) => { const k = r[9] || moreKey(r[0]); if (!byK.has(k)) byK.set(k, []); byK.get(k).push(r); });
+    const dirSp = { M: new Set(), F: new Set() };
+    list.forEach((x) => { if (dirSp[x.g]) x.sp.forEach((s) => dirSp[x.g].add(s.toLowerCase())); });
+    const used = { M: new Set(), F: new Set() };
+    list.forEach((x) => {
+      if (!dirSp[x.g]) return;
+      const og = x.g === "M" ? "F" : "M";
+      let wuse = 0, iuse = 0, mine = 0, oth = 0;
+      x.sp.forEach((s) => {
+        const r = FD.cnt.get(s.toLowerCase()); if (!r) return;
+        used[x.g].add(s.toLowerCase());
+        wuse += mAbroad(r, x.g); iuse += mIn(r, x.g); mine += mGc(r, x.g); oth += mGc(r, og);
+      });
+      x.wuse = wuse;
+      if (iuse > (x.use || 0)) x.use = iuse;
+      // nearly everyone with these spellings is the other gender (Noah for a girl, Anila for a boy)
+      if (mine + oth >= 100) x.gshare = mine / (mine + oth);
+      // the spellings of the same sound that families write (Aarav: Arav, Aaraav), most used first
+      if (!effCats(x).includes("P")) return;
+      x.nsp0 = x.sp.length;
+      const keys = new Set(x.sp.map(moreKey)), add = [];
+      keys.forEach((k) => (byK.get(k) || []).forEach((r) => {
+        const low = r[0].toLowerCase();
+        if (dirSp[x.g].has(low) || dirSp[og].has(low) || used[x.g].has(low) || add.some((a) => a[0] === r[0])) return;
+        if (mGc(r, x.g) >= 20 && mGc(r, x.g) >= mGc(r, og)) add.push(r);
+      }));
+      add.sort((a, b) => mGc(b, x.g) - mGc(a, x.g)).slice(0, 4).forEach((r) => {
+        x.sp.push(r[0]); used[x.g].add(r[0].toLowerCase());
+        wuse += mAbroad(r, x.g); x.wuse = wuse;
+      });
+    });
+    // names in use that the lists lack: one record per sound and gender, with the spellings families write
+    const COMM_OK = /^[hmscjbpeiw]+$/;
+    ["M", "F"].forEach((g) => {
+      const og = g === "M" ? "F" : "M";
+      byK.forEach((rs, k) => {
+        const mineR = rs.filter((r) => {
+          const low = r[0].toLowerCase();
+          if (dirSp[g].has(low) || used[g].has(low) || dirSp[og].has(low)) return false;
+          const m = mGc(r, g), o = mGc(r, og);
+          return m >= 20 && (m >= 3 * o || (m >= o && m >= 2000));
+        });
+        if (!mineR.length) return;
+        mineR.sort((a, b) => mGc(b, g) - mGc(a, g));
+        const use = mineR.reduce((t, r) => t + mIn(r, g), 0), wuse = mineR.reduce((t, r) => t + mAbroad(r, g), 0);
+        // in real use: 300 people in the rolls, or 200 babies in the USA or 50 in the UK
+        const us = mineR.reduce((t, r) => t + (g === "F" ? r[3] : r[4]), 0), uk = mineR.reduce((t, r) => t + (g === "F" ? r[5] : r[6]), 0);
+        if (use < 300 && us < 200 && uk < 50) return;
+        const top = mineR[0], name = top[0], low = name.toLowerCase();
+        if (RUDE_H.test(low) || low.length < 3 || /^[^aeiouy]h/.test(low) && !/^[sctpkgbdjrw]h/.test(low)) return;
+        let comm = String(top[8] || "");
+        if (!COMM_OK.test(comm)) comm = use > wuse ? "h" : "cw";
+        const syl = Math.max(1, (low.replace(/e$/, "").match(/[aeiouy]+/g) || []).length);
+        const src = "In use: " + [us ? us.toLocaleString() + " babies in the USA" : "", uk ? uk.toLocaleString() + " in the UK" : "", use ? use.toLocaleString() + " people in India's voter rolls" : ""].filter(Boolean).join(" · ");
+        const x = { name, sp: mineR.slice(0, 6).map((r) => r[0]), g, comm, style: (top[7] || 0) >= 60 ? "m" : "c", cats: "PS", syl, mean: "", src, use, wuse,
+          grp: "", sacred: "", iast: "", cur: false, reg: "", key: "more|" + k + "|" + g, more: true };
+        mineR.slice(0, 6).forEach((r) => used[g].add(r[0].toLowerCase()));
+        list.push(x); FD.nMore++;
+      });
+    });
+  }
   function loadFinder() {
     if (!FD.p) FD.p = (async () => {
       const dir = await fetchJson("data/directory.json", "the name directory");
       const brands = await fetchJson("data/brands.json", "the business ideas");
       const crw = await fetchJson("data/creator.json", "the creator words");
+      // birth counts from the USA, the UK and more Indian voter rolls: more names and the spellings families really use
+      let more = null;
+      try { more = await fetchJson("data/names-more.json", "the bigger name list"); } catch (e) { more = null; }
       // one entry per name and gender: a second record of the same name adds its spellings
       const byKey = new Map(), list = [];
       dir.forEach((r) => {
@@ -4555,6 +4642,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         const keep = x.sp.filter((s, i) => i === 0 || !other.has(s.toLowerCase()) || mine.has(s.toLowerCase()));
         if (keep.length) x.sp = keep;
       });
+      mergeMore(list, more);
+      list.forEach((x) => { if (x.cats.includes("P") && inUse[x.g]) x.sp.forEach((s) => inUse[x.g].add(s.toLowerCase())); });
       FD.dir = list; FD.brands = brands; FD.cr = crw; FD.inUse = inUse;
       FD.crTheme = Object.fromEntries(crw.themes.map(([id, lab, ws]) => [id, { lab, ws }]));
       FST.theme = FST.theme.filter((t) => FD.crTheme[t]); if (!FST.theme.length) FST.theme = ["gaming"];
@@ -4563,7 +4652,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const nP = list.filter((x) => effCats(x).includes("P")).length, nSp = list.reduce((s, x) => s + x.sp.length, 0);
       const nG = brands.reduce((s, c) => s + c.s.length, 0);
       const nW = crw.themes.reduce((s, t) => s + t[2].length, 0);
-      fLoadMsg("Ready: " + list.length.toLocaleString() + " names (" + nP.toLocaleString() + " personal) with " + nSp.toLocaleString() + " spellings, " + nG + " kinds of business, and " + nW.toLocaleString() + " creator words in " + crw.themes.length + " themes (plus invented words).");
+      fLoadMsg("Ready: " + list.length.toLocaleString() + " names (" + nP.toLocaleString() + " personal" + (FD.nMore ? ", " + FD.nMore.toLocaleString() + " of them from the USA, UK and India birth counts" : "") + ") with " + nSp.toLocaleString() + " spellings, " + nG + " kinds of business, and " + nW.toLocaleString() + " creator words in " + crw.themes.length + " themes (plus invented words).");
     })().catch((e) => { FD.p = null; fLoadMsg("Could not load the names (" + e.message + ").", true); throw e; });
     return FD.p;
   }
@@ -5114,9 +5203,11 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       if (x.syl > maxSyl && !(cats.includes("D") && c.dev && !cats.includes("P"))) return false;
       if (meanSet.length && !meanSet.some((m) => x.grp.includes(m) || MEAN_RX[m].test(x.mean))) return false;
       if (OV.hide[x.key] && !c.showHidden) return false;
-      // names seen only in the voter rolls with no meaning: suggested only when common (10,000 people or more), so
-      // not Goumect, Webha or Goma
-      if (f === "baby" && !x.cur && !x.mean && (x.use || 0) < 10000 && !c.dev) return false;
+      // names seen only in the voter rolls or birth counts with no meaning: suggested only when in real use
+      // (1,000 people in the rolls, or 500 babies in the USA and the UK), so not Goumect, Webha or Goma
+      if (f === "baby" && !x.cur && !x.mean && Math.max(x.use || 0, 2 * (x.wuse || 0)) < 1000 && !c.dev) return false;
+      // nearly everyone with this spelling is the other gender (Noah for a girl): not suggested
+      if (f === "baby" && !x.cur && x.gshare !== undefined && x.gshare < 0.1 && !c.dev) return false;
       return true;
     });
     // names in real use first, so a spelling shared by two names stays with the better-known one
@@ -5224,7 +5315,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     tails.forEach((tl) => { if (!tl.init) one(tl); });
     // … or score under 60 out of 100: a middle letter can lift the full-name compound (your notes allow one)
     if (!r.fits.length || Math.max(...r.fits.map((f) => f.score)) < 11.5 || (c.tLreach && !r.fits.some((f) => c.tLreach(f.fullC)))) tails.forEach((tl) => { if (tl.init) one(tl); });
-    r.fits.sort((a, b) => (b.score - 2 * b.init) - (a.score - 2 * a.init));
+    r.fits.sort((a, b) => (b.score - 5 * b.init) - (a.score - 5 * a.init));
     r.best = r.fits[0] || null;
     return r;
   }
@@ -5284,7 +5375,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     if (repeat !== "either" && !tails.some((t) => t.t) && f !== "brand" && f !== "creator" && !genPool) { info.textContent = "“Same master for first and full name” needs a surname or a middle name. Add one, or set it to “Either way”."; return; }
 
     const items = collectItems(c);
-    const stat = { names: items.length, sp: 0, adj: 0, combos: 0, drop: { master: 0, flag: 0, repeat: 0, letter: 0 }, why: {} };
+    const stat = { names: items.length, sp: 0, adj: 0, fix: 0, combos: 0, drop: { master: 0, flag: 0, repeat: 0, letter: 0 }, why: {} };
     c.stat = stat;
     const res = [];
     let i = 0;
@@ -5304,11 +5395,21 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         const rs = [];
         own.forEach((s) => rs.push(Object.assign(evalSpelling(s, tlOf(s), c), { adj: false })));
         adj.forEach((s) => { const r = evalSpelling(s, tlOf(s), c); r.adj = true; if (r.best) rs.push(r); });
+        // a name many families use that no spelling clears: respelt, keeping its sound, until one follows every rule
+        // (your rule: a popular name is not lost to a spelling). Up to two changes, the first letter kept.
+        if (c.adjust && it.kind === "name" && it.x && !it.noAdj && popular(it.x) && !rs.some((r) => r.best && !r.best.t.bad && !r.best.init)) {
+          const got = respell(own.slice(0, 2), it.x, c, tlOf), fx = got.filter((r) => !rs.some((q) => q.s === r.s));
+          fx.forEach((r) => rs.push(r));
+          if (fx.length) stat.fix++;
+          stat.adj += got.n || 0;
+        }
         stat.sp += own.length; stat.adj += adj.length;
         rs.forEach((r) => { stat.combos += r.checked; });
-        rs.forEach((r) => { r.spi = r.adj ? 0 : Math.min(Math.max(own.indexOf(r.s), 0), 3); });
-        const spPen = (r) => 3 * r.adj + 1.5 * r.spi;
-        const ok = rs.filter((r) => r.best).sort((a, b) => (b.best.score - spPen(b)) - (a.best.score - spPen(a)) || a.adj - b.adj);
+        const g0 = it.x ? it.x.g : "";
+        rs.forEach((r) => { r.spi = r.adj ? 0 : Math.min(Math.max(own.indexOf(r.s), 0), 3); r.att = !!g0 && attested(r.s, g0); });
+        // a spelling families write for this gender costs little; an invented one more (Harishaa, Abhisheka)
+        const spPen = (r) => r.adj ? (r.att ? 1 : r.fix ? 2.5 : 3) : (r.att ? 0.5 : 1.5) * r.spi;
+        const ok = rs.filter((r) => r.best).sort((a, b) => (b.best.score - spPen(b) - 4 * b.best.init) - (a.best.score - spPen(a) - 4 * a.best.init) || a.adj - b.adj);
         if (!ok.length) {
           const r0 = rs.find((r) => r.r) || {};
           stat.drop[r0.r || "flag"]++;
@@ -5316,13 +5417,18 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
           continue;
         }
         const best = ok[0];
-        const pop = Math.log10((it.use || 0) + 1);
+        // India's rolls count in full; babies abroad up to the level of a name 3,000 people share here (so Barbara does not
+        // outrank Kavita when every community is chosen)
+        const pop = Math.log10(Math.max(it.use || 0, Math.min(0.5 * (it.x && it.x.wuse || 0), 3000)) + 1);
         // names families give today come first: the curated list, then names with recorded use; long or traditional ones later
         const x0 = it.x, inUse = x0 && (x0.cur || x0.use >= 20);
         // every name shown passes the checks, so beyond its numbers a name that families know and like comes first:
         // on the hand-made lists, used by many people in India, modern, with a meaning, two or three syllables
         const longEnd = best.adj && /aa$/i.test(best.s) && !/aa$/i.test(it.sp ? it.sp[0] : "");
-        const fit = 0.8 * best.best.score - (best.best.init ? 2 : 0) + (best.adj ? -4 : 0) + (longEnd ? -3 : 0) - 1.5 * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0);
+        // a middle initial ranks well below a plain full name; a changed spelling below the name's own unless families write it
+        const gPen = x0 && x0.gshare !== undefined && x0.gshare < 0.5 && !x0.cur ? 12 * (0.5 - x0.gshare) : 0;
+        const fit = 0.8 * best.best.score - (best.best.init ? 7 : 0) + (best.adj ? (best.att ? -1 : best.fix ? -3 : -4) : 0) + (longEnd && !best.att ? -5 : 0)
+          - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen;
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
       }
       prog.firstElementChild.style.width = (items.length ? Math.round(i / items.length * 100) : 100) + "%";
@@ -5340,6 +5446,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const parts = ["Moolank " + base.M + " · Bhagyank " + base.B + (anyMasters ? " · masters: first " + ml(mastF) + ", full " + ml(mastL) : " · no master numbers entered, so names are ranked without them"),
         res.length.toLocaleString() + " " + what + " suggested out of " + items.length.toLocaleString(),
         (stat.sp + stat.adj).toLocaleString() + " spellings" + (stat.adj ? " (" + stat.adj.toLocaleString() + " of them small changes)" : "") + " and " + stat.combos.toLocaleString() + " full names checked"];
+      if (stat.fix) parts.push(stat.fix.toLocaleString() + " popular names respelt so they follow your rules");
       if (stat.drop.master && mode !== "any") parts.push(stat.drop.master.toLocaleString() + " not on your masters");
       if (stat.drop.flag) parts.push(stat.drop.flag.toLocaleString() + " with a ✕ from your notes");
       if (stat.drop.letter) parts.push(stat.drop.letter.toLocaleString() + " left out by the letter boxes (against M or B)");
@@ -5365,6 +5472,51 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       }
       fMoreRender();
     })();
+  }
+  // a name many families give: on the hand-made lists, 5,000 people in the rolls, or 1,000 babies in the USA and the UK
+  const popular = (x) => !!x && !x.gen && (x.cur || (x.use || 0) >= 5000 || (x.wuse || 0) >= 1000) && (x.gshare === undefined || x.gshare >= 0.5);
+  // same-sound respellings of a popular name that clear your rules: one change, then two from the closest ones.
+  // Indian names get the Indian spelling habits (a / aa, i / ee, t / th, v / w, a silent H …); Western names only a
+  // doubled consonant, ph / f and the -y / -ie / -ey endings. Only spellings a family would write.
+  function respell(sps, x, c, tlOf) {
+    const indian = /[hsjbmp]/.test(x.comm), out = [], seen = new Set(sps.map((s) => s.toLowerCase()));
+    const nd0 = Math.min(...sps.map((s) => (s.toLowerCase().match(/aa|ee|oo|uu/g) || []).length));
+    const other = FD.inUse && FD.inUse[x.g === "M" ? "F" : "M"], mine = FD.inUse && FD.inUse[x.g];
+    const WEST = [["ph", "f"], ["f", "ph"], ["y", "ie"], ["ie", "y"], ["y", "ey"], ["ey", "y"], ["i", "y"], ["y", "i"]];
+    const step = (low) => {
+      const o = { w0: low, dbl: true, loose: false, first: false, g: x.g, nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length };
+      // a doubled consonant only where families double it (Rittika, Siddhi, Ammu, Mallika), never Gouravva
+      let v = cxOnce(low, o).filter(([, e]) => { const d = /→ (.)\1$|^(.)\2 →/.exec(e.lab); return d ? "tdknlmps".includes(d[1] || d[2]) : indian; });
+      if (!indian) WEST.forEach(([a, b]) => { if (low.endsWith(a) && low.length > a.length + 1) v.push([low.slice(0, -a.length) + b, { lab: a + " → " + b, tier: 1 }]); });
+      if (indian && x.g === "M") adjOnce(low, "M", ADJ, /[hjb]/.test(x.comm)).forEach((t) => { const tl = t.toLowerCase(); if (/a$/.test(tl) !== /a$/.test(low)) v.push([tl, { lab: /a$/.test(tl) ? "a added at the end" : "final a dropped", tier: 2 }]); });
+      // one long vowel added at most (Harbhajan → Harbhaajan, never Harbhaajaan)
+      const nd = (w) => (w.match(/aa|ee|oo|uu/g) || []).length;
+      return v.filter(([t]) => cxSayable(t) && nd(t) <= nd0 + 1 && !(/th$/.test(low) && !/th$/.test(t)) && !RUDE_H.test(t) && !(other && other.has(t) && !(mine && mine.has(t))));
+    };
+    let n = 0;
+    const tryOne = (t, edits) => {
+      if (seen.has(t)) return null;
+      seen.add(t); n++;
+      const s = cap(t), r = evalSpelling(s, tlOf(s), c);
+      r.adj = true; r.fix = true; r.edits = edits;
+      if (r.best) out.push(r);
+      return r;
+    };
+    const lvl1 = [];
+    sps.forEach((s) => step(s.toLowerCase()).forEach(([t, e]) => { const r = tryOne(t, [e.lab]); if (r) lvl1.push([t, [e.lab], r]); }));
+    // two changes: from the first changes that already pass the letter boxes, the closest first
+    if (!out.some((r) => !r.best.t.bad && !r.best.init)) {
+      const from = lvl1.filter(([, , r]) => r.r !== "letter").slice(0, 10);
+      for (const [t0, ed] of from) {
+        for (const [t, e] of step(t0)) { tryOne(t, ed.concat([e.lab])); if (n > 140) break; }
+        if (n > 140) break;
+      }
+    }
+    // the clean ones first, families' own spellings first, the fewest changes first
+    out.sort((a, b) => (a.best.t.bad - b.best.t.bad) || (attested(b.s, x.g) - attested(a.s, x.g)) || (a.edits.length - b.edits.length) || (b.best.score - a.best.score));
+    const keep = out.filter((r) => !r.best.t.bad).slice(0, 4);
+    keep.n = n;
+    return keep;
   }
   function nameQuality(x, pop) {
     if (!x) return 0;
@@ -5466,7 +5618,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       const s100 = score100(b.score), sp = el("span", "cxscore", "Score " + s100 + "/100"); sp.title = "From your rules only: masters, compound verdicts, sound ratings, ✕ and !. 60 or more is a strong name."; v.appendChild(sp);
       bestBox.appendChild(v);
       if (cur.fits.length > 1) bestBox.appendChild(el("div", "fmeta", "Also fits: " + cur.fits.slice(1, 6).map((ft) => ft.full + " = " + ft.fullC + (ft.hF.lvl === 2 ? " (on master)" : ft.hF.lvl ? " (master digit)" : "") + (ft.t.warn ? ", " + ft.t.warn + " !" : "")).join(" · ") + (cur.fits.length > 6 ? " · +" + (cur.fits.length - 6) + " more" : "")));
-      if (cur.adj) bestBox.appendChild(el("div", "fmeta", "A small spelling change of " + it.name + ", same name and meaning."));
+      if (cur.fix) bestBox.appendChild(el("div", "fmeta", "Respelt so that " + it.name + " follows your rules: " + cur.edits.join(", ") + ". Said the same" + (cur.att ? "; families already write it this way" : "") + "."));
+      else if (cur.adj) bestBox.appendChild(el("div", "fmeta", "A small spelling change of " + it.name + ", same name and meaning" + (cur.att ? "; families already write it this way" : "") + "."));
       if (it.how && it.how.get(cur.s)) { const p = PATS.find((q) => q[0] === it.how.get(cur.s)); if (p) bestBox.appendChild(el("div", "fmeta", "Style: " + p[1] + " (like " + p[2] + ")" + (/[0-9]/.test(cur.s) ? ". Digits count at face value." : ""))); }
       if (it.kind === "brand" && cur.fits.length > 6) bestBox.appendChild(el("div", "fmeta", cur.fits.length + " endings fit with " + cur.s + ". Press Why to check the one shown; Open in studio to try another."));
       card.classList.toggle("flagged", !!b.t.bad);
@@ -5481,7 +5634,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         const bt = el("button", "fsp " + (sr.best ? "ok" : "no")); bt.type = "button"; bt.dataset.s = sr.s;
         bt.append(sr.s, el("span", "n", sr.best ? sr.fc + (sr.best.full !== sr.s ? " / " + sr.best.fullC : "") + (sr.best.t.bad ? " ✕" : "") : "✕"));
         if (k === 0 && sr.best) bt.appendChild(el("span", "a", "best"));
-        if (sr.adj) bt.appendChild(el("span", "a", "changed"));
+        if (sr.adj) bt.appendChild(el("span", "a", sr.fix ? "respelt" : "changed"));
         bt.title = (it.how && it.how.get(sr.s) ? PAT_LAB[it.how.get(sr.s)] + " · " : "") + (sr.best ? "First name " + sr.fc + " · " + sr.best.full + " = " + sr.best.fullC + " · " + sr.best.t.bad + " ✕, " + sr.best.t.warn + " !" : "Left out: " + sr.why);
         bt.addEventListener("click", () => { if (!sr.best) { bt.title = "Left out: " + sr.why; return; } cur = sr; paint(); });
         spRow.appendChild(bt);
@@ -6322,7 +6475,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         return { ms, forced, runs: fRun - runAt + 1, info: $("fInfo").textContent, M: P.M, B: P.B, items: st ? st.names : 0, drop: st ? st.drop : null,
           why: st ? Object.entries(st.why).sort((a, b) => b[1] - a[1]).slice(0, 12) : [],
           res: fRes.map((r) => { const x = r.it.x || {}; const b = r.best;
-            return { s100: score100(b.best.score), gen: !!x.gen, name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
+            return { s100: score100(b.best.score), gen: !!x.gen, name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, fix: !!b.fix, att: !!b.att, wuse: x.wuse || 0, more: !!x.more, gshare: x.gshare, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
               fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: !!b.best.init, combos: b.best.combos || [] }; }) };
       },
   };
@@ -6346,11 +6499,11 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     for (const [cm, w] of RV_COMM) { if ((t -= w) < 0) { comm = cm; break; } }
     const g = r() < 0.5 ? "M" : "F", tone = pick(["m", "c", "t"]);
     const y = 1960 + Math.floor(r() * 66), m = 1 + Math.floor(r() * 12), d = 1 + Math.floor(r() * 28);
-    const P0 = (x) => effCats(x).includes("P") && x.g === g;
+    const P0 = (x) => effCats(x).includes("P") && x.g === g && !x.more;   // the cases stay the same: names from the bigger list are left out
     let pool = FD.dir.filter((x) => P0(x) && x.comm.includes(comm) && x.style === tone);
     if (pool.length < 15) pool = FD.dir.filter((x) => P0(x) && x.comm.includes(comm));
     if (!pool.length) pool = FD.dir.filter(P0);
-    const x = pick(pool), first = pick(x.sp);
+    const x = pick(pool), first = pick(x.sp.slice(0, x.nsp0 || x.sp.length));
     let sur = pick(RV_SUR[comm]);
     if (comm === "s" && g === "F" && r() < 0.5) sur = "Kaur";
     // a target the surname leaves room for: a first name adds about 8 to 45 (Reddy is 16, so never 15)

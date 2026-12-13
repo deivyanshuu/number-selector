@@ -130,12 +130,57 @@ def read_rolls(path, skip_states=()):
     return seen
 
 
+# The 16 states whose rolls are printed in their own script were turned into Latin letters by machine in the x100
+# table: Sangeeta is "Samgeethaa", Pankaj "Pamkaj", Mangilal "Maamgeelaal". Families never write those. The x10_en
+# table spells 10 of these states the way people do (Sangeeta, Pankaj, Shankar), so it replaces x100 for them. The
+# other machine-spelt states only add people to spellings already known from a clean source, after undoing the
+# machine's habits (m before k or g is n, a final aa is a, a final ee is i): they never bring in a spelling of their own.
+MACHINE = {"assam", "bihar", "chandigarh", "gujarat", "haryana", "himachal", "jharkhand", "karnataka", "maharastra",
+           "mp", "odisha", "punjab", "rajasthan", "tripura", "up", "uttarakhand"}
+
+
+def unmachine(k):
+    k = re.sub(r"(?<=.)m(?=[kg])", "n", k)
+    k = re.sub(r"aa$", "a", k)
+    return re.sub(r"ee$", "i", k)
+
+
 if os.path.exists(roll):
-    have = read_rolls(roll)
-    print("India rolls:", os.path.basename(roll), len(have), "states")
-    if os.path.exists(native_en):
-        more = read_rolls(native_en, skip_states=have)
-        print("India rolls, native-script states in English:", len(more), "more:", ", ".join(sorted(more)))
+    if roll == full and os.path.exists(native_en):
+        clean = read_rolls(native_en)
+        print("India rolls, English spellings of native-script states:", ", ".join(sorted(clean)))
+        have = read_rolls(roll, skip_states=MACHINE) | clean
+        print("India rolls:", os.path.basename(roll), len(have), "states with real spellings")
+        late = Counter()           # (state, spelling, female?, recent?) -> people, for the machine-spelt rest
+        with gzip.open(roll, "rt", encoding="utf-8") as f:
+            r = csv.reader(f)
+            next(r)
+            for state, year, name, nf, nm, *_ in r:
+                if state not in MACHINE or state in clean:
+                    continue
+                try:
+                    rec = float(year) >= 1985
+                except ValueError:
+                    rec = False
+                k = unmachine(name.strip().lower())
+                late[(state, k, 0, rec)] += int(nf)
+                late[(state, k, 1, rec)] += int(nm)
+        used = Counter()
+        for (state, k, col, rec), n in late.items():
+            if n and k in CNT and (CNT[k][0] + CNT[k][1] + CNT[k][2] + CNT[k][3] + CNT[k][4] + CNT[k][5]) > 0:
+                add(k, col, n, rec and col == 0)
+                if rec and col == 1:
+                    REC[k] += n
+                IN_STATES[state] += n
+                used[state] += n
+        print("India rolls, machine-spelt states, people matched to known spellings:",
+              ", ".join("%s %d" % t for t in sorted(used.items())))
+    else:
+        have = read_rolls(roll)
+        more = set()
+        if os.path.exists(native_en):
+            more = read_rolls(native_en, skip_states=have)
+        print("India rolls:", os.path.basename(roll), len(have), "states")
     for st, n in sorted(IN_STATES.items(), key=lambda t: -t[1]):
         print("   %-32s %12d people" % (st, n))
 
@@ -151,7 +196,7 @@ NOT_NAMES = {"allah", "allahu", "muslim", "islam", "quran", "god", "jesus", "chr
 # compound first names in the Indian rolls that are two names run together, or a name with a title
 TWO = re.compile(r"(devi|kumari|kumar|bai|ben|bibi|begum|khatun|khatoon|singh|kaur|prasad|bahadur|mohammad|mohammed|ahmed)$|"
                  r"^(mohd|md|sk|smt|shri|late)")
-MIN = {"in": 100, "us": 50, "uk": 20}
+MIN = {"in": 300, "us": 50, "uk": 20}   # India 300: the 31-state table has many one-off spellings; keeps the file near 6 MB
 
 
 def plausible(k):
@@ -263,7 +308,7 @@ about = {
         "us": "USA: Social Security Administration baby names 1880-2017 (R package babynames, CC0)",
         "uk": "UK: England & Wales 1996-2020, Scotland 1974-2020, Northern Ireland 1997-2020 (R package ukbabynames, CC0; ONS, NRS, NISRA under the Open Government Licence)",
         "in": "India: electoral-roll first-name counts (naampy, " + str(len(IN_STATES)) + " states and territories"
-              + (", native-script states in English letters" if os.path.exists(native_en) else "") + "; CC0)",
+              + (", Hindi-belt states in English spellings from the x10_en table" if roll == full and os.path.exists(native_en) else "") + "; CC0)",
     },
     "min": MIN,
 }

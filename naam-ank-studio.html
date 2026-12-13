@@ -5434,6 +5434,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
       prog.firstElementChild.style.width = (items.length ? Math.round(i / items.length * 100) : 100) + "%";
       if (i < items.length) { setTimeout(step, 0); return; }
       prog.hidden = true;
+      // one card per spelling: when a respelt name lands on a spelling that is also shown as a name of its own
+      // (Gangadhara respelt to Gangadara), only the better-placed card stays
+      {
+        const by = new Map();
+        res.forEach((r) => { const k = String(r.best.best.full || r.best.s).toLowerCase(); const o = by.get(k); if (!o || r.fit > o.fit) by.set(k, r); });
+        if (by.size < res.length) { const keep = new Set(by.values()); for (let j = res.length - 1; j >= 0; j--) if (!keep.has(res[j])) res.splice(j, 1); }
+      }
       // nothing passes every check: show the closest ones, their ✕ marked, rather than an empty page
       if (!res.length && items.length && !c.showFlags) {
         const top = Object.entries(stat.why).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => k.replace(/^✕ /, "") + " (" + n + ")");

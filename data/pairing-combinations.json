@@ -13,26 +13,11 @@
   "score": "average of tones to the nearest 0.5, from -2 to +2 (course score); the owner's own rating in the app always comes first",
   "unreadable": "words partly hidden by the watermark, read from the visible letters"
  },
- "count": 220,
+ "count": 235,
  "missing": [
-  "3-6-7-8",
   "1-2-5-7-8",
   "3-4-5-6-8",
-  "1-2-4-6-7-8",
-  "1-2-5-6-7-8",
-  "1-3-4-5-6-7",
-  "1-3-4-5-6-8",
   "1-3-4-5-7-8",
-  "1-3-4-6-7-8",
-  "1-3-5-6-7-8",
-  "1-4-5-6-7-8",
-  "2-3-4-5-6-7",
-  "2-3-4-5-6-8",
-  "2-3-4-5-7-8",
-  "2-3-4-6-7-8",
-  "2-3-5-6-7-8",
-  "2-4-5-6-7-8",
-  "3-4-5-6-7-8",
   "1-2-3-4-5-6-7",
   "1-2-3-4-5-6-8",
   "1-2-3-4-5-7-8",
@@ -3280,6 +3265,21 @@
     "Box 2: the words 'skills, which help them attract' sit under the watermark; letter shapes are visible and consistent with this reading, but partly covered."
    ]
   },
+  "3-6-7-8": {
+   "class": 29,
+   "file": "29-pairing-combination-theory-5/3678.png",
+   "points": [
+    "Very intelligent and knowledgeable individuals, but they may not achieve success."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    0
+   ],
+   "score": 0.0,
+   "unreadable": []
+  },
   "4-5-6-7": {
    "class": 30,
    "file": "30-pairing-combination-theory-6/4567.png",
@@ -4594,7 +4594,7 @@
    ],
    "course_says": "Considered a highly challenging combination and may create difficulties across various areas of life.",
    "rules": [],
-   "overall": null,
+   "overall": "bad",
    "tones": [
     -1,
     -2
@@ -4670,6 +4670,266 @@
     -2
    ],
    "score": -2.0,
+   "unreadable": []
+  },
+  "1-2-4-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/124678.png",
+   "points": [
+    "Individuals may remain in a confused state of mind.",
+    "They may find it difficult to make the right decisions and may regret their decisions later.",
+    "Not considered favourable for business; comparatively suitable for a job or service."
+   ],
+   "course_says": "Not considered favourable for business; comparatively suitable for a job or service.",
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -1,
+    -1
+   ],
+   "score": -1.0,
+   "unreadable": []
+  },
+  "1-2-5-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/125678.png",
+   "points": [
+    "Individuals may change their decisions frequently.",
+    "Indicates a restless and unsettled state of mind.",
+    "They may not be very reliable in relationships."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -1,
+    -1
+   ],
+   "score": -1.0,
+   "unreadable": []
+  },
+  "1-3-4-5-6-7": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/134567.png",
+   "points": [
+    "Individuals have a strong desire to continuously learn and acquire knowledge.",
+    "They show a keen interest in education and studies.",
+    "They readily embrace opportunities to learn and expand their knowledge.",
+    "They are constantly driven to gain more knowledge and feel that there is always more to learn."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "score": 1.0,
+   "unreadable": []
+  },
+  "1-3-4-5-6-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/134568.png",
+   "points": [
+    "Individuals are likely to enjoy various luxuries in life.",
+    "Indicates good communication skills.",
+    "Individuals possess strong leadership qualities."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    1,
+    1
+   ],
+   "score": 1.0,
+   "unreadable": []
+  },
+  "1-3-4-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/134678.png",
+   "points": [
+    "May indicate disturbances in married life.",
+    "Professional life may also experience challenges and instability.",
+    "Overall, this is considered an unfavourable combination, indicating disturbances across various aspects of life."
+   ],
+   "course_says": "Overall, this is considered an unfavourable combination, indicating disturbances across various aspects of life.",
+   "rules": [],
+   "overall": "bad",
+   "tones": [
+    -1,
+    -1,
+    -2
+   ],
+   "score": -1.5,
+   "unreadable": []
+  },
+  "1-3-5-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/135678.png",
+   "points": [
+    "Individuals possess very good communication skills.",
+    "May have a harsh nature and rude behaviour.",
+    "They tend to be highly logical in their approach."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    -1,
+    1
+   ],
+   "score": 0.5,
+   "unreadable": []
+  },
+  "1-4-5-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/145678.png",
+   "points": [
+    "May indicate significant ego-related issues.",
+    "Individuals may find it difficult to connect with others easily."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -1
+   ],
+   "score": -1.0,
+   "unreadable": []
+  },
+  "2-3-4-5-6-7": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/234567.png",
+   "points": [
+    "They tend to be highly argumentative.",
+    "A favourable combination for business.",
+    "Individuals may have an attitude that their opinions are always right and others are wrong."
+   ],
+   "course_says": "A favourable combination for business.",
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    1,
+    -1
+   ],
+   "score": -0.5,
+   "unreadable": []
+  },
+  "2-3-4-5-6-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/234568.png",
+   "points": [
+    "Individuals may show little interest in education and studies.",
+    "They may have difficulty respecting elders."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -1
+   ],
+   "score": -1.0,
+   "unreadable": []
+  },
+  "2-3-4-5-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/234578.png",
+   "points": [
+    "Individuals may experience significant struggles in life.",
+    "May indicate anxiety, depression and panic attacks.",
+    "May face difficulties in achieving success in their place of birth."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -2,
+    -1
+   ],
+   "score": -1.5,
+   "unreadable": []
+  },
+  "2-3-4-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/234678.png",
+   "points": [
+    "May indicate mental and emotional disturbances.",
+    "Individuals may experience anxiety-related issues.",
+    "May indicate disturbances in married life."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    -1,
+    -2,
+    -1
+   ],
+   "score": -1.5,
+   "unreadable": []
+  },
+  "2-3-5-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/235678.png",
+   "points": [
+    "Considered a highly challenging combination.",
+    "Individuals may experience struggles across various aspects of life.",
+    "Their education and studies may not prove beneficial in their chosen field."
+   ],
+   "course_says": "Considered a highly challenging combination.",
+   "rules": [],
+   "overall": "bad",
+   "tones": [
+    -2,
+    -1,
+    -1
+   ],
+   "score": -1.5,
+   "unreadable": []
+  },
+  "2-4-5-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/245678.png",
+   "points": [
+    "Considered a highly unfavourable combination."
+   ],
+   "course_says": "Considered a highly unfavourable combination.",
+   "rules": [],
+   "overall": "bad",
+   "tones": [
+    -2
+   ],
+   "score": -2.0,
+   "unreadable": []
+  },
+  "3-4-5-6-7-8": {
+   "class": 32,
+   "file": "32-pairing-combination-theory-8/345678.png",
+   "points": [
+    "Individuals are very hardworking and sincere.",
+    "They may achieve success in fields different from their area of study.",
+    "The education and studies they pursue may not prove useful in their eventual career."
+   ],
+   "course_says": null,
+   "rules": [],
+   "overall": null,
+   "tones": [
+    1,
+    0,
+    -1
+   ],
+   "score": 0.0,
    "unreadable": []
   }
  }

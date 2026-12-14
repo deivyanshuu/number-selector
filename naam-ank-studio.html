@@ -6564,7 +6564,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     segPaint(id, key, multi);
   }
   // the gender follows the person's own first name (Niharika: girl) until you pick one for that name yourself
-  const fFirst = () => ((nameIn.value.trim().split(/\s+/)[0] || "").replace(/[^A-Za-z]/g, "")).toLowerCase();
+  const fFirst = () => ((nameClean(nameIn.value).split(/\s+/)[0] || "").split("-")[0].replace(/[^A-Za-z]/g, "")).toLowerCase();
   // a baby's community follows the family surname (Khan: Muslim names; Iyer: Hindu, Sikh, Jain or Buddhist names) until you pick one for that surname
   const HINDU_SUR = new Set("mehrotra bhalla chawla khurana talwar dhawan gulati batra narang sachdeva wadhwa luthra sabharwal sharma verma varma gupta iyer iyengar nair menon pillai reddy rao naidu patel joshi mishra pandey tiwari tripathi trivedi chaturvedi dwivedi dubey shukla srivastava saxena mathur kulkarni deshpande deshmukh patil jadhav pawar chatterjee banerjee mukherjee bhattacharya chakraborty ghosh bose sen das dutta agarwal aggarwal bansal goel mittal yadav chauhan rathore thakur bhatt bhat desai nayak hegde shetty kamath acharya chaudhary choudhary sinha jha prasad pathak upadhyay bajpai awasthi tyagi rawat negi bisht kapoor khanna malhotra mehra arora chopra bhatia sethi tandon ahuja singh dutt kohli bajaj grover nanda oberoi puri seth suri vohra walia anand raina kaul dhar rai".split(" "));
   const fSurWord = () => { const l = listOf($("fSur").value); const w = l.length ? l[0] : (nameIn.value.trim().split(/\s+/).length > 1 ? nameIn.value.trim().split(/\s+/).pop() : ""); return (w || "").toLowerCase().replace(/[^a-z']/g, ""); };
@@ -8006,7 +8006,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   function cxCtx() {
     computePerson();
     if (!P.k) return { err: P.dobErr ? "Date of birth: " + P.dobErr : "Enter the date of birth (DD-MM-YYYY) in the person card at the top." };
-    const toks = nameClean(nameIn.value).split(/\s+/).filter((t) => /[A-Za-z]/.test(t));
+    let toks = nameClean(nameIn.value).split(/\s+/).filter((t) => /[A-Za-z]/.test(t));
+    // "Asha-Rao" on its own is a first name and a double surname (Asha, surname Rao), not one name AshaRao
+    if (toks.length === 1 && /^[A-Z][a-z]+(-[A-Z][a-z]+)+$/.test(toks[0])) { const [h, ...t] = toks[0].split("-"); toks = [h, t.join("-")]; }
     const word = toks.length ? toks[0].replace(/[^A-Za-z]/g, "") : "";
     if (word.length < 2) return { err: !nameIn.value.trim() ? "Type the name in the person card at the top." : /[^\x00-\x7F]/.test(nameIn.value) && !/[A-Za-z]{2}/.test(nameIn.value) ? "Type the name in English letters (Priya, not प्रिया): the numbers come from the English spelling." : "Type a first name of two or more letters." };
     const rest = toks.slice(1).join(" "), sur = toks.length > 1 ? toks[toks.length - 1] : "";
@@ -8019,7 +8021,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const keepF = $("cxKeepF").checked, keepM = $("cxKeepM").checked, keepS = $("cxKeepS").checked;
     const surVars = [{ s: sur, from: "" }];
     // a surname's opening Th is said with breath (Thakur, not Takur), so it stays
-    if (sur && !keepS) wordSpell(sur, 10, true).filter((v) => !(/^th/i.test(sur) && !/^th/i.test(v.s))).slice(0, 6).forEach((v) => surVars.push({ s: v.s, from: sur }));
+    // a double surname (Asha-Rao, Sen-Gupta) is kept as typed
+    if (sur && !keepS && !/-/.test(sur)) wordSpell(sur, 10, true).filter((v) => !(/^th/i.test(sur) && !/^th/i.test(v.s))).slice(0, 6).forEach((v) => surVars.push({ s: v.s, from: sur }));
     const typedMid = toks.slice(1, -1).join(" "), j = (a, b) => [a, b].filter(Boolean).join(" ");
     surVars.forEach((sv) => addT(j(typedMid, sv.s), "", "", sv));
     // the middle name typed in the person card, respelt by sound (Kumar → Kumaar)

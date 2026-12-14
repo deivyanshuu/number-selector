@@ -7339,7 +7339,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     ["w", "M", "James John Michael Alexander William Thomas Joseph David Lee"], ["w", "F", "Marie Rose Grace Elizabeth Anne Louise Jane Mae"],
   ];
   async function loadSur() {
-    if (!FD.sur) { try { FD.sur = await fetchJson("data/surnames.json", "the surname list"); } catch (e) { FD.sur = []; } }
+    if (!FD.sur) { try { FD.sur = await fetchJson("data/surnames.json", "the surname list"); } catch (e) { FD.sur = []; }
+      // the rolls put some surnames in the wrong states (Saikia, an Assamese name, "most in UP, MP"): known homes win
+      FD.sur.forEach((r) => { const h = SUR_HOME[r[0].toLowerCase()]; if (h) { r[2] = h[0]; r[3] = h[1]; } }); }
     if (!FD.surUse) { FD.surUse = new Map(); FD.sur.forEach((r) => FD.surUse.set(r[0].toLowerCase(), r[1])); }
   }
   // the surnames that suit a name of these communities and this gender, most used first (regions: a list of letters)
@@ -8236,6 +8238,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return out;
   }
   // surnames that tell the community on their own (Zoya Ali gets Fatima or Khatoon as a middle name, not Kumari)
+  // where a surname's families mostly live, for surnames the rolls place wrongly: [region code, states]
+  const SUR_HOME = Object.fromEntries([["X", "Assam", "saikia gogoi kalita barua baruah bora borah phukan deka mahanta hazarika bordoloi borthakur"],
+    ["S", "Andhra Pradesh|Telangana|Tamil Nadu", "naidu"], ["S", "Karnataka", "gowda hegde shetty"], ["S", "Tamil Nadu|Kerala", "iyer iyengar"],
+    ["W", "Gujarat", "jadeja zala vaghela"], ["E", "West Bengal", "mukherjee banerjee chatterjee"], ["X", "Sikkim|West Bengal", "bhutia lepcha"]]
+    .flatMap(([c, st, ws]) => ws.split(" ").map((w) => [w, [c, st]])));
   const SUR_COMM = (() => { const m = new Map(); [["m", "ali khan ahmed ahmad shaikh sheikh qureshi quraishi ansari siddiqui siddiqi syed sayyed hussain husain rahman rehman mirza pathan baig beg khatun khatoon begum rizvi naqvi hashmi farooqui faruqui jafri zaidi abbasi usmani alam ansar haque hoque haq islam uddin akhtar mansuri jabbar malik sayed bukhari chishti kazmi khwaja memon ghori farooqi nadwi rizwi"],
     ["c", "dsouza d'souza souza fernandes fernandez pereira rodrigues rodricks gomes gomez lobo pinto dcosta d'costa costa dsilva d'silva silva varghese kurian dmello d'mello mascarenhas noronha monteiro sequeira coutinho saldanha menezes almeida lewis"],
     ["s", "kaur gill sandhu sidhu dhillon grewal bajwa brar sekhon randhawa cheema virk aulakh bains chahal"],
@@ -9048,7 +9055,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return { orig, sp, alt, sim: simL.map((x) => Object.assign({}, x.v, { simX: x.x, simPart: x.part, simInv: !x.x })) };
   }
   const rvItem = (v, kind) => ({ kind, full: v.full, s100: score100(v.nscore !== undefined ? v.nscore : v.score), fc: v.r ? v.r.fc : v.fc, fullC: v.b ? v.b.fullC : v.fullC,
-    bad: v.bad, warn: v.warn, dasha: v.ds && v.ds.cur ? v.ds.cur.l : "", combos: (v.b && v.b.combos) || [], mid: v.tail && v.tail.mid ? v.tail.mid : "", note: kind === "c" ? (v.edits || []).map((e) => e.lab).join(", ") : kind === "s" ? ["keeps “" + (v.simPart || "") + "” from the old name", v.simX ? (v.simX.mean || "real name") : "invented"].filter(Boolean).join(" · ") : "" });
+    bad: v.bad, warn: v.warn, dasha: v.ds && v.ds.cur ? v.ds.cur.l : "", combos: (v.b && v.b.combos) || [], mid: v.tail && v.tail.mid ? v.tail.mid : "", note: kind === "c" ? (v.edits || []).map((e) => e.lab).join(", ") : kind === "s" ? ["keeps “" + (v.simPart || "") + "” from the old name", v.simX ? (v.simX.mean || (v.simX.cur || (v.simX.use || 0) >= 1000 ? "real name, used by " + (v.simX.use || 0).toLocaleString() + " people" : "in the name lists, rarely used")) : "invented"].filter(Boolean).join(" · ") : "" });
   async function rvCompute(c) {
     await loadFinder();
     const snap = rvSnap();
@@ -9070,7 +9077,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (finAll.length < 10) take((await NF.run(Object.assign({}, base, { mastL: "", match: "both", style: [c.tone], syl: 4, exact: false }))).res.filter((x) => x.fullC !== c.target && cpInfo(x.fullC) && cpInfo(x.fullC).v === "good"), "another good compound");
       if (finAll.length < 10) take((await NF.run(Object.assign({}, base, { mastL: "", match: "both", style: ["m", "c", "t"], syl: 9, exact: false }))).res.filter((x) => x.fullC !== c.target && cpInfo(x.fullC) && cpInfo(x.fullC).v === "good"), "another good compound");
       const finList = finAll.concat(coined).slice(0, 10);
-      const fin = finList.map((x) => ({ kind: "f", full: x.full, s100: x.s100, fc: x.fc, fullC: x.fullC, bad: x.bad, warn: x.warn, combos: x.combos || [], note: (x.why ? x.why + " · " : "") + (x.gen ? (x.coin ? "coined" : "new name") : x.adj && x.main && x.main !== x.sp ? "a changed spelling of " + x.main : "real name") + (x.mean ? " · " + x.mean : "") + (x.init ? " · middle initial" : "") }));
+      const fin = finList.map((x) => ({ kind: "f", full: x.full, s100: x.s100, fc: x.fc, fullC: x.fullC, bad: x.bad, warn: x.warn, combos: x.combos || [], note: (x.why ? x.why + " · " : "") + (x.gen ? (x.coin ? "coined" : "new name") : x.adj && x.main && x.main !== x.sp ? "a changed spelling of " + x.main : x.mean || x.cur || (x.use || 0) >= 1000 ? "real name" : "in the name lists, rarely used") + (x.mean ? " · " + x.mean : "") + (x.init ? " · middle initial" : "") }));
       const cr = await rvCorrect(c);
       const orig = cr.orig ? rvItem(cr.orig, "o") : null;
       const A = cr.alt || { digit: [], close: [], good: [] };

@@ -8872,7 +8872,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const stT = [...new Set(stS)].map((s) => ({ t: s, c: sumChald(s), mid: "", from: "", sur: s, sfrom: "", snew: s !== k.sur }));
     const stage = [];
     sh.forEach((q) => { const v = scoreOf(q.b, stT); if (v) stage.push({ v, how: q.how + " with a stage surname" }); });
-    groups.push(["Stage or screen name", "Your name or a short form of it, with a stage surname" + (k.sur ? " or your own surname" : "") + ". Most real stage names keep the person's own first name.", stage]);
+    // ways real artists choose a stage name: the middle name as the first name, and a real name made of the same letters
+    const srt = (s) => s.toLowerCase().split("").sort().join("");
+    const alt0 = [];
+    if (k.typedMid && /^[A-Za-z]{3,}$/.test(k.typedMid) && !/^(kumar|kumari|devi|singh|lal|prasad|bai|ben|bhai)$/i.test(k.typedMid)) alt0.push({ b: cap(k.typedMid.toLowerCase()), how: "your middle name as the first name" });
+    const an = new Set();
+    FD.dir.forEach((x) => { if (!gOk(x) || !(x.cur || (x.use || 0) >= 20000) || !/[PS]/.test(effCats(x))) return; const s = x.sp[0]; if (s.toLowerCase() !== low && s.length === low.length && srt(s) === srt(low) && an.size < 3) an.add(s); });
+    an.forEach((s) => alt0.push({ b: s, how: "a real name made of the letters of " + orig.s }));
+    alt0.forEach((q) => { const v = scoreOf(q.b, stT); if (v) stage.push({ v, how: q.how }); });
+    groups.push(["Stage or screen name", "Your name, a short form of it, your middle name or a real name made of its letters, with a stage surname" + (k.sur ? " or your own surname" : "") + ". Most real stage names keep the person's own first name.", stage]);
     if (!await step(0.35)) return;
     // 3. gamer tags: the name or a short form with a tag ending (X, OP, YT …) or one letter as a digit (N1harika)
     const ends = (FD.cr && FD.cr.gamer_ends || ["X", "OP", "YT", "Pro", "GG"]).filter((e) => !(g === "F" && /^(King|God|Boss)$/.test(e))).concat(g === "F" ? ["Queen"] : []);

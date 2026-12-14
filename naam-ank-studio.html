@@ -7477,7 +7477,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         const gPen = x0 && x0.gshare !== undefined && x0.gshare < 0.5 && !x0.cur ? 12 * (0.5 - x0.gshare) : 0;
         // a rare spelling that changes a consonant sound (Anuj → Anuz, Umesh → Umes, Ujjwal → Uzval) is not a decent
         // spelling of the name, even if a few hundred people in the rolls write it: well below the names themselves
-        const main0 = it.sp && it.sp[0] ? it.sp[0] : best.s, skel = (w) => w.toLowerCase().replace(/sh/g, "S").replace(/ksh|x/g, "X").replace(/[aeiouy]/g, "").replace(/h/g, "").replace(/w/g, "v").replace(/(.)\1+/g, "$1");
+        const main0 = it.sp && it.sp[0] ? it.sp[0] : best.s, skel = (w) => w.toLowerCase().replace(/chh?/g, "C").replace(/sh/g, "S").replace(/ksh|x/g, "X").replace(/[aeiouy]/g, "").replace(/h/g, "").replace(/w/g, "v").replace(/(.)\1+/g, "$1");
         const cnt0 = FD.cnt && FD.cnt.get(best.s.toLowerCase()), share0 = x0 && x0.use ? (cnt0 ? mGc(cnt0, x0.g || "M") : 0) / x0.use : 1;
         const sndPen = best.s.toLowerCase() !== main0.toLowerCase() && skel(best.s) !== skel(main0) ? (share0 < 0.05 ? 7 : 2) : 0;
         // your rule: real names before invented ones

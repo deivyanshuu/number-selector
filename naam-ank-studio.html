@@ -8335,7 +8335,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // with enough of the whole name in common (Laalpianmawia shares “pian” but is another name).
     const ko = skey(k.word), g = o.g, cands = [], kmap = new Map();
     if (!k.startMemo) k.startMemo = new Map();
-    const startOk = (w) => startClean(w, k);
+    const startOk = (w) => k.anyStart || startClean(w, k);
     const open0 = (ko.match(/^[^aeiou]*[aeiou]+/) || [""])[0], end0 = ko.length >= 4 ? ko.slice(-3) : "";
     const lcs = (a, b) => { const L = new Array(b.length + 1).fill(0); for (let i = 0; i < a.length; i++) { let prev = 0; for (let j = 0; j < b.length; j++) { const t = L[j + 1]; L[j + 1] = a[i] === b[j] ? prev + 1 : Math.max(L[j + 1], L[j]); prev = t; } } return L[b.length]; };
     const kept = (kx) => {
@@ -8707,6 +8707,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     cxHead(out, "Similar names", why + got.res.length + " names that share a run of sounds with " + orig.s + (k.only ? " and reach " + tgt : k.hasT ? ", those on " + tgt + " first" : " and score higher") + (o2.g ? " (" + (o2.g === "M" ? "boys'" : "girls'") + " names)" : "") + ", from " + got.n.toLocaleString() + " looked at.");
     if (!got.res.length) { out.appendChild(el("p", "note", k.only ? "None of them reaches " + tgt + ". Untick “Only show … reach the target” to see the closest." : "None of them scores higher than " + orig.s + ".")); return; }
     // the family's own community first; names other communities use come after a line that says so
+    // only invented names fit (Alex as a girl): say so, and name the real ones close to it whose first letter doesn't suit
+    if (got.res.length && !got.res.some((c) => c.x)) {
+      const alt = await cxSimilar(Object.assign({}, k, { anyStart: true }), o2, run, () => {}, orig);
+      if (run !== cxRunN) return;
+      const real = alt && alt.res ? [...new Set(alt.res.filter((c) => c.x).map((c) => c.v.s))].slice(0, 6) : [];
+      out.appendChild(el("p", "note", "No real name close to " + orig.s + " starts with a letter that suits this date of birth, so these are made up from its sounds." + (real.length ? " Real names close to it, with a first letter that doesn't suit the date: " + real.join(", ") + "." : "")));
+    }
     const ownC = (c) => !o2.comm || !c.x || !c.x.comm || [...c.x.comm].some((q) => o2.comm.includes(q));
     const mine = got.res.filter(ownC), others = got.res.filter((c) => !ownC(c));
     mine.concat(others).forEach((c, i) => {

@@ -8,7 +8,7 @@ as proposals for you to approve.
 
 **Fixed** = done on the test page. **Proposal** = waits for your yes.
 
-60 points in all: 40 fixed, 20 proposals.
+62 points in all: 42 fixed, 20 proposals.
 
 ## Name finder
 
@@ -54,42 +54,44 @@ as proposals for you to approve.
 37. **Fixed.** Other surnames included tribal surnames (Lakra, Barla) and odd short ones (Rav, War). These are now left out.
 38. **Proposal.** Stage names miss the methods real artists use: middle name alone, an anagram of the name, the mother's surname, a nickname. How to improve: add these as stage-name ideas.
 39. **Proposal.** Gamer tags ignore platform limits (Xbox 12 letters, PlayStation 16). How to improve: a platform choice that filters by length.
+40. **Fixed.** Correction added North Indian middle names to Tamil and Malayali names (Venkatesa Deep Iyer, Venkathesa Veer Iyer) and middle names that repeat the first name (Harprit Preet Singh). Neither happens now.
+41. **Fixed.** Name ideas gave a Sikh name a South Indian stage surname (Preet Pillai, Harpreet Varma), respellings with three changes (Sraiyaa for Shreya), and Hindu similar names first for Harpreet. A Sikh name now gets a Punjabi surname (Harpreet Khanna), respellings stay close, and Sikh names come first (Harvir, Harpal, Harsimran).
 
 ## Compare and review
 
-40. **Fixed.** "nih@rika" was silently changed to Nihrika. The result now says symbols were left out, and for which name.
-41. **Fixed.** A "name" of 60 A's scored 100 out of 100 with three ticks. Text that doesn't look like a name is now left out, and the result says so.
-42. **Fixed.** A target of "abc" was silently ignored. The result now says it was left out and why.
-43. **Proposal.** The sound score adds up per letter, so long names win (up to +87). How to improve: average it per letter so names of different length compare fairly.
-44. **Fixed.** An empty date in compare quietly used the person card's date. The result now says which date it used.
+42. **Fixed.** "nih@rika" was silently changed to Nihrika. The result now says symbols were left out, and for which name.
+43. **Fixed.** A "name" of 60 A's scored 100 out of 100 with three ticks. Text that doesn't look like a name is now left out, and the result says so.
+44. **Fixed.** A target of "abc" was silently ignored. The result now says it was left out and why.
+45. **Proposal.** The sound score adds up per letter, so long names win (up to +87). How to improve: average it per letter so names of different length compare fairly.
+46. **Fixed.** An empty date in compare quietly used the person card's date. The result now says which date it used.
 
 ## Reading tabs
 
-45. **Proposal.** Dasha uses Pythagorean letter values (A, J, S = 1) while every compound in the app is Chaldean, and it does not say so. How to improve: check this against your notes, then label it or switch it to Chaldean.
-46. **Proposal.** Dasha and the Life reading give health predictions ("possibility of surgery"). How to improve: soften or remove health lines, since a client may take them as medical advice.
-47. **Fixed.** Kundali's heading "Raj Yoga (first level)" followed by "no Raj Yoga" read as a contradiction. It is now "Raj Yoga check (first level)".
-48. **Proposal.** The Kundali page is dense. How to improve: one summary line first, details folded below.
-49. **Proposal.** First letters, Sounds and Checks repeat the same first-letter checks. How to improve: keep them in one place.
-50. **Proposal.** There are 14 tabs. How to improve: group them into four (Person, Find a name, Fix a name, Notes).
+47. **Proposal.** Dasha uses Pythagorean letter values (A, J, S = 1) while every compound in the app is Chaldean, and it does not say so. How to improve: check this against your notes, then label it or switch it to Chaldean.
+48. **Proposal.** Dasha and the Life reading give health predictions ("possibility of surgery"). How to improve: soften or remove health lines, since a client may take them as medical advice.
+49. **Fixed.** Kundali's heading "Raj Yoga (first level)" followed by "no Raj Yoga" read as a contradiction. It is now "Raj Yoga check (first level)".
+50. **Proposal.** The Kundali page is dense. How to improve: one summary line first, details folded below.
+51. **Proposal.** First letters, Sounds and Checks repeat the same first-letter checks. How to improve: keep them in one place.
+52. **Proposal.** There are 14 tabs. How to improve: group them into four (Person, Find a name, Fix a name, Notes).
 
 ## Notes
 
-51. **Fixed.** Notes search missed spellings (Mulank and Moolank, Rajyoga and Raj Yog, Kundli and Kundali). They now match.
-52. **Fixed.** Searching in Hindi (गुरु) found nothing. Common Hindi words (गुरु, शनि, मूलांक, दशा, कुंडली, राज योग, the planets, marriage, money, health) now find the English notes.
+53. **Fixed.** Notes search missed spellings (Mulank and Moolank, Rajyoga and Raj Yog, Kundli and Kundali). They now match.
+54. **Fixed.** Searching in Hindi (गुरु) found nothing. Common Hindi words (गुरु, शनि, मूलांक, दशा, कुंडली, राज योग, the planets, marriage, money, health) now find the English notes.
 
 ## Person card and saved people
 
-53. **Fixed.** A date typed as eight digits (02122000) was refused. It is now accepted.
-54. **Fixed.** Removing a saved person could not be undone. There is now an Undo.
-55. **Fixed.** A birth year of 1890 was accepted (age 136) with no warning. The person card now says the person would be over 110 and to check the year. Future dates were already refused.
-56. **Proposal.** Saved people live only in this browser and are lost if its data is cleared. How to improve: export and import a file.
-57. **Proposal.** There is no printable client report. How to improve: a one-page report with the name, numbers and chosen name.
+55. **Fixed.** A date typed as eight digits (02122000) was refused. It is now accepted.
+56. **Fixed.** Removing a saved person could not be undone. There is now an Undo.
+57. **Fixed.** A birth year of 1890 was accepted (age 136) with no warning. The person card now says the person would be over 110 and to check the year. Future dates were already refused.
+58. **Proposal.** Saved people live only in this browser and are lost if its data is cleared. How to improve: export and import a file.
+59. **Proposal.** There is no printable client report. How to improve: a one-page report with the name, numbers and chosen name.
 
 ## Site, data and look
 
-58. **Fixed.** Typos: "Piyanshu" in three places and "1 sections match".
-59. **Proposal.** The GitHub site's front page (index.html) is an older, unrelated "Number selector", not the studio. How to improve: make the studio the front page (this touches main, so it waits for your yes).
-60. **Proposal.** The data is 48 MB, slow on a phone, and the app has no Hindi option or privacy line. How to improve: load data in parts, add a Hindi switch for labels and readings, and one line saying nothing leaves the device. I could not take phone screenshots here, so a check on a real phone is still needed.
+60. **Fixed.** Typos: "Piyanshu" in three places and "1 sections match".
+61. **Proposal.** The GitHub site's front page (index.html) is an older, unrelated "Number selector", not the studio. How to improve: make the studio the front page (this touches main, so it waits for your yes).
+62. **Proposal.** The data is 48 MB, slow on a phone, and the app has no Hindi option or privacy line. How to improve: load data in parts, add a Hindi switch for labels and readings, and one line saying nothing leaves the device. I could not take phone screenshots here, so a check on a real phone is still needed.
 
 ## Similar sites and what they do better
 
@@ -97,7 +99,7 @@ I looked at these without signing up for anything.
 
 - **KundliGPT name numerology** (kundligpt.com): a Hindi switch, a clear "harmony" verdict between name and date, and a line saying no data is stored. Worth copying: the Hindi switch and the privacy line.
 - **DivineAPI name correction** (divineapi.com): gives an alignment percentage, says plainly when a name is "already aligned", and lists suggested names in English and Hindi. Worth copying: a one-line verdict at the top ("your name already suits your date").
-- **AstroTalk name numerology** (astrotalk.com): lets you pick Chaldean, Pythagorean or other systems, and adds lucky colour, days and mantras. Worth copying: naming the system used (see point 45).
+- **AstroTalk name numerology** (astrotalk.com): lets you pick Chaldean, Pythagorean or other systems, and adds lucky colour, days and mantras. Worth copying: naming the system used (see point 47).
 - **MomJunction numerology** (momjunction.com): splits results into life path, destiny, soul and personality numbers in plain cards. Simpler to read than our Kundali page.
 - **Find Your Fate** (findyourfate.com): paid; asks for gender, birth time and place. Shows that asking gender up front is normal.
 - **Astro Arun Pandit** (astroarunpandit.com): asks for gender before name suggestions too.

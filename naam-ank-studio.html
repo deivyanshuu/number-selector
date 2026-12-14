@@ -7989,7 +7989,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const initTails = [];
     // no middle name: common middle names for this name's community and gender (Kumar, Devi, Kaur …), tried after the search
     const g0 = $("cxGender").value || genderHint(nameIn.value) || cxGenderOf(word);
-    if (!mids.length && !typedMid && sur && !keepM && g0 && FD.dir) midPool(cxCommOf(word, sur), g0).forEach((m) => { if (m.s.toLowerCase() !== sur.toLowerCase() && m.s.toLowerCase() !== word.toLowerCase()) initTails.push({ t: m.s + " " + sur, c: sumChald(m.s + " " + sur), mid: m.s, from: "", sur, sfrom: "", init: 0.5, msug: true }); });
+    // Tamil and Malayali families seldom add a middle name (no Venkatesh Deep Iyer); a middle name never repeats the first (no Harpreet Preet Singh)
+    const southSur = /^(iyer|iyengar|ayyar|nair|menon|pillai|pillay|nambiar|kurup|panicker|panikkar|warrier|mudaliar|chettiar|gounder|nadar|thevar|namboodiri|namboodiri)$/i.test(sur);
+    if (!mids.length && !typedMid && sur && !keepM && g0 && FD.dir && !southSur) midPool(cxCommOf(word, sur), g0).forEach((m) => { if (word.toLowerCase().includes(m.s.toLowerCase())) return; if (m.s.toLowerCase() !== sur.toLowerCase() && m.s.toLowerCase() !== word.toLowerCase()) initTails.push({ t: m.s + " " + sur, c: sumChald(m.s + " " + sur), mid: m.s, from: "", sur, sfrom: "", init: 0.5, msug: true }); });
     if (!mids.length && !typedMid && sur && tL.length && !keepM) "ABDEGHJKLMNPRSTVY".split("").forEach((L) => { const t = j(typedMid, L + " " + sur); initTails.push({ t, c: sumChald(t), mid: L, from: "", sur, sfrom: "", init: true }); });
     const k = {
       base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF.length ? tF : P.masters.slice(), mastL: tL.length ? tL : P.masters.slice(), exact: hasT, showFlags: true,
@@ -8683,12 +8685,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // the bases: the name, its best same-sound spellings, the names inside it (Harika in Niharika, Anshu in Priyanshu)
     // and a short form of its first two syllables (Niha, Priya)
     const bases = [{ b: cap(low), how: "your name" }], seenB = new Set([low]);
-    (cxState.top || []).filter((v) => (!v.tail || !v.tail.t || v.tail.t === k.tails[0].t) && v.s[0] === orig.s[0] && !/^(hr|rh)/i.test(v.s)).slice(0, 2).forEach((v) => { if (!seenB.has(v.low)) { seenB.add(v.low); bases.push({ b: v.s, how: "your name respelt, same sound" }); } });
+    (cxState.top || []).filter((v) => (!v.tail || !v.tail.t || v.tail.t === k.tails[0].t) && v.s[0] === orig.s[0] && !/^(hr|rh)/i.test(v.s)
+      // a respelling close to the name (Sreya, Venkatesa), not one that piles up changes (Sraiyaa for Shreya)
+      && (v.edits || []).length <= 2 && (v.edits || []).every((e) => (e.tier || 1) <= 2)).slice(0, 2).forEach((v) => { if (!seenB.has(v.low)) { seenB.add(v.low); bases.push({ b: v.s, how: "your name respelt, same sound" }); } });
     const inside = [];
     FD.dir.forEach((x) => {
       if (!gOk(x) || !((x.use || 0) >= 50 || x.cur) || !/[PS]/.test(effCats(x))) return;
       // a three-letter piece counts only when it is a well-known name (Ira, Avi), and never an English word (Any, Hit, Iran)
-      x.sp.forEach((s) => { const q = s.toLowerCase(); if (IDEA_NOT.has(q) || (q.length === 3 && !(x.cur && (x.use || 0) >= 1000 && (low.startsWith(q) || low.endsWith(q))))) return; if (q.length >= 3 && q.length < low.length && low.includes(q) && !seenB.has(q) && /^[a-z]+$/.test(q)) { seenB.add(q); inside.push({ b: cap(q), how: "a name inside " + orig.s, x }); } });
+      // the name's own spelling or its usual second one (not Ates or Fatim, rare spellings of other names), four letters only for names many use
+      x.sp.forEach((s, si) => { const q = s.toLowerCase(); if (si > 1 || q.length === 4 && (x.use || 0) < 300 && !x.cur || IDEA_NOT.has(q) || (q.length === 3 && !(x.cur && (x.use || 0) >= 1000 && (low.startsWith(q) || low.endsWith(q))))) return; if (q.length >= 3 && q.length < low.length && low.includes(q) && !seenB.has(q) && /^[a-z]+$/.test(q)) { seenB.add(q); inside.push({ b: cap(q), how: "a name inside " + orig.s, x }); } });
     });
     inside.sort((a, b) => b.b.length - a.b.length || (b.x.use || 0) - (a.x.use || 0)).slice(0, 5).forEach((q) => bases.push(q));
     const two = (low.match(/^[^aeiou]*[aeiou]+[^aeiou]*[aeiou]+/) || [""])[0];
@@ -8710,6 +8715,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const surOk = (s) => { const s0 = s.toLowerCase().replace(/[^a-z']/g, ""), q = SUR_COMM.get(s0) || (HINDU_SUR.has(s0) ? "h" : "");
       if (!west && /^(Stone|Rose|Blake|Knight|Wolf|Cole|Grey|Lane|Star|Rain|Sky)$/.test(s)) return false;
       if (g === "F" && /^(Singh|Kumar|Dev|Raj|Veer|Jai|Ved|Neel)$/.test(s)) return false;
+      // a Sikh name takes a Punjabi surname (Harpreet Gill or Kohli, not Harpreet Pillai)
+      if (/s/.test(myComm || "") && !/h/.test(myComm || "") && q === "h" && !/^(kapoor|khanna|arora|chopra|bhatia|sethi|ahuja|tandon|kohli|anand|bedi|grover|oberoi|mehra|malhotra|mehrotra|bhalla|chawla|khurana|talwar|dhawan|gulati|batra|narang|sachdeva|wadhwa|luthra|sabharwal)$/.test(s0)) return false;
       return !q || !myComm || cxOwn(myComm, { comm: q }) > 0; };
     const stS = (FD.cr && FD.cr.stage_surnames || []).filter(surOk).concat(k.sur ? [k.sur] : []);
     const stT = [...new Set(stS)].map((s) => ({ t: s, c: sumChald(s), mid: "", from: "", sur: s, sfrom: "", snew: s !== k.sur }));
@@ -8756,6 +8763,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     groups.forEach(([t, nt, l]) => show(t, nt, l));
     // only real names, and only from the family's own community (no Peya for Zoya, no Kaviraaj Dsouza)
     const simC = cxCommOf(k0.word, k0.sur || ""), simReal = (sim.res || []).filter((c) => c.x && cxOwn(simC, c.x) >= 0);
+    // names of the family's own community first (Harpreet: Harjit before Hardik)
+    if (simC) simReal.sort((a, b) => ((b.x.comm || "").includes(simC[0]) ? 1 : 0) - ((a.x.comm || "").includes(simC[0]) ? 1 : 0));
     if (simReal.length) {
       cxHead(out, "Real names that sound like it", "Names from the name lists that keep part of the sound of " + orig.s + " and start with a letter that suits the date of birth. “Suggest similar names” shows more.");
       simReal.slice(0, 6).forEach((c) => out.appendChild(cxCard(c.v, k0, orig, { label: "I" + (++n), sim: true, sub: c.x.mean || "", tags: ["keeps “" + c.part + "” from " + orig.s, c.x.g === "M" ? "Boy" : "Girl"] })));

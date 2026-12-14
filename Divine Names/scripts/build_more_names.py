@@ -224,13 +224,39 @@ def skey(s):
     return k
 
 
+# ---------------------------------------------------------------- surnames written in the first-name box
+# Some rolls put the surname where the first name goes (Gupta, Mishra, Thakur, Gaddala). A spelling found at least
+# as often as a surname as it is as a first name in India, rare abroad and not a name in the directory, is a surname
+# and stays out of the first-name list. Surname counts: lastname_langs_india (instate, Harvard Dataverse
+# doi:10.7910/DVN/ZXMVTJ, CC0), which covers about a third of the rolls, so its counts are taken three times.
+LN_FILE = os.path.join(SRC, "india_surnames", "lastname_langs_india.csv")
+SURNAME_SP = set()
+if os.path.exists(LN_FILE):
+    dir_sp = set()
+    for rec in json.load(open(os.path.join(DATA, "directory.json"), encoding="utf-8")):
+        dir_sp.update(v.lower() for v in str(rec[1]).split("|"))
+    LN = {}
+    with open(LN_FILE, encoding="utf-8") as f:
+        r = csv.reader(f)
+        next(r)
+        for row in r:
+            try:
+                LN[row[0].strip().lower()] = sum(float(x) for x in row[1:])
+            except ValueError:
+                pass
+    for k, c in CNT.items():
+        fi, ab = c[0] + c[1], c[2] + c[3] + c[4] + c[5]
+        if fi and ab < 200 and k not in dir_sp and 3 * LN.get(k, 0) >= fi:
+            SURNAME_SP.add(k)
+    print("surnames taken out of the first-name list:", len(SURNAME_SP))
+
 rows = []
 kept = Counter()
 for k, c in CNT.items():
     inT, usT, ukT = c[0] + c[1], c[2] + c[3], c[4] + c[5]
     if inT < MIN["in"] and usT < MIN["us"] and ukT < MIN["uk"]:
         continue
-    if not plausible(k):
+    if not plausible(k) or k in SURNAME_SP:
         continue
     if inT >= MIN["in"] and usT < MIN["us"] and ukT < MIN["uk"] and TWO.search(k) and len(k) > 6:
         continue

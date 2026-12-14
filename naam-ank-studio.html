@@ -6473,6 +6473,29 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         const x = { name: r[0], sp, g: r[2], comm: r[3], style: r[4], cats: r[5], syl: r[6], mean: r[7], src: r[8], use: r[9] || 0, grp: r[10], sacred: r[11], iast: r[12], cur: !!r[13], reg: r[14] || "", key };
         byKey.set(key, x); list.push(x);
       });
+      // a spelling that swaps the closing a for e or i is another name (Umme and Uma, Mariya and Marie, Rania and Rani):
+      // it leaves the entry, so Uma no longer carries Umme's meaning; it stays as a name of its own when no other entry has it
+      {
+        const endC = (s) => /a$/i.test(s) ? "a" : /(e|i)$/i.test(s) ? "i" : "";
+        const have = new Set(); list.forEach((x) => x.sp.forEach((s) => have.add(s.toLowerCase() + "|" + x.g)));
+        const owned = new Map(); list.forEach((x) => owned.set(x.sp[0].toLowerCase() + "|" + x.g, x));
+        const add = [];
+        list.forEach((x) => {
+          const e0 = endC(x.sp[0]); if (!e0 || !x.cats.includes("P")) return;
+          const west = /[cwe]/.test(x.comm || "");
+          const off = x.sp.slice(1).filter((s) => { const e = endC(s); return e && e !== e0; });
+          if (!off.length) return;
+          x.sp = x.sp.filter((s) => !off.includes(s));
+          if (west) return;
+          const fresh = off.filter((s) => !owned.has(s.toLowerCase() + "|" + x.g) && [...list].filter((y) => y !== x && y.g === x.g && y.sp.some((q) => q.toLowerCase() === s.toLowerCase())).length === 0);
+          if (!fresh.length) return;
+          const s0 = fresh[0], key = s0.toLowerCase() + "|" + x.g;
+          if (byKey.has(key)) return;
+          const y = Object.assign({}, x, { name: s0, sp: fresh, mean: "", iast: "", cur: false, key });
+          byKey.set(key, y); owned.set(key, y); add.push(y);
+        });
+        list.push(...add);
+      }
       // a boy's name keeps no spelling that is a girl's name in use (Ajit: not Ajita), and the other way round
       const inUse = { M: new Set(), F: new Set() };
       list.forEach((x) => { if (x.cats.includes("P")) x.sp.forEach((s) => inUse[x.g] && inUse[x.g].add(s.toLowerCase())); });
@@ -6491,6 +6514,27 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       inUse.M.clear(); inUse.F.clear();
       list.forEach((x) => { if (x.cats.includes("P")) x.sp.forEach((s) => inUse[x.g] && inUse[x.g].add(s.toLowerCase())); });
       mergeMore(list, more);
+      // names the rolls put under the wrong gender (Harbans and Meharaj as girls, Architaa as a boy): a rolls-only entry
+      // with a plainly boys' ending is a boy's name, and the other way round; a rolls-only minority entry is dropped
+      {
+        const MEND = /(raj|bans|bansh|vansh|bas|nath|endra|indra|eshwar|ishwar|kant|veer|vir|pal singh|deo)$/i;
+        const FEND = /(itaa?|ikaa?|ishaa?|iyaa|wati|vati|devi|kumari|bai|bano|begum|khatoon|khatun|bibi|rani|lata)$/i;
+        const seen = new Set(list.map((x) => x.sp[0].toLowerCase() + "|" + x.g));
+        // a boy's entry keeps no girls'-ending spelling (Archit: not Archita), and the other way round
+        list.forEach((x) => { if (!/^[MF]$/.test(x.g)) return; const rx = x.g === "M" ? FEND : MEND;
+          if (!rx.test(x.sp[0])) { const k = x.sp.filter((s, i) => i === 0 || !rx.test(s)); if (k.length) x.sp = k; } });
+        for (let i = list.length - 1; i >= 0; i--) {
+          const x = list[i]; if (x.cur || !/^[MF]$/.test(x.g) || !x.cats.includes("P")) continue;
+          const s = x.sp[0], og = x.g === "M" ? "F" : "M";
+          const wrong = x.g === "F" ? MEND.test(s) : FEND.test(s);
+          if (wrong || (x.gshare !== undefined && x.gshare < 0.32 && seen.has(s.toLowerCase() + "|" + og))) {
+            if (wrong && !seen.has(s.toLowerCase() + "|" + og)) { byKey.delete(x.key); x.g = og; x.key = s.toLowerCase() + "|" + og; byKey.set(x.key, x); seen.add(x.key); }
+            else { list.splice(i, 1); byKey.delete(x.key); }
+          }
+        }
+      }
+      inUse.M.clear(); inUse.F.clear();
+      list.forEach((x) => { if (x.cats.includes("P")) x.sp.forEach((s) => inUse[x.g] && inUse[x.g].add(s.toLowerCase())); });
       list.forEach((x) => { if (x.cats.includes("P") && inUse[x.g]) x.sp.forEach((s) => inUse[x.g].add(s.toLowerCase())); });
       // names used by both girls and boys (unisex): a hand-made entry for each gender (Harpreet, Navneet), or a known unisex name
       const curG = new Map();

@@ -1059,6 +1059,7 @@ details.kbd .kb { font-size: 13.5px; }
 
   <!-- SAVED -->
   <section class="pane" id="pane-saved" role="tabpanel" hidden>
+    <div class="fbar"><button class="btn" id="savedOut" type="button">Download the list</button><label class="btn" for="savedIn">Add people from a file</label><input type="file" id="savedIn" accept=".json,application/json" hidden><span class="note" id="savedMsg" aria-live="polite"></span></div>
     <ul class="savedlist" id="savedList"></ul>
   </section>
 
@@ -6052,6 +6053,34 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     inp.addEventListener("change", () => { if (inp === nameIn || savedIndex(nameIn.value) !== -1) saveCurrentName(true); });
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
   });
+  $("savedOut").addEventListener("click", () => {
+    if (!savedNames.length) { $("savedMsg").textContent = "No saved people yet."; return; }
+    const b = new Blob([JSON.stringify({ app: "naam-ank-studio", people: savedNames }, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "naam-ank-people-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $("savedMsg").textContent = savedNames.length + " people in the file.";
+  });
+  function importSaved(text) {
+    let j; try { j = JSON.parse(text); } catch (e) { return -1; }
+    const list = Array.isArray(j) ? j : j && Array.isArray(j.people) ? j.people : null; if (!list) return -1;
+    let added = 0;
+    list.forEach((x) => {
+      if (!x || typeof x.n !== "string") return;
+      const n = normName(x.n).slice(0, 80); if ((n.match(/[A-Za-z]/g) || []).length < 2 || /[^A-Za-z .'-]/.test(n)) return;
+      const dob = typeof x.dob === "string" && /^\d{2}-\d{2}-\d{4}$/.test(x.dob) ? x.dob : "";
+      const ms = Array.isArray(x.ms) ? x.ms.map(Number).filter((v) => v > 0 && v < 100).slice(0, 8) : [];
+      const y = Math.max(0, Math.min(120, +x.y || 0)), m = Math.max(0, Math.min(11, +x.m || 0));
+      const i = savedIndex(n), rec = { n, dob, ph: String(x.ph || "").replace(/[^\d+ -]/g, "").slice(0, 20), ms, y, m };
+      if (i === -1) { savedNames.push(rec); added++; } else if (!savedNames[i].dob && dob) savedNames[i] = rec;
+    });
+    savedNames = savedNames.slice(0, 500); renderSaved(); persistNames(); return added;
+  }
+  $("savedIn").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { const n = importSaved(String(r.result)); $("savedMsg").textContent = n < 0 ? "That file is not a saved people list." : n ? "Added " + n + " people." : "Everyone in the file is already saved."; e.target.value = ""; };
+    r.readAsText(f);
+  });
   function renderSaved() {
     const ul = $("savedList"); ul.textContent = "";
     $("savedCount").textContent = savedNames.length ? "(" + savedNames.length + ")" : "";
@@ -9095,7 +9124,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
               fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: isUni(x) ? "U" : x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: b.best.init >= 1, mid: b.best.tail && b.best.tail.msug ? b.best.tail.mid : "", sur: b.best.tail && b.best.tail.ssug ? b.best.tail.sur : "", combos: b.best.combos || [] }; }) };
       },
   };
-  if (/[?&]nftest\b/.test(location.search)) { window.NF_TEST = NF; NF.rvCorrect = (c) => rvCorrect(c); NF.rvCase = (i) => rvCase(i); }
+  if (/[?&]nftest\b/.test(location.search)) { window.NF_TEST = NF; NF.rvCorrect = (c) => rvCorrect(c); NF.rvCase = (i) => rvCase(i); NF.importSaved = importSaved; NF.saved = () => savedNames; }
 
   // ======================= review: 200 practice cases, and compare & calculate =======================
   const RV_COMM = [["h", 35], ["m", 20], ["s", 10], ["c", 10], ["j", 8], ["b", 6], ["p", 5], ["e", 6]];

@@ -636,8 +636,9 @@ details.kbd .kb { font-size: 13.5px; }
         <div class="fbody">
           <h3>What kind of name</h3>
           <div class="fq" id="fqGender"><span class="lab">Gender</span><div class="seg" id="fGender" role="group" aria-label="Gender"></div></div>
-          <div class="fq" id="fqStyle"><span class="lab">Style (pick one or more)</span><div class="pick" id="fStyle" role="group" aria-label="Style"></div></div>
           <div class="fq" id="fqComm"><span class="lab">Community</span><div class="pick" id="fComm" role="group" aria-label="Community"></div></div>
+          <details class="fdet fadv" id="fMoreOpt"><summary>More options</summary>
+          <div class="fq" id="fqStyle"><span class="lab">Style (pick one or more)</span><div class="pick" id="fStyle" role="group" aria-label="Style"></div></div>
           <div class="fq" id="fqReg"><span class="lab">Region of India</span><div class="pick" id="fReg" role="group" aria-label="Region of India"></div></div>
           <div class="fq"><span class="lab">Length</span><div class="seg" id="fSyl" role="group" aria-label="Number of syllables"></div></div>
           <div class="fq"><span class="lab">Meaning (optional, pick any)</span><div class="pick" id="fMean" role="group" aria-label="Meaning"></div></div>
@@ -649,6 +650,7 @@ details.kbd .kb { font-size: 13.5px; }
           <div class="fbar"><button class="btn" id="fLetters" type="button">Use first letters that suit this date of birth</button><span class="note" id="fLetterNote"></span></div>
           <label class="check" id="fqGen"><input type="checkbox" id="fGen" checked> Also suggest new names made from roots (Sanskrit, Arabic, Punjabi, Persian, Hebrew, Latin), each with its meaning and marked “New name”</label>
           <label class="check" id="fqDev"><input type="checkbox" id="fDev"> Also long devotional names from the sacred lists (Sahasranāma names of 5+ syllables)</label>
+          </details>
         </div>
       </div>
 
@@ -690,6 +692,8 @@ details.kbd .kb { font-size: 13.5px; }
             <div class="field wide"><label for="fSur">Possible surnames (comma between them)</label><input type="text" id="fSur" placeholder="Sharma, Verma" autocomplete="off" spellcheck="false"></div>
             <div class="field wide"><label for="fMid">Possible middle names (optional)</label><input type="text" id="fMid" placeholder="Kumar, Raj" autocomplete="off" spellcheck="false"></div>
           </div>
+          <div class="field" id="fqPlat" hidden><label for="fPlat">Platform</label><select id="fPlat"><option value="">Any length</option><option value="12">Xbox, 12 letters</option><option value="16">PlayStation, 16 letters</option><option value="15">Instagram, X, 15 letters</option><option value="32">Steam, Discord, 32 letters</option></select></div>
+          <details class="fdet fadv" id="fMoreFam"><summary>More options</summary>
           <div class="fopts">
             <label class="check" id="fqNoMid"><input type="checkbox" id="fNoMid" checked> Also try without a middle name</label>
             <fieldset class="fban fkeep" id="fqKeep"><legend>Keep as typed</legend>
@@ -698,8 +702,8 @@ details.kbd .kb { font-size: 13.5px; }
             </fieldset>
             <label class="check" id="fqStageSur"><input type="checkbox" id="fStageSur"> Use the surname with this name too</label>
             <label class="check" id="fqGenSur"><input type="checkbox" id="fGenSur" checked> <span id="fGenSurLab">No surname given: suggest one that fits the numbers</span></label>
-            <div class="field" id="fqPlat" hidden><label for="fPlat">Platform</label><select id="fPlat"><option value="">Any length</option><option value="12">Xbox, 12 letters</option><option value="16">PlayStation, 16 letters</option><option value="15">Instagram, X, 15 letters</option><option value="32">Steam, Discord, 32 letters</option></select></div>
           </div>
+          </details>
           <p class="note" id="fFamNote"></p>
         </div>
       </div>
@@ -6347,6 +6351,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 
   // the choices on the page (buttons), kept with the text boxes in localStorage
   const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["real", "title", "mine", "z0", "rep", "two"], where: "creator", v: 2 };
+  const FST_DEF = JSON.parse(JSON.stringify(FST));
   const F_IDS = ["fSur", "fMid", "fNoMid", "fKeepMid", "fKeepSur", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fBan1M", "fBan1B", "fBan2M", "fBan2B", "fGenre", "fOwn", "fSort"];
   const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer"], ["pen", "Pen name", "writer, poet, blogger"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
@@ -6687,6 +6692,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     document.querySelector("#fMatch").closest(".fstep").querySelector(".fnum").textContent = f === "brand" || f === "creator" ? "3" : "4";
     $("fMastFLab").textContent = f === "brand" ? "Masters for the first word" : f === "creator" ? "Masters for the handle" : "Masters for the first name";
     $("fMastLLab").textContent = f === "brand" ? "Masters for the whole name" : f === "creator" ? "Masters for handle + second name" : "Masters for the full name";
+    $("fMoreFam").hidden = ["fqNoMid", "fqKeep", "fqStageSur", "fqGenSur"].every((id) => $(id).hidden);
+    const set = (k) => JSON.stringify(FST[k]) !== JSON.stringify(FST_DEF[k]);
+    if (["style", "reg", "syl", "mean"].some(set) || ["fStart", "fQ", "fNot"].some((id) => $(id).value.trim())) $("fMoreOpt").open = true;
   }
   (function buildButtons() {
     segBuild("fFor", FOR_OPTS, "for", false);

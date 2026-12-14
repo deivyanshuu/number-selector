@@ -6748,6 +6748,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     sps.slice(0, 3).forEach((s) => adjOnce(s, g, pairs, !!(it.x && /[hjb]/.test(it.x.comm))).forEach((t) => {
       const k = t.toLowerCase();
       if (have.has(k) || (other && other.has(k) && !(mine && mine.has(k)))) return;
+      // no ending no one can say (Yajwa → Yajw): two consonants at the end only where names end that way (Ashwant, Arjun, Harsh)
+      const end2 = k.slice(-2);
+      if (!/[aeiouy]/.test(end2) && !/^(nt|nd|nk|ng|rk|rt|rn|rm|rs|rv|rsh|sh|th|dh|bh|kh|gh|ch|ph|st|sk|ns|ld|lt|ft|sht|ksh|rd|rj|rp)$/.test(end2) && !/(sh|th|dh|bh|kh|gh|ch|ph)$/.test(k)) return;
       have.add(k); out.push(t);
     }));
     return out.slice(0, max);

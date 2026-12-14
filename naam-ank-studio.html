@@ -4376,6 +4376,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
   }
   const PATS = [["real", "As real accounts do", "RiyaOfficial, TheRealRiya, RiyaVlogs"], ["title", "Title + word", "MrBeast, CaptainSparklez"], ["z0", "Word + z + number", "Penguinz0"], ["init", "Initial + made-up surname", "JSchlatt"], ["rep", "Letter-number repeat", "H3H3"], ["two", "Two words", "CrispyChai, PixelPanda"], ["coin", "Made-up surname from a word", "Markiplier, Pandazilla"], ["invent", "Invented word", "Zomato, Kodak style"], ["leet", "Number swap", "N1nja, Gam3r"], ["rhyme", "Rhyme", "MumboJumbo"], ["mine", "Your name in it", "RiyaPlays, The Riya Show"]];
   const PAT_LAB = Object.fromEntries(PATS.map((p) => [p[0], p[1]]));
+  // made-up pairs: a stock adjective or a title glued to a word (GreatGuitar, BabaRemix); MrBeast-style Mr is kept as it is
+  const ADJ_START = new RegExp("^(" + GOOD_ADJ.join("|") + ")[A-Z]");
+  const madeUp = (h, how) => (how === "title" && !/^Mr[A-Z]/.test(h)) || (how === "two" && ADJ_START.test(h));
   const ADJS = ["Crispy", "Silent", "Lazy", "Angry", "Happy", "Sleepy", "Spicy", "Salty", "Sweet", "Mighty", "Tiny", "Little", "Golden", "Cosmic", "Electric", "Wild", "Lucky", "Sneaky", "Funky", "Crazy", "Chill", "Epic", "Noble", "Royal", "Swift", "Brave", "Clever", "Hungry", "Grumpy", "Jolly", "Fancy", "Neon", "Dark", "Bright", "Rusty", "Fuzzy", "Frosty", "Stormy", "Desi", "Bindaas", "Mast", "Chatpata", "Kadak", "Super", "Hyper", "Turbo", "Retro", "Atomic", "Mystic", "Savage", "Witty", "Nerdy", "Bold", "Fierce", "Gentle", "Quiet", "Loud", "Shiny", "Smoky", "Zesty", "Toasty", "Cheeky", "Dapper", "Groovy", "Jazzy", "Lunar", "Solar", "Velvet", "Copper", "Silver", "Crimson", "Indigo", "Saffron", "Emerald", "Pixel", "Midnight", "Magic", "Daily", "Real", "Kinda", "Totally", "Very", "Not", "Only"];
   const hashOf = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   // a small seeded random: the same inputs always give the same names
@@ -4512,7 +4515,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
     const rated = hs.map((h) => {
       const fc = sumChald(h), hf = masterHits(fc, c.mastF, c.exact);
       const best = pool.length ? Math.max(0, ...pool.slice(0, 40).map((t) => masterHits(fc + sumChald(t), c.mastL, c.exact).lvl)) : 0;
-      return { h, n: hf.lvl * 5 + Math.max(best, masterHits(fc, c.mastL, c.exact).lvl) * 3 + cpScore(fc) + startFit(h) + ((pq && pq.get(h)) || 0), how: v.get(h) };
+      return { h, n: hf.lvl * 5 + Math.max(best, masterHits(fc, c.mastL, c.exact).lvl) * 3 + cpScore(fc) + startFit(h) + ((pq && pq.get(h)) || 0) - (madeUp(h, v.get(h)) ? 3 : 0), how: v.get(h) };
     }).sort((a, b) => b.n - a.n).slice(0, 30);
     // then the real checks from the notes on the first name: handles with no ✕ first
     rated.forEach((x) => { x.bad = tallyOf(candidateChecks(x.h, c.base, c.dob)).bad ? 1 : 0; });
@@ -5503,7 +5506,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         // a spelling families write for this gender costs little; an invented one more (Harishaa, Abhisheka)
         const spPen = (r) => r.adj ? (r.att ? 1 : r.fix ? 2.5 : 3) : (r.att ? 0.5 : 1.5) * r.spi;
         // a handle built the way many real accounts of this kind are counts a little (points from the count: 1 to 3.5)
-        const pqOf = (r) => (it.pq ? it.pq.get(r.s) || 0 : 0);
+        // made-up two-word handles (GreatGuitar, BabaRemix) rank below handles built the way real accounts are (your choice, Dec 14)
+        const pqOf = (r) => (it.pq ? it.pq.get(r.s) || 0 : 0) - (it.how && madeUp(r.s, it.how.get(r.s)) ? 4 : 0);
         const ok = rs.filter((r) => r.best).sort((a, b) => (b.best.score - spPen(b) - 4 * b.best.init + pqOf(b)) - (a.best.score - spPen(a) - 4 * a.best.init + pqOf(a)) || a.adj - b.adj);
         if (!ok.length) {
           const r0 = rs.find((r) => r.r) || {};
@@ -5525,7 +5529,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
         const fit = 0.8 * best.best.score - (best.best.init ? 7 : 0) + (best.adj ? (best.att ? -1 : best.fix ? -3 : -4) : 0) + (longEnd && !best.att ? -5 : 0)
           - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen
           // the person's own name first when it passes (most real accounts, and a quarter of stage and pen names, keep it)
-          + pqOf(best) + (x0 && (x0.own || c.ownName && x0.sp && x0.sp[0].toLowerCase() === c.ownName) || /^creator\|me\|/.test(it.key) ? 4 : 0);
+          + pqOf(best) - (it.how && madeUp(best.s, it.how.get(best.s)) ? 8 : it.how && it.how.get(best.s) === "rep" && !/^creator\|me\|/.test(it.key) ? 7 : 0) + (x0 && (x0.own || c.ownName && x0.sp && x0.sp[0].toLowerCase() === c.ownName) || /^creator\|me\|/.test(it.key) ? 4 : 0);
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
       }
       prog.firstElementChild.style.width = (items.length ? Math.round(i / items.length * 100) : 100) + "%";

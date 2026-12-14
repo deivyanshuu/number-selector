@@ -23,7 +23,6 @@ Output: ../data/surnames.json and ../data/surnames.js (window.NAMEDATA.surnames)
 """
 import json, os, re, hashlib
 from collections import defaultdict
-import pyarrow.parquet as pq
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "sources", "india_surnames", "instate_unique_ln_state_prop_v2.parquet")
@@ -67,6 +66,7 @@ def sayable(s):
 
 
 def main():
+    import pyarrow.parquet as pq
     if hashlib.sha256(open(SRC, "rb").read()).hexdigest() != SHA:
         raise SystemExit("the surname table is not the published file (SHA-256 differs)")
     t = pq.read_table(SRC)

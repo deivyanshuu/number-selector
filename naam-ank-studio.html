@@ -654,6 +654,7 @@ details.kbd .kb { font-size: 13.5px; }
         <span class="fnum">2</span>
         <div class="fbody">
           <h3>What the channel is about</h3>
+          <div class="fq"><span class="lab">Kind of account: sets the words real accounts of this kind use (Official, TV, Vlogs, Author …)</span><div class="seg" id="fWhere" role="group" aria-label="Kind of account"></div><p class="note" id="fWhereNote"></p></div>
           <div class="fq"><span class="lab">Themes (pick up to 4): the words the handles are built from</span><div class="pick" id="fTheme" role="group" aria-label="Themes"></div></div>
           <div class="fq"><span class="lab">Handle styles</span><div class="pick" id="fPat" role="group" aria-label="Handle styles"></div></div>
           <div class="frow">
@@ -6071,9 +6072,51 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     "Beacon", "Bloom", "Bridge", "Canvas", "Compass", "Crown", "Dawn", "Delight", "Feast", "Fable", "Garden", "Grace", "Horizon", "Jewel", "Kingdom", "Legacy", "Lumen",
     "Maple", "Nest", "Pearl", "Prism", "Quest", "Radiance", "Ripple", "Sage", "Spark", "Sterling", "Tide", "Trinity", "Umbrella", "Vista", "Willow", "Zenova"];
   const ANY_ENDS = ["TV", "Official", "Studio", "Studios", "Productions", "Media", "Channel", "Vlogs", "Shorts", "Show", "Daily", "HQ"];
-  const themeEnds = (themes) => [...new Set((themes || []).flatMap((t) => THEME_ENDS[t] || []).concat(ANY_ENDS))];
-  const PATS = [["title", "Title + word", "MrBeast, CaptainSparklez"], ["z0", "Word + z + number", "Penguinz0"], ["init", "Initial + made-up surname", "JSchlatt"], ["rep", "Letter-number repeat", "H3H3"], ["two", "Two words", "CrispyChai, PixelPanda"], ["coin", "Made-up surname from a word", "Markiplier, Pandazilla"], ["invent", "Invented word", "Zomato, Kodak style"], ["leet", "Number swap", "N1nja, Gam3r"], ["rhyme", "Rhyme", "MumboJumbo"], ["mine", "Your name in it", "RiyaPlays, The Riya Show"]];
+  const themeEnds = (themes) => [...new Set((themes || []).flatMap((t) => THEME_ENDS[t] || []).concat(learnedEnds(8), ANY_ENDS))];
+  // ---- what real accounts do (data/creative-learned.json, counted from 502,479 public account, stage and pen names):
+  // for each kind of account, the words they put after their name (Official, TV, Vlogs, Author) and before it (The, Its, IAm)
+  // pen surnames: words with a meaning that writers take as a second name (takhallus style), none a famous writer's own
+  const PEN_SURNAMES = ["Raahi", "Musafir", "Pathik", "Saahil", "Kinara", "Sagar", "Kalam", "Kavi", "Shayar", "Azad", "Akela", "Anjaan", "Banjara", "Sufi", "Malang",
+    "Jogi", "Parvaz", "Aks", "Deep", "Prakash", "Prabhat", "Vyom", "Megh", "Neer", "Sharad", "Basant", "Chandra", "Ravi", "Arpan",
+    "Anand", "Prem", "Sahar", "Shafaq", "Noor", "Gulshan", "Bahar", "Saavan", "Dhoop", "Chandan", "Swar", "Geet", "Kalpana", "Sapna", "Udaan", "Pankh",
+    "Grey", "Stone", "Vale", "Reed", "Hart", "Rivers", "Woods", "Lane", "Frost", "Brooks", "West", "Knight", "Blake", "Winter", "Sterling", "Rowe", "Wren", "Ash", "Quill", "Moore"];
+  const WHERE_OPTS = [["creator", "YouTube / creator", "vlogs, podcasts, shorts"], ["gamer", "Gaming / streaming", "Twitch, YouTube gaming"], ["music", "Music / singer", "singer, band, DJ"],
+    ["art", "Art, photo, design", "artist, photographer, makeup"], ["screen", "Acting / comedy", "actor, comedian, TV"], ["sport", "Sport / fitness", "athlete, coach, gym"], ["writer", "Writer / poet", "author, poet, blogger"]];
+  const ONE_THING = /^(judo|rugby|boxing|chess|golf|tennis|cricket|football|gym|piano|pianist|guitar|violin|jazz|rap|makeup|draws)$/i;
+  function learnedOf(where) {
+    const L = FD.learn && FD.learn.where ? FD.learn.where.find((w) => w.id === where) : null;
+    if (!L) return null;
+    // Indian accounts of this kind first where there are enough of them: their words count double
+    const mix = (k) => {
+      const m = new Map();
+      (L[k] || []).forEach(([w, sh, n]) => m.set(w, { w, n, share: sh, india: 0 }));
+      ((L.india && L.india[k]) || []).forEach(([w, sh, n]) => { const o = m.get(w) || { w, n: 0, share: 0, india: 0 }; o.india = n; o.ishare = sh; m.set(w, o); });
+      return [...m.values()].sort((a, b) => (b.n + 2 * b.india * (L.n / Math.max(1, L.india ? L.india.n : 1)) / 10) - (a.n + 2 * a.india * (L.n / Math.max(1, L.india ? L.india.n : 1)) / 10));
+    };
+    // one sport, instrument or craft (Rugby, Judo, Piano) only when it is your own word: real accounts use them, but only for that one thing;
+    // DJ and MC go before a name, not after it
+    const own = new Set(listOf($("fLike").value).map((w) => w.toLowerCase()));
+    const ends = mix("ends").filter((e) => !/^(dj|mc)$/i.test(e.w) && (!ONE_THING.test(e.w) || own.has(e.w.toLowerCase())));
+    return { id: L.id, lab: L.lab, n: L.n, nIn: L.india ? L.india.n : 0, styles: L.styles, pre: mix("pre"), ends };
+  }
+  const learnedEnds = (k) => { const L = learnedOf(FST.where); return L ? L.ends.slice(0, k).map((e) => e.w) : []; };
+  const pctOf = (x) => (x >= 0.1 ? Math.round(x * 100) : Math.round(x * 1000) / 10) + "%";
+  // the handles real accounts make from their own name: the name alone, name + a word, a word + the name
+  function realVariants(name, sur, L, v, pq, why) {
+    const add = (h, pts, w) => { if (!h || !/^[A-Za-z][A-Za-z0-9]{1,20}$/.test(h) || RUDE_H.test(h.toLowerCase())) return; if (!v.has(h) || v.get(h) !== "real") v.set(h, "real"); pq.set(h, Math.max(pq.get(h) || 0, pts)); if (!why.has(h)) why.set(h, w); };
+    const lab = L.lab.toLowerCase(), N = L.n.toLocaleString();
+    const st = Object.fromEntries(L.styles || []);
+    add(name, 3.5, "Your name alone: the most common handle, used by " + pctOf(st.name || 0) + " of " + N + " real " + lab + " accounts");
+    if (sur) add(name + capW(sur), 3, "First name + surname: also counted as the name alone (" + pctOf(st.name || 0) + " of " + N + " " + lab + " accounts)");
+    const pts = (n) => Math.min(3.2, 1 + Math.log10(Math.max(1, n)) * 0.75);
+    L.ends.slice(0, 24).forEach((e) => add(name + e.w, pts(e.n + 3 * e.india), "Name + " + e.w + ": " + e.n.toLocaleString() + " of " + N + " real " + lab + " accounts end this way" + (e.india ? " (" + e.india + " of " + L.nIn + " Indian ones)" : "")));
+    L.pre.slice(0, 8).forEach((e) => { if (e.w.length < 2) return; add(e.w + name, pts(e.n + 3 * e.india) - 0.3, e.w + " + name: " + e.n.toLocaleString() + " of " + N + " real " + lab + " accounts start this way" + (e.india ? " (" + e.india + " of " + L.nIn + " Indian ones)" : "")); });
+  }
+  const PATS = [["real", "As real accounts do", "RiyaOfficial, TheRealRiya, RiyaVlogs"], ["title", "Title + word", "MrBeast, CaptainSparklez"], ["z0", "Word + z + number", "Penguinz0"], ["init", "Initial + made-up surname", "JSchlatt"], ["rep", "Letter-number repeat", "H3H3"], ["two", "Two words", "CrispyChai, PixelPanda"], ["coin", "Made-up surname from a word", "Markiplier, Pandazilla"], ["invent", "Invented word", "Zomato, Kodak style"], ["leet", "Number swap", "N1nja, Gam3r"], ["rhyme", "Rhyme", "MumboJumbo"], ["mine", "Your name in it", "RiyaPlays, The Riya Show"]];
   const PAT_LAB = Object.fromEntries(PATS.map((p) => [p[0], p[1]]));
+  // made-up pairs: a stock adjective or a title glued to a word (GreatGuitar, BabaRemix); MrBeast-style Mr is kept as it is
+  const ADJ_START = new RegExp("^(" + GOOD_ADJ.join("|") + ")[A-Z]");
+  const madeUp = (h, how) => (how === "title" && !/^Mr[A-Z]/.test(h)) || (how === "two" && ADJ_START.test(h));
   const ADJS = ["Crispy", "Silent", "Lazy", "Angry", "Happy", "Sleepy", "Spicy", "Salty", "Sweet", "Mighty", "Tiny", "Little", "Golden", "Cosmic", "Electric", "Wild", "Lucky", "Sneaky", "Funky", "Crazy", "Chill", "Epic", "Noble", "Royal", "Swift", "Brave", "Clever", "Hungry", "Grumpy", "Jolly", "Fancy", "Neon", "Dark", "Bright", "Rusty", "Fuzzy", "Frosty", "Stormy", "Desi", "Bindaas", "Mast", "Chatpata", "Kadak", "Super", "Hyper", "Turbo", "Retro", "Atomic", "Mystic", "Savage", "Witty", "Nerdy", "Bold", "Fierce", "Gentle", "Quiet", "Loud", "Shiny", "Smoky", "Zesty", "Toasty", "Cheeky", "Dapper", "Groovy", "Jazzy", "Lunar", "Solar", "Velvet", "Copper", "Silver", "Crimson", "Indigo", "Saffron", "Emerald", "Pixel", "Midnight", "Magic", "Daily", "Real", "Kinda", "Totally", "Very", "Not", "Only"];
   const hashOf = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   // a small seeded random: the same inputs always give the same names
@@ -6203,20 +6246,20 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     }
     return c.startMemo.get(k);
   }
-  function rankHandles(hs, v, c, pool) {
+  function rankHandles(hs, v, c, pool, pq) {
     hs = hs.filter((h) => !c.used.has(h.toLowerCase()));
     const clean = hs.filter((h) => startClean(h, c));
     if (clean.length >= 4) hs = clean;
     const rated = hs.map((h) => {
       const fc = sumChald(h), hf = masterHits(fc, c.mastF, c.exact);
       const best = pool.length ? Math.max(0, ...pool.slice(0, 40).map((t) => masterHits(fc + sumChald(t), c.mastL, c.exact).lvl)) : 0;
-      return { h, n: hf.lvl * 5 + Math.max(best, masterHits(fc, c.mastL, c.exact).lvl) * 3 + cpScore(fc) + startFit(h), how: v.get(h) };
+      return { h, n: hf.lvl * 5 + Math.max(best, masterHits(fc, c.mastL, c.exact).lvl) * 3 + cpScore(fc) + startFit(h) + ((pq && pq.get(h)) || 0) - (madeUp(h, v.get(h)) ? 3 : 0), how: v.get(h) };
     }).sort((a, b) => b.n - a.n).slice(0, 30);
     // then the real checks from the notes on the first name: handles with no ✕ first
     rated.forEach((x) => { x.bad = tallyOf(candidateChecks(x.h, c.base, c.dob)).bad ? 1 : 0; });
     rated.sort((a, b) => a.bad - b.bad || b.n - a.n);
     const out = [], per = {};
-    rated.forEach((x) => { if ((per[x.how] || 0) < 3 && out.length < 12) { out.push(x.h); per[x.how] = (per[x.how] || 0) + 1; } });
+    rated.forEach((x) => { if ((per[x.how] || 0) < (x.how === "real" ? 6 : 3) && out.length < 12) { out.push(x.h); per[x.how] = (per[x.how] || 0) + 1; } });
     rated.forEach((x) => { if (out.length < 12 && !out.includes(x.h)) out.push(x.h); });
     out.forEach((h) => c.used.add(h.toLowerCase()));
     return out;
@@ -6224,12 +6267,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 
 
   // the choices on the page (buttons), kept with the text boxes in localStorage
-  const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["title", "mine", "z0", "rep", "two"] };
+  const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["real", "title", "mine", "z0", "rep", "two"], where: "creator", v: 2 };
   const F_IDS = ["fSur", "fMid", "fNoMid", "fMidInit", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fBan1M", "fBan1B", "fBan2M", "fBan2B", "fGenre", "fOwn", "fSort"];
-  const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer, writer"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
+  const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer"], ["pen", "Pen name", "writer, poet, blogger"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
     baby: "Personal names only: names people give children today in every community, plus classic and (if you pick it) traditional names. No surname tricks: the first name is the name.",
     stage: "Names that suit a profession on stage or screen (Mrignaini for an actor, Sur for a singer). Usually used alone, so the surname is optional.",
+    pen: "A name to write under: a first name that suits you (your own, or one with a meaning) and, if you like, a pen surname with a meaning (Raahi, Saahil, Kalam). Real pen names are mostly two words; many keep the writer's own first name.",
     gamer: "Short, strong names that suit games: fierce ones (Yamaraja, Kaal, Bhairav) and heroic ones (Gandiva, Garuda, Vajra). Not names for a child.",
     creator: "Handles in the style that works for YouTubers and streamers: a title and a word (MrBeast), a word with z and a number (Penguinz0), an initial and a made-up surname (JSchlatt), a letter-number repeat (H3H3), two words, rhymes and invented words that can still be said aloud. With no second name of your own, one is chosen to fit your numbers: H3H3 is the first name and Productions the last name. Digits count at their face value (H3H3 = H + 3 + H + 3).",
     brand: "Names for a channel, shop, studio or trade (Tadka Tales for a cooking channel, Transmission Chief for gearbox repair). The surname does not apply. The first word is the “first name” and the whole name is the “full name”.",
@@ -6357,6 +6401,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const dir = await fetchJson("data/directory.json", "the name directory");
       const brands = await fetchJson("data/brands.json", "the business ideas");
       const crw = await fetchJson("data/creator.json", "the creator words");
+      // what real accounts, stage names and pen names look like: optional, the finder works without it
+      try { FD.learn = await fetchJson("data/creative-learned.json", "the patterns of real account names"); } catch (e) { FD.learn = null; }
       // birth counts from the USA, the UK and more Indian voter rolls: more names and the spellings families really use
       let more = null;
       try { more = await fetchJson("data/names-more.json", "the bigger name list"); } catch (e) { more = null; }
@@ -6387,6 +6433,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       FST.theme = FST.theme.filter((t) => FD.crTheme[t]); if (!FST.theme.length) FST.theme = ["gaming"];
       segBuild("fTheme", crw.themes.map(([id, lab, ws]) => [id, lab, ws.slice(0, 6).join(", ")]), "theme", true);
       fillGenres();
+      fModeView();
       const nP = list.filter((x) => effCats(x).includes("P")).length, nSp = list.reduce((s, x) => s + x.sp.length, 0);
       const nG = brands.reduce((s, c) => s + c.s.length, 0);
       const nW = crw.themes.reduce((s, t) => s + t[2].length, 0);
@@ -6452,15 +6499,25 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const f = FST.for, person = f !== "brand" && f !== "creator";
     $("fForNote").textContent = FOR_NOTE[f];
     $("fsPerson").hidden = !person; $("fsBrand").hidden = f !== "brand"; $("fsCreator").hidden = f !== "creator";
-    $("fqGenSur").hidden = f !== "stage" && f !== "gamer"; $("fqGen").hidden = f !== "baby" && f !== "stage";
-    $("fGenSurLab").textContent = f === "gamer" ? "Also try a tag ending that fits the numbers (KaalX, VajraOP, GarudaYT)" : "No surname given: suggest a stage surname that fits the numbers (Rai, Kapoor, Sen …)";
+    $("fqGenSur").hidden = f !== "stage" && f !== "gamer" && f !== "pen"; $("fqGen").hidden = f !== "baby" && f !== "stage" && f !== "pen";
+    $("fGenSurLab").textContent = f === "gamer" ? "Also try a tag ending that fits the numbers (KaalX, VajraOP, GarudaYT)" : f === "pen" ? "No surname given: suggest a pen surname with a meaning that fits the numbers (Raahi, Saahil, Kalam …)" : "No surname given: suggest a stage surname that fits the numbers (Rai, Kapoor, Sen …)";
+    const NS = FD.learn && FD.learn.names && FD.learn.names[f === "pen" ? "pen" : "stage"];
+    if (NS && (f === "stage" || f === "pen")) {
+      const sh = Object.fromEntries(NS.styles), kp = Object.fromEntries(NS.keeps), si = Object.fromEntries(NS.india.styles);
+      $("fForNote").textContent = FOR_NOTE[f] + " From " + NS.n.toLocaleString() + " real " + f + " names: " + pctOf(sh["two words"] || 0) + " are two words, " + pctOf(sh["one word"] || 0) + " one word, "
+        + pctOf(kp["keeps first name"] || 0) + " keep the person's own first name" + (NS.india.n >= 100 ? "; of " + NS.india.n.toLocaleString() + " from India and its neighbours, " + pctOf(si["one word"] || 0) + " are one word" : "") + ". Your own first name is tried first.";
+    }
+    const L = learnedOf(FST.where);
+    $("fWhereNote").textContent = L ? "From " + L.n.toLocaleString() + " real " + L.lab.toLowerCase() + " accounts" + (L.nIn ? " (" + L.nIn.toLocaleString() + " of them Indian)" : "") + ": "
+      + (L.styles || []).filter((x) => /^name/.test(x[0])).map((x) => pctOf(x[1]) + " " + ({ name: "use the name alone", "name+word": "the name with another word", "name+affix": "the name with a word like " + L.ends.slice(0, 3).map((e) => e.w).join(", ") })[x[0]]).filter((t) => !/undefined/.test(t)).join(", ")
+      + ". Most used words after the name: " + L.ends.slice(0, 10).map((e) => e.w).join(", ") + ". Before it: " + L.pre.slice(0, 5).map((e) => e.w).join(", ") + "." : "";
     $("fqStyle").hidden = f !== "baby"; $("fqComm").hidden = f === "gamer"; $("fqReg").hidden = f !== "baby"; $("fqDev").hidden = f !== "baby";
     $("fsFamily").hidden = f === "brand" || f === "creator";
     $("fFamFields").querySelector("#fMid").closest(".field").hidden = f !== "baby";
     $("fqNoMid").hidden = f !== "baby"; $("fqMidInit").hidden = f !== "baby"; $("fqStageSur").hidden = f === "baby" || f === "brand";
     $("fFamH").textContent = f === "baby" ? "Family names" : "Surname (optional)";
     $("fFamNote").textContent = f === "baby" ? "The full name is the first name with the middle name and surname. Leave both empty to judge the first name alone."
-      : "A " + (f === "gamer" ? "gamer tag" : "stage name") + " is usually used alone. Tick the box to judge it with the surname as well.";
+      : "A " + (f === "gamer" ? "gamer tag" : f === "pen" ? "pen name" : "stage name") + " is usually used alone. Tick the box to judge it with the surname as well.";
     $("fsFamily").querySelector(".fnum").textContent = "3";
     document.querySelector("#fMatch").closest(".fstep").querySelector(".fnum").textContent = f === "brand" || f === "creator" ? "3" : "4";
     $("fMastFLab").textContent = f === "brand" ? "Masters for the first word" : f === "creator" ? "Masters for the handle" : "Masters for the first name";
@@ -6475,6 +6532,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     segBuild("fSyl", [["2", "Short (1–2 syllables)"], ["3", "Up to 3 syllables"], ["4", "Up to 4"], ["9", "Any length"]], "syl", false);
     segBuild("fMean", [["", "Any meaning"]].concat(MEAN), "mean", true);
     segBuild("fPat", PATS, "pat", true);
+    segBuild("fWhere", WHERE_OPTS, "where", false);
   })();
   $("fStrictB").checked = strictB(); $("fStrictPairs").checked = strictPairs();
   $("fStrictB").addEventListener("change", () => { lsSet("lpv-strict-b", $("fStrictB").checked ? "1" : "0"); renderPerson(); renderLong(); });
@@ -6495,11 +6553,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         ["style", "comm", "mean"].forEach((k) => { if (Array.isArray(o.st[k])) FST[k] = o.st[k].filter((v) => typeof v === "string" && v.length === 1).slice(0, 20); });
         if (Array.isArray(o.st.theme)) FST.theme = o.st.theme.filter((v) => typeof v === "string" && /^[a-z]{2,12}$/.test(v)).slice(0, 4);
         // the old default (every style, made-up ones too) becomes the new one
-        if (Array.isArray(o.st.pat)) FST.pat = o.st.pat.length >= 10 ? ["title", "mine", "z0", "rep", "two"] : o.st.pat.filter((v) => PAT_LAB[v]);
+        if (Array.isArray(o.st.pat)) FST.pat = o.st.pat.length >= 10 ? ["real", "title", "mine", "z0", "rep", "two"] : o.st.pat.filter((v) => PAT_LAB[v]);
+        // the style learned from real accounts is new: switched on once for choices saved before it
+        if (o.st.v !== 2 && !FST.pat.includes("real")) FST.pat.unshift("real");
+        if (WHERE_OPTS.some((w) => w[0] === o.st.where)) FST.where = o.st.where;
       }
     } catch (e) {}
     try { OV = sanitizeOV(JSON.parse(lsGet("lpv-names-ovr") || "{}")); } catch (e) {}
-    [["fFor", "for", false], ["fGender", "gender", false], ["fStyle", "style", true], ["fComm", "comm", true], ["fSyl", "syl", false], ["fMean", "mean", true], ["fPat", "pat", true]].forEach(([id, k, m]) => segPaint(id, k, m));
+    [["fFor", "for", false], ["fWhere", "where", false], ["fGender", "gender", false], ["fStyle", "style", true], ["fComm", "comm", true], ["fSyl", "syl", false], ["fMean", "mean", true], ["fPat", "pat", true]].forEach(([id, k, m]) => segPaint(id, k, m));
     if ($("fTheme").children.length) segPaint("fTheme", "theme", true);
     fModeView(); ovCounts();
   }
@@ -6897,12 +6958,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const seen = new Set();
       c.used = new Set(); c.startMemo = new Map();
       // the handles are ranked when the card's turn comes (rankHandles runs the checks), so the page stays responsive
+      // pq: points for a handle built the way many real accounts of this kind are (counted, not guessed); why: the count, shown on the card
+      const L = learnedOf(FST.where), pq = new Map(), why = new Map();
       const mk = (key, name, mean, tags, v) => {
         if (seen.has(key) || (OV.hide[key] && !c.showHidden)) return;
         const hs = [...v.keys()].filter(startsOk);
         if (!hs.length) return;
         seen.add(key);
-        items.push({ kind: "creator", key, name, mean, tags: ["Creator handle", hs.length + " handle ideas tried"], use: 0, syl: Math.max(1, (name.toLowerCase().match(/[aeiouy]+/g) || []).length), sp: null, cands: hs, how: v, pool, join: " " });
+        items.push({ kind: "creator", key, name, mean, tags: ["Creator handle", hs.length + " handle ideas tried"], use: 0, syl: Math.max(1, (name.toLowerCase().match(/[aeiouy]+/g) || []).length), sp: null, cands: hs, how: v, pool, join: " ", pq, why });
       };
       // the start of a handle decides most checks (first letter, first three letters): find the starts that
       // suit this date of birth, and the words, titles and syllables that begin with one
@@ -6913,8 +6976,24 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const fronts = allWords.filter((w) => clean(w + "an"));
       const goodInit = "ABCDEFGHIJKLMNOPRSTUVWYZ".split("").filter((L) => clean(L + "ar"));
       const initial = (w) => inits[0] || (goodInit.length ? goodInit[hashOf(w) % goodInit.length] : "JKTMRSDP"[hashOf(w) % 8]);
-      if (mine && pats.includes("mine")) { const v = mineVariants(mine, inits, CR); mk("creator|me|" + mine.toLowerCase(), mine, "Your own name in the handle", ["Your name"], v); }
-      words.forEach((w) => mk("creator|" + w.toLowerCase(), w, themeOf[w], [themeOf[w]], handleVariants(w, pats, CR, pats.includes("init") ? initial(w) : "", words, pickN(fronts, 14, w + "f"))));
+      const real = pats.includes("real") && L;
+      if (mine && (pats.includes("mine") || real)) {
+        const v = pats.includes("mine") ? mineVariants(mine, inits, CR) : new Map();
+        if (real) realVariants(mine, listOf($("fMine").value)[0] ? "" : (P.words[1] || "").toLowerCase(), L, v, pq, why);
+        mk("creator|me|" + mine.toLowerCase(), mine, "Your own name in the handle" + (real ? ": the way most real " + L.lab.toLowerCase() + " accounts are named" : ""), ["Your name"], v);
+      }
+      words.forEach((w) => {
+        const v = handleVariants(w, pats, CR, pats.includes("init") ? initial(w) : "", words, pickN(fronts, 14, w + "f"));
+        // a theme word with a word real accounts of this kind end with (PixelPlays, ChaiPodcast): words that mean something
+        if (real) L.ends.slice(0, 10).forEach((e) => {
+          const h = w + e.w;
+          if (e.w.toLowerCase() === w.toLowerCase() || !/^[A-Za-z]{3,19}$/.test(h)) return;
+          if (!v.has(h)) v.set(h, "real");
+          pq.set(h, Math.max(pq.get(h) || 0, Math.min(2.5, 0.5 + Math.log10(e.n + 1) * 0.6)));
+          if (!why.has(h)) why.set(h, w + " + " + e.w + ": " + e.w + " ends " + e.n.toLocaleString() + " of " + L.n.toLocaleString() + " real " + L.lab.toLowerCase() + " account names");
+        });
+        mk("creator|" + w.toLowerCase(), w, themeOf[w], [themeOf[w]], v);
+      });
       if (pats.includes("invent")) {
         const firsts = [];
         ["", ...ONSETS.map((o) => o[0])].forEach((on) => NUCLEI.forEach(([nu]) => ["", "j", "y", "n", "r", "m", "k", "s", "z", "x"].forEach((co) => {
@@ -6928,11 +7007,26 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       }
       return items;
     }
-    const want = f === "baby" ? "P" : f === "stage" ? "S" : "G";
+    const want = f === "baby" ? "P" : f === "stage" || f === "pen" ? "S" : "G";
+    // a stage or pen name often keeps the person's own first name (25% of real stage names, 22% of pen names): it is tried first
+    if ((f === "stage" || f === "pen") && P.words[0] && /^[a-z]{2,}$/i.test(P.words[0])) {
+      const nm = cap(P.words[0].toLowerCase()), key = "own|" + nm.toLowerCase();
+      const NS = FD.learn && FD.learn.names && FD.learn.names[f];
+      const kp = NS ? (Object.fromEntries(NS.keeps)["keeps first name"] || 0) : 0;
+      // a name already on the lists keeps its card (and its meaning) and is moved up; otherwise a card of its own
+      c.ownName = nm.toLowerCase();
+      const listed = FD.dir.some((x) => x.sp.some((sp) => sp.toLowerCase() === c.ownName) && (!FST.gender || x.g === FST.gender)
+        && (effCats(x).includes(want) || (f === "pen" && effCats(x).includes("P") && x.mean)));
+      if (!listed && okSpell(nm) && !(OV.hide[key] && !c.showHidden)) {
+        const x = { name: nm, sp: [nm], g: FST.gender || "M", comm: "", style: "m", cats: "PS", syl: Math.max(1, (nm.toLowerCase().replace(/e$/, "").match(/[aeiouy]+/g) || []).length),
+          mean: "Your own first name", src: "Your own first name" + (kp ? ": " + pctOf(kp) + " of " + NS.n.toLocaleString() + " real " + f + " names keep the first name" : ""), use: 0, grp: "", sacred: "", iast: "", cur: false, reg: "", key, own: true };
+        items.push({ kind: "name", key, name: nm, x, mean: x.mean, use: 0, syl: x.syl, sp: [nm], allSp: [nm] });
+      }
+    }
     const meanSet = FST.mean;
     const pool = FD.dir.filter((x) => {
       const cats = effCats(x);
-      if (!(cats.includes(want) || (f === "baby" && c.dev && cats.includes("D")))) return false;
+      if (!(cats.includes(want) || (f === "pen" && cats.includes("P") && x.mean) || (f === "baby" && c.dev && cats.includes("D")))) return false;
       if (FST.gender && x.g !== FST.gender && f !== "gamer") return false;
       if (f === "baby" && !cats.includes("P") && !c.dev) return false;
       if (f === "baby" && FST.style.length && !FST.style.includes(x.style) && !(cats.includes("D") && c.dev && !cats.includes("P"))) return false;
@@ -6960,7 +7054,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       items.push({ kind: "name", key: x.key, name: x.name, x, mean: x.mean, use: x.use, syl: x.syl, sp: ok, allSp: sp });
     });
     // new names from roots, after the real ones; never a spelling the lists already hold
-    if ((f === "baby" || f === "stage") && $("fGen").checked && !FST.reg.length && (!FST.style.length || FST.style.includes("m"))) {
+    if ((f === "baby" || f === "stage" || f === "pen") && $("fGen").checked && !FST.reg.length && (!FST.style.length || FST.style.includes("m"))) {
       const known = new Set(FD.dir.flatMap((x) => x.sp.map((s) => s.toLowerCase())));
       const comms = FST.comm.length ? FST.comm : ["h", "m", "s", "c", "j", "b", "p", "e"];
       c.startMemo = c.startMemo || new Map();
@@ -7045,7 +7139,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (t.bad && !c.showFlags) { if (!r.why) { r.why = firstBad(gs); r.r = "flag"; } return; }
       // the surname's own pairs are the same for every suggestion: not counted, like its ✕ and !
       const sc = soundScore(full) - (tl.sfix || 0);
-      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc + 1.5 * cmbGood - 10 * t.bad - 1.5 * t.warn;
+      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t || tl.whole ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc + 1.5 * cmbGood - 10 * t.bad - 1.5 * t.warn;
       // a middle initial is allowed by your notes, so the score doesn't charge for it; plain names still rank first
       r.fits.push({ full, fullC, hF, t, sc, score, init: !!tl.init, combos: cmb.filter((x) => x.s !== "ok").map((x) => (x.s === "good" ? "✓" : x.s === "bad" ? "✕" : "!") + x.q), same: hf.ms.filter((m) => hF.ms.includes(m)) });
     };
@@ -7077,7 +7171,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const mode = anyMasters ? $("fMatch").value : "any", repeat = anyMasters ? $("fRepeat").value : "either";
     const surs = f === "baby" || $("fStageSur").checked ? listOf($("fSur").value) : [];
     // no surname: a stage surname or a gamer-tag ending chosen to fit, one set per spelling
-    const genPool = f === "stage" && $("fGenSur").checked && !listOf($("fSur").value).length ? FD.cr.stage_surnames
+    const genPool = f === "pen" && $("fGenSur").checked && !listOf($("fSur").value).length ? PEN_SURNAMES
+      : f === "stage" && $("fGenSur").checked && !listOf($("fSur").value).length ? FD.cr.stage_surnames
       : f === "gamer" && $("fGenSur").checked && !surs.length ? FD.cr.gamer_ends : null;
     const genJoin = f === "gamer" ? "" : " ";
     const mids = f === "baby" ? listOf($("fMid").value) : [];
@@ -7124,12 +7219,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const t0 = performance.now();
       while (i < items.length && performance.now() - t0 < 40) {
         const it = items[i++];
-        if (it.cands && !it.sp) { it.sp = rankHandles(it.cands, it.how, c, it.pool); if (!it.sp.length) continue; }
+        if (it.cands && !it.sp) { it.sp = rankHandles(it.cands, it.how, c, it.pool, it.pq); if (!it.sp.length) continue; }
         const own = it.sp.slice(0, it.kind === "creator" ? 12 : 8);
         const adj = c.adjust && !it.noAdj ? adjustments(own, it, it.kind === "brand" ? 4 : 8).filter((s) => !c.starts.length || c.starts.includes(s[0].toUpperCase())) : [];
         const gp = it.pool || (it.kind !== "brand" ? c.genPool : null), gj = it.pool ? it.join : c.genJoin;
         const tl = it.kind === "brand" ? it.rests.map((t) => ({ t, c: sumChald(t) })) : tails;
-        const tlOf = (s) => gp ? pickTails(sumChald(s), gp, 6, c, gj) : tl;
+        const tlOf = (s) => it.how && it.how.get(s) === "real" ? [{ t: "", c: 0, whole: true }]
+          : gp ? pickTails(sumChald(s), gp, 6, c, gj).filter((t) => !t.t || !s.toLowerCase().includes(t.t.toLowerCase())) : tl;
         const rs = [];
         own.forEach((s) => rs.push(Object.assign(evalSpelling(s, tlOf(s), c), { adj: false })));
         adj.forEach((s) => { const r = evalSpelling(s, tlOf(s), c); r.adj = true; if (r.best) rs.push(r); });
@@ -7147,7 +7243,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         rs.forEach((r) => { r.spi = r.adj ? 0 : Math.min(Math.max(own.indexOf(r.s), 0), 3); r.att = !!g0 && attested(r.s, g0); });
         // a spelling families write for this gender costs little; an invented one more (Harishaa, Abhisheka)
         const spPen = (r) => r.adj ? (r.att ? 1 : r.fix ? 2.5 : 3) : (r.att ? 0.5 : 1.5) * r.spi;
-        const ok = rs.filter((r) => r.best).sort((a, b) => (b.best.score - spPen(b) - 4 * b.best.init) - (a.best.score - spPen(a) - 4 * a.best.init) || a.adj - b.adj);
+        // a handle built the way many real accounts of this kind are counts a little (points from the count: 1 to 3.5)
+        // made-up two-word handles (GreatGuitar, BabaRemix) rank below handles built the way real accounts are (your choice, Dec 14)
+        const pqOf = (r) => (it.pq ? it.pq.get(r.s) || 0 : 0) - (it.how && madeUp(r.s, it.how.get(r.s)) ? 4 : 0);
+        const ok = rs.filter((r) => r.best).sort((a, b) => (b.best.score - spPen(b) - 4 * b.best.init + pqOf(b)) - (a.best.score - spPen(a) - 4 * a.best.init + pqOf(a)) || a.adj - b.adj);
         if (!ok.length) {
           const r0 = rs.find((r) => r.r) || {};
           stat.drop[r0.r || "flag"]++;
@@ -7166,7 +7265,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         // a middle initial ranks well below a plain full name; a changed spelling below the name's own unless families write it
         const gPen = x0 && x0.gshare !== undefined && x0.gshare < 0.5 && !x0.cur ? 12 * (0.5 - x0.gshare) : 0;
         const fit = 0.8 * best.best.score - (best.best.init ? 7 : 0) + (best.adj ? (best.att ? -1 : best.fix ? -3 : -4) : 0) + (longEnd && !best.att ? -5 : 0)
-          - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen;
+          - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen
+          // the person's own name first when it passes (most real accounts, and a quarter of stage and pen names, keep it)
+          + pqOf(best) - (it.how && madeUp(best.s, it.how.get(best.s)) ? 8 : 0) + (x0 && (x0.own || c.ownName && x0.sp && x0.sp[0].toLowerCase() === c.ownName) || /^creator\|me\|/.test(it.key) ? 4 : 0);
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
       }
       prog.firstElementChild.style.width = (items.length ? Math.round(i / items.length * 100) : 100) + "%";
@@ -7366,6 +7467,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (cur.fix) bestBox.appendChild(el("div", "fmeta", "Respelt so that " + it.name + " follows your rules: " + cur.edits.join(", ") + ". Said the same" + (cur.att ? "; families already write it this way" : "") + "."));
       else if (cur.adj) bestBox.appendChild(el("div", "fmeta", "A small spelling change of " + it.name + ", same name and meaning" + (cur.att ? "; families already write it this way" : "") + "."));
       if (it.how && it.how.get(cur.s)) { const p = PATS.find((q) => q[0] === it.how.get(cur.s)); if (p) bestBox.appendChild(el("div", "fmeta", "Style: " + p[1] + " (like " + p[2] + ")" + (/[0-9]/.test(cur.s) ? ". Digits count at face value." : ""))); }
+      if (it.why && it.why.get(cur.s)) bestBox.appendChild(el("div", "fmeta", "Real accounts: " + it.why.get(cur.s) + "."));
       if (it.kind === "brand" && cur.fits.length > 6) bestBox.appendChild(el("div", "fmeta", cur.fits.length + " endings fit with " + cur.s + ". Press Why to check the one shown; Open in studio to try another."));
       card.classList.toggle("flagged", !!b.t.bad);
       whySum.textContent = "Why: the checks for " + b.full;
@@ -8203,7 +8305,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       async run(o) {
         nameIn.value = o.name || ""; dobIn.value = o.dob; masterIn.value = o.masters || "";
         FST.for = o.for || "baby"; FST.gender = o.gender || ""; FST.style = o.style || ["m", "c"]; FST.syl = String(o.syl || "3");
-        if (FST.for === "creator") { FST.theme = o.theme || ["gaming"]; FST.pat = o.pat || ["title", "mine", "z0", "rep", "two"]; }
+        if (FST.for === "creator") { FST.theme = o.theme || ["gaming"]; FST.pat = o.pat || ["real", "title", "mine", "z0", "rep", "two"]; FST.where = o.where || "creator"; ["fMine", "fLike", "fEnd", "fCrStart"].forEach((id) => { $(id).value = o[id] || ""; }); }
+        $("fGenSur").checked = o.genSur !== false;
         if (FST.for === "brand") { await loadFinder(); const opts = [...$("fGenre").options].filter((x) => x.value); $("fGenre").value = (opts[o.genre || 0] || opts[0]).value; }
         FST.comm = o.comm || []; FST.reg = o.reg || []; FST.mean = o.mean || [];
         const v = { fSur: o.sur || "", fMid: o.mid || "", fMastF: o.mastF || "", fMastL: o.mastL || "", fStart: "", fQ: "", fNot: "", fMatch: o.match || "both" };
@@ -8223,6 +8326,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
           why: st ? Object.entries(st.why).sort((a, b) => b[1] - a[1]).slice(0, 12) : [],
           res: fRes.map((r) => { const x = r.it.x || {}; const b = r.best;
             return { s100: score100(b.best.score), gen: !!x.gen, name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, fix: !!b.fix, att: !!b.att, wuse: x.wuse || 0, more: !!x.more, gshare: x.gshare, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
+              kind: r.it.kind, how: r.it.how ? r.it.how.get(b.s) || "" : "", why: r.it.why ? r.it.why.get(b.s) || "" : "", hs: r.rs ? r.rs.filter((q) => q.best).map((q) => q.s + "=" + q.fc + (q.best.t.bad ? "x" : "")) : [],
               fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: !!b.best.init, combos: b.best.combos || [] }; }) };
       },
   };

@@ -7188,8 +7188,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (meanSet.length && !meanSet.some((m) => x.grp.includes(m) || MEAN_RX[m].test(x.mean))) return false;
       if (OV.hide[x.key] && !c.showHidden) return false;
       // names seen only in the voter rolls or birth counts with no meaning: suggested only when in real use
-      // (1,000 people in the rolls, or 500 babies in the USA and the UK), so not Goumect, Webha or Goma
-      if (f === "baby" && !x.cur && !x.mean && Math.max(x.use || 0, 2 * (x.wuse || 0)) < 1000 && !c.dev) return false;
+      // (10,000 people in the rolls, or 5,000 babies in the USA and the UK), so not Goumect, Webha, Goma, Bahidan or Badibi
+      if (f === "baby" && !x.cur && !x.mean && Math.max(x.use || 0, 2 * (x.wuse || 0)) < 10000 && !c.dev) return false;
       // nearly everyone with this spelling is the other gender (Noah for a girl): not suggested
       if (f === "baby" && !x.cur && x.gshare !== undefined && x.gshare < 0.1 && !c.dev) return false;
       return true;
@@ -8786,7 +8786,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // ---- name ideas from the person's own name: short forms, stage names, gamer tags and creator handles built from it,
   // and real names that sound like it, all for the gender chosen (or the one the name lists give) and the date of birth
   // everyday Hindi words that the rolls also list as names (Kirana is a grocery shop, Purana means old)
-  const NAME_WORD = new Set("barfi laddu jalebi ladki ladka kirana purana pagal chor kutta kutti kachra ganda gandi bhoot ulta dukaan khana pani".split(" "));
+  const NAME_WORD = new Set("barfi laddu jalebi ladki ladka kirana purana pagal chor kutta kutti kachra ganda gandi bhoot ulta dukaan khana pani babi bambi babu bablu pappu munni munna guddu chhotu golu tinku".split(" "));
   const IDEA_NOT = new Set("any hit iran ran man van ban can fan tan pin bin sin tin win kin din gin son sun run gun fun bun hat cat bat mat rat pat sat eat ate one two ten van nan una han india china japan asia".split(" "));
   async function cxIdeas() {
     const now = cxCtx();

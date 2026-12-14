@@ -94,6 +94,9 @@ textarea:disabled { opacity: .6; }
 .check input { width: 17px; height: 17px; accent-color: var(--fg); flex: none; margin: 0; }
 .fban { border: 0; margin: var(--s2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, max-content); gap: 0 var(--s4); }
 .fban legend { grid-column: 1 / -1; padding: 0; font-size: 12.5px; color: var(--muted); margin-bottom: 2px; }
+.fkeep3 { grid-template-columns: repeat(3, max-content); }
+.fopts > .fkeep3 { flex-basis: 100%; margin: 0 0 var(--s1); }
+@media (max-width: 420px) { .fkeep3 { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .fban { grid-template-columns: 1fr; } }
 .perr { color: var(--vn2); font-size: 13px; margin: 0; }
 
@@ -677,7 +680,10 @@ details.kbd .kb { font-size: 13.5px; }
           </div>
           <div class="fopts">
             <label class="check" id="fqNoMid"><input type="checkbox" id="fNoMid" checked> Also try without a middle name</label>
-            <label class="check" id="fqMidInit"><input type="checkbox" id="fMidInit" checked> No middle name given: when a first name does not work with the surname alone, also try a middle initial (Riya K Sharma). Your notes: a middle letter can be added.</label>
+            <fieldset class="fban fkeep" id="fqKeep"><legend>Keep as typed</legend>
+              <label class="check"><input type="checkbox" id="fKeepMid"> Middle name</label>
+              <label class="check"><input type="checkbox" id="fKeepSur"> Surname</label>
+            </fieldset>
             <label class="check" id="fqStageSur"><input type="checkbox" id="fStageSur"> Use the surname with this name too</label>
             <label class="check" id="fqGenSur"><input type="checkbox" id="fGenSur" checked> <span id="fGenSurLab">No surname given: suggest one that fits the numbers</span></label>
           </div>
@@ -761,6 +767,11 @@ details.kbd .kb { font-size: 13.5px; }
         <div class="fbody">
           <h3>Spelling changes</h3>
           <div class="fopts">
+            <fieldset class="fban fkeep3"><legend>Keep as typed</legend>
+              <label class="check"><input type="checkbox" id="cxKeepF"> First name</label>
+              <label class="check"><input type="checkbox" id="cxKeepM"> Middle name</label>
+              <label class="check"><input type="checkbox" id="cxKeepS"> Surname</label>
+            </fieldset>
             <label class="check"><input type="checkbox" id="cxDbl" checked> Allow a doubled letter after the 5th place (Deivyanshu → Deivyanshuu). Never in the first 5 places; the multiplication rules from your notes still apply.</label>
             <label class="check"><input type="checkbox" id="cxLoose" checked> Allow close sounds too (i → ei, iya → ia, ch → chh, uu at the end, Arjun ↔ Arjuna)</label>
             <label class="check"><input type="checkbox" id="cxFirst"> Let the first letter change (Xitij → Kshitij, Phalguni → Falguni). A silent H or Rh (Rithik → Hrithik) is always tried.</label>
@@ -779,7 +790,6 @@ details.kbd .kb { font-size: 13.5px; }
           <p class="note">A two-digit target is that compound exactly (23 = 23 only). A single digit is any compound that adds up to it (5 = 14, 23, 32, 41, 50 …). Several are fine (23, 32, 5). Empty: the master numbers from the person card count, but are not required.</p>
           <div class="fopts">
             <label class="check"><input type="checkbox" id="cxOnly" checked> Only show spellings and names that reach the target</label>
-            <label class="check"><input type="checkbox" id="cxMidSp" checked> Also try same-sound respellings of the middle names (Kumar → Kumaar)</label>
             <label class="check"><input type="checkbox" id="cxNoMid" checked> Also try the name without a middle name</label>
           </div>
         </div>
@@ -788,9 +798,6 @@ details.kbd .kb { font-size: 13.5px; }
         <span class="fnum">3</span>
         <div class="fbody">
           <h3>Surname</h3>
-          <div class="fopts">
-            <label class="check"><input type="checkbox" id="cxSurSp" checked> Also respell the surname, same sound (Sharma → Sharmaa). A surname's opening Th stays.</label>
-          </div>
           <div class="frow">
             <div class="field"><label for="cxSurMode">Other surnames to suggest</label>
               <select id="cxSurMode"><option value="sim">Ones that sound like it</option><option value="any">Any common Indian surname</option></select></div>
@@ -6268,7 +6275,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 
   // the choices on the page (buttons), kept with the text boxes in localStorage
   const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["real", "title", "mine", "z0", "rep", "two"], where: "creator", v: 2 };
-  const F_IDS = ["fSur", "fMid", "fNoMid", "fMidInit", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fBan1M", "fBan1B", "fBan2M", "fBan2B", "fGenre", "fOwn", "fSort"];
+  const F_IDS = ["fSur", "fMid", "fNoMid", "fKeepMid", "fKeepSur", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fBan1M", "fBan1B", "fBan2M", "fBan2B", "fGenre", "fOwn", "fSort"];
   const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer"], ["pen", "Pen name", "writer, poet, blogger"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
     baby: "Personal names only: names people give children today in every community, plus classic and (if you pick it) traditional names. No surname tricks: the first name is the name.",
@@ -6514,9 +6521,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     $("fqStyle").hidden = f !== "baby"; $("fqComm").hidden = f === "gamer"; $("fqReg").hidden = f !== "baby"; $("fqDev").hidden = f !== "baby";
     $("fsFamily").hidden = f === "brand" || f === "creator";
     $("fFamFields").querySelector("#fMid").closest(".field").hidden = f !== "baby";
-    $("fqNoMid").hidden = f !== "baby"; $("fqMidInit").hidden = f !== "baby"; $("fqStageSur").hidden = f === "baby" || f === "brand";
+    $("fqNoMid").hidden = f !== "baby"; $("fqKeep").hidden = f !== "baby"; $("fqStageSur").hidden = f === "baby" || f === "brand";
     $("fFamH").textContent = f === "baby" ? "Family names" : "Surname (optional)";
-    $("fFamNote").textContent = f === "baby" ? "The full name is the first name with the middle name and surname. Leave both empty to judge the first name alone."
+    $("fFamNote").textContent = f === "baby" ? "The full name is the first name with the middle name and surname. An empty one is filled with a common one that fits the numbers, unless it is kept as typed."
       : "A " + (f === "gamer" ? "gamer tag" : f === "pen" ? "pen name" : "stage name") + " is usually used alone. Tick the box to judge it with the surname as well.";
     $("fsFamily").querySelector(".fnum").textContent = "3";
     document.querySelector("#fMatch").closest(".fstep").querySelector(".fnum").textContent = f === "brand" || f === "creator" ? "3" : "4";
@@ -7141,7 +7148,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const sc = soundScore(full) - (tl.sfix || 0);
       const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t || tl.whole ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc + 1.5 * cmbGood - 10 * t.bad - 1.5 * t.warn;
       // a middle initial is allowed by your notes, so the score doesn't charge for it; plain names still rank first
-      r.fits.push({ full, fullC, hF, t, sc, score, init: !!tl.init, combos: cmb.filter((x) => x.s !== "ok").map((x) => (x.s === "good" ? "✓" : x.s === "bad" ? "✕" : "!") + x.q), same: hf.ms.filter((m) => hF.ms.includes(m)) });
+      r.fits.push({ full, fullC, hF, t, sc, score, init: tl.init ? (typeof tl.init === "number" ? tl.init : 1) : 0, tail: tl, combos: cmb.filter((x) => x.s !== "ok").map((x) => (x.s === "good" ? "✓" : x.s === "bad" ? "✕" : "!") + x.q), same: hf.ms.filter((m) => hF.ms.includes(m)) });
     };
     // a middle initial is tried only when the plain full names don't work (a surname alone can put every full name on 4 or 8)
     tails.forEach((tl) => { if (!tl.init) one(tl); });
@@ -7150,6 +7157,99 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     r.fits.sort((a, b) => (b.score - 5 * b.init) - (a.score - 5 * a.init));
     r.best = r.fits[0] || null;
     return r;
+  }
+
+  // ---- an empty middle name or surname filled in: common ones that fit the numbers
+  // a surname's communities where it is not shared by everyone (untagged surnames are Hindu, Jain, Buddhist and other
+  // Indian families' names); Singh and Kaur are handled by gender
+  const SUR_TAG = (() => {
+    const m = {}, put = (k, txt) => txt.split(" ").forEach((x) => { const q = x.toLowerCase(); m[q] = (m[q] || "") + k; });
+    put("m", "Khan Ali Ahmed Ahmad Hussain Husain Hasan Siddiqui Ansari Qureshi Shaikh Sheikh Syed Mirza Baig Pathan Rizvi Naqvi Zaidi Jafri Hashmi Farooqui Usmani Rahman Rehman Kazmi Abbasi Qazi Kazi Memon Akhtar Alam Anwar Iqbal Mansoori Saifi Salmani Haque Islam Shah Malik");
+    put("c", "Fernandes Fernandez Pereira Rodrigues Dsouza Dcosta Dsilva Lobo Pinto Gomes Thomas Mathew Mathews George Joseph Varghese Kurian Chacko Philip Abraham Jacob John Samuel David Daniel Peter Francis Xavier Antony Masih Lewis Mendonca Noronha Fonseca Almeida Coutinho Sequeira Menezes Saldanha Dias Monteiro Cherian Mathai Oommen Paul");
+    put("p", "Irani Wadia Tata Engineer Contractor Daruwala Batliwala Bharucha Dastur Kapadia Sethna Bhabha Cama Dubash Mistry");
+    put("s", "Kaur Gill Sandhu Sidhu Dhillon Grewal Brar Bajwa Virk Randhawa Cheema Kang Mann Sodhi Dhaliwal Sekhon Aulakh Bains Johal Toor Pannu Hundal Bhullar Chahal Sangha Thind Ahluwalia Walia Bedi Bindra Chadha Saini Anand Arora Bhatia Chawla Kohli Sethi Sahni Sachdeva Uppal Singh");
+    put("j", "Jain Bafna Lodha Jhaveri Surana Golechha Dugar Chordia Kochar Nahar Sethia Oswal Porwal Bothra Munot Mutha Bhandari Sanghvi Kothari Doshi Parekh Shah Mehta");
+    put("b", "Bhutia Lepcha Tamang Gurung Lama Sherpa Barua Thapa Rai Limbu");
+    // shared with Hindu families too
+    put("h", "Shah Malik Mistry Ahluwalia Walia Bedi Bindra Chadha Saini Anand Arora Bhatia Chawla Kohli Sethi Sahni Sachdeva Uppal Singh Bhandari Kothari Doshi Parekh Mehta Barua Thapa Rai Gurung Paul");
+    return m;
+  })();
+  // words families give as a middle name, not as a family name
+  const NOT_SUR = new Set("kumar kumari ram lal raj chand devi bai ben begum bibi khatun khatoon bano".split(" "));
+  // common middle names by community and gender (hand-made); ranked by how often each is found in the voter rolls
+  const MID_NAMES = [
+    ["hjbi", "M", "Kumar Raj Prasad Chandra Nath Lal Dev Mohan Prakash Narayan Kishore Pratap Kant Shankar Ram Krishna Gopal Bhushan Veer Anand Ranjan Shekhar Dutt Nandan Kiran Deep"],
+    ["hjbi", "F", "Kumari Devi Rani Bala Lata Priya Shree Lakshmi Kiran Prabha Jyoti"],
+    ["hs", "M", "Singh Pal Jeet"], ["s", "M", "Deep Preet Inder"], ["s", "F", "Kaur"],
+    ["m", "M", "Mohammad Mohammed Ahmed Ali Hussain Raza Akhtar Iqbal Anwar"], ["m", "F", "Fatima Bano Banu Khatoon Sultana Jahan Parveen Noor"],
+    ["c", "M", "Joseph Thomas John Mathew George Paul Peter Francis Xavier Antony"], ["c", "F", "Maria Mary Anne Rose Grace Elizabeth Teresa"],
+    ["w", "M", "James John Michael Alexander William Thomas Joseph David Lee"], ["w", "F", "Marie Rose Grace Elizabeth Anne Louise Jane Mae"],
+  ];
+  async function loadSur() {
+    if (!FD.sur) { try { FD.sur = await fetchJson("data/surnames.json", "the surname list"); } catch (e) { FD.sur = []; } }
+    if (!FD.surUse) { FD.surUse = new Map(); FD.sur.forEach((r) => FD.surUse.set(r[0].toLowerCase(), r[1])); }
+  }
+  // the surnames that suit a name of these communities and this gender, most used first (regions: a list of letters)
+  function surPool(comm, g, regs) {
+    const key = comm + "|" + g + "|" + (regs || []).join("");
+    FD.surMemo = FD.surMemo || new Map();
+    if (FD.surMemo.has(key)) return FD.surMemo.get(key);
+    const C = comm || "h", general = /[hjbi]/.test(C);
+    const ok = (x) => {
+      const q = x.toLowerCase(), tag = SUR_TAG[q] || "";
+      if (NOT_SUR.has(q)) return false;
+      if (q === "kaur") return g === "F" && C.includes("s");
+      if (q === "singh") return g === "M" ? /[hs]/.test(C) : C.includes("h");
+      return tag ? [...tag].some((k) => C.includes(k)) : general;
+    };
+    // well-known surnames only (the hand-made lists: the rolls also hold machine spellings such as Kara and Dekka),
+    // with how often and where each is found in the voter rolls
+    const roll = new Map((FD.sur || []).map((r) => [r[0].toLowerCase(), r])), rows = [], have = new Set();
+    CX_SURNAMES.map((x) => x.toLowerCase()).concat(Object.keys(SUR_TAG)).forEach((q) => { if (have.has(q)) return; have.add(q); const r = roll.get(q); rows.push({ s: r ? r[0] : cap(q), use: r ? r[1] || 0 : 20000, reg: r ? r[2] || "" : "" }); });
+    const out = rows.filter((r) => ok(r.s) && (!regs || !regs.length || !r.reg || [...r.reg].some((k) => regs.includes(k))))
+      .sort((a, b) => b.use - a.use).slice(0, 120).map((r) => Object.assign(r, { c: sumChald(r.s) }));
+    FD.surMemo.set(key, out);
+    return out;
+  }
+  function midPool(comm, g) {
+    const C = comm || "h", seen = new Set(), out = [];
+    MID_NAMES.forEach(([k, gg, txt]) => { if (gg !== g || ![...k].some((q) => C.includes(q))) return; txt.split(" ").forEach((m, i) => { if (seen.has(m)) return; seen.add(m); out.push({ s: m, c: sumChald(m), use: (FD.surUse && FD.surUse.get(m.toLowerCase())) || 1000 / (i + 1) }); }); });
+    return out.sort((a, b) => b.use - a.use);
+  }
+  // same-sound respellings of one word (Kumar → Kumaar), the closest first
+  function sameSoundW(w, n) { const low = w.toLowerCase(), o = { w0: low, dbl: false, loose: false, first: false, g: "", nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length }; return cxOnce(low, o).slice(0, n).map(([t]) => cap(t)); }
+  // the middle names and surnames tried with one first name (its compound fc): the ones typed, and, where a part is empty
+  // and not kept as typed, common ones whose numbers fit best. Tried second (only when the plain names don't work):
+  // the typed middle names respelt by sound, then a middle name or a middle initial that fits.
+  function famTails(fc, x, c) {
+    // the communities chosen in step 1 that this name belongs to (a Sikh and Hindu name, Sikh chosen: Sikh surnames)
+    const xc = (x && x.comm) || "", ch = FST.comm.join(""), both = ch ? [...xc].filter((q) => ch.includes(q)).join("") : xc;
+    const F = c.fam, comm = both || ch || xc || "h", g = (x && x.g) || FST.gender || "M", key = fc + "|" + comm + "|" + g;
+    if (F.memo.has(key)) return F.memo.get(key);
+    const out = [], seen = new Set();
+    const add = (mid, sur, o) => { const t = [mid, sur].filter(Boolean).join(" "), q = t.toLowerCase(); if (seen.has(q)) return; seen.add(q); out.push(Object.assign({ t, c: t ? sumChald(t) : 0, sfix: sur ? soundScore(sur) : 0, mid, sur }, o)); };
+    const fitOf = (n) => { const h = masterHits(fc + n, c.mastL, c.exact); return h.lvl * 10 + cpScore(fc + n) + (h.lvl === 2 && c.mastL.includes(fc + n) ? 2 : 0); };
+    let surs = F.surs.map((s) => ({ s, sug: false }));
+    if (!surs.length) {
+      F.midOpts.forEach((m) => add(m, "", {}));
+      if (!F.keepSur) {
+        const sc = surPool(comm, g, FST.reg).map((p) => ({ s: p.s, sug: true, v: Math.max(...F.midOpts.map((m) => fitOf(sumChald(m) + p.c))) + 0.5 * Math.log10(p.use + 10) }));
+        surs = sc.sort((a, b) => b.v - a.v).slice(0, 5);
+      }
+    }
+    surs.forEach((su) => F.midOpts.forEach((m) => add(m, su.s, { ssug: su.sug })));
+    if (!F.keepMid && surs.length) {
+      const near = surs.filter((su, i) => !su.sug || i < 2);
+      F.mids.forEach((m) => { if (!/\s/.test(m)) sameSoundW(m, 4).forEach((t) => near.forEach((su) => add(t, su.s, { init: 0.3, from: m, ssug: su.sug }))); });
+      if (!F.mids.length) {
+        const cands = [];
+        midPool(comm, g).forEach((m) => near.forEach((su) => { if (m.s.toLowerCase() !== su.s.toLowerCase()) cands.push({ m: m.s, su, v: fitOf(m.c + sumChald(su.s)) + 0.3 * Math.log10(m.use + 10) }); }));
+        cands.sort((a, b) => b.v - a.v).slice(0, 8).forEach((q) => add(q.m, q.su.s, { init: 0.5, msug: true, ssug: q.su.sug }));
+        "ABCDEFGHIJKLMNOPRSTUVWY".split("").forEach((L) => near.forEach((su) => add(L, su.s, { init: 1, minit: true, ssug: su.sug })));
+      }
+    }
+    F.memo.set(key, out);
+    return out;
   }
 
   async function finderRun(opt) {
@@ -7179,13 +7279,16 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const midOpts = mids.length ? ($("fNoMid").checked ? [""].concat(mids) : mids) : [""];
     const tails = [];
     if (f !== "brand") midOpts.forEach((m) => (surs.length ? surs : [""]).forEach((s) => { const t = [m, s].filter(Boolean).join(" "); tails.push({ t, c: sumChald(t), sfix: s ? soundScore(s) : 0 }); }));
-    // a surname alone can make "first and full name on a master" impossible (S adds 3: a first name on 5 puts the
-    // full name on 8). With no middle name given, a middle initial can bridge it; it ranks below the plain full name.
-    if (f === "baby" && !mids.length && surs.length && $("fMidInit").checked)
-      "ABCDEFGHIJKLMNOPRSTUVWY".split("").forEach((L) => surs.forEach((s) => tails.push({ t: L + " " + s, c: CHALDEAN[L] + sumChald(s), init: true, sfix: soundScore(s) })));
+    // baby names: an empty middle name or surname not kept as typed is filled with common ones that fit each first name
+    // (famTails). A surname alone can make "first and full name on a master" impossible (S adds 3: a first name on 5
+    // puts the full name on 8); a middle name or initial can bridge it, and ranks below the plain full name.
+    const keepMid = $("fKeepMid").checked, keepSur = $("fKeepSur").checked;
+    if (f === "baby" && !surs.length && !keepSur) await loadSur();
+    if (run !== fRun) return;
     const c = {
       base, dob, mastF, mastL, mode, repeat, tails, exact: $("fExact").checked, showFlags: $("fFlags").checked || !!opt.forced,
       banL: ["fBan1M", "fBan1B", "fBan2M", "fBan2B"].map((id) => $(id).checked),
+      fam: f === "baby" ? { surs, mids, midOpts, keepMid, keepSur, memo: new Map() } : null,
       genPool, genJoin, starts: f === "brand" || f === "creator" ? [] : ($("fStart").value.toUpperCase().match(/[A-Z]/g) || []), qs: f === "brand" || f === "creator" ? [] : splitParts($("fQ").value), nots: f === "brand" || f === "creator" ? [] : splitParts($("fNot").value),
       dev: $("fDev").checked, adjust: $("fAdjust").checked, showHidden: false, forced: !!opt.forced,
       needFirst: (mode === "both" || mode === "first") && mastF.length > 0 || repeat !== "either",
@@ -7205,7 +7308,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (f === "baby" && !FST.style.length) { info.textContent = "Pick at least one style: Modern, Classic or Traditional."; return; }
     if (f === "creator" && !FST.theme.length && !listOf($("fLike").value).length && !listOf($("fMine").value).length && !P.words.length) { info.textContent = "Pick at least one theme, or type a word or your name to build in."; return; }
     if (f === "creator" && !FST.pat.length) { info.textContent = "Pick at least one handle style."; return; }
-    if (repeat !== "either" && !tails.some((t) => t.t) && f !== "brand" && f !== "creator" && !genPool) { info.textContent = "“Same master for first and full name” needs a surname or a middle name. Add one, or set it to “Either way”."; return; }
+    if (repeat !== "either" && !tails.some((t) => t.t) && f !== "brand" && f !== "creator" && !genPool && !(f === "baby" && !keepSur)) { info.textContent = "“Same master for first and full name” needs a surname or a middle name. Add one, or set it to “Either way”."; return; }
 
     const items = collectItems(c);
     const stat = { names: items.length, sp: 0, adj: 0, fix: 0, combos: 0, drop: { master: 0, flag: 0, repeat: 0, letter: 0 }, why: {} };
@@ -7225,7 +7328,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         const gp = it.pool || (it.kind !== "brand" ? c.genPool : null), gj = it.pool ? it.join : c.genJoin;
         const tl = it.kind === "brand" ? it.rests.map((t) => ({ t, c: sumChald(t) })) : tails;
         const tlOf = (s) => it.how && it.how.get(s) === "real" ? [{ t: "", c: 0, whole: true }]
-          : gp ? pickTails(sumChald(s), gp, 6, c, gj).filter((t) => !t.t || !s.toLowerCase().includes(t.t.toLowerCase())) : tl;
+          : gp ? pickTails(sumChald(s), gp, 6, c, gj).filter((t) => !t.t || !s.toLowerCase().includes(t.t.toLowerCase()))
+          : c.fam && it.kind !== "brand" ? famTails(sumChald(s), it.x, c).filter((t) => !t.mid || t.mid.toLowerCase() !== s.toLowerCase()) : tl;
         const rs = [];
         own.forEach((s) => rs.push(Object.assign(evalSpelling(s, tlOf(s), c), { adj: false })));
         adj.forEach((s) => { const r = evalSpelling(s, tlOf(s), c); r.adj = true; if (r.best) rs.push(r); });
@@ -7264,7 +7368,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         const longEnd = best.adj && /aa$/i.test(best.s) && !/aa$/i.test(it.sp ? it.sp[0] : "");
         // a middle initial ranks well below a plain full name; a changed spelling below the name's own unless families write it
         const gPen = x0 && x0.gshare !== undefined && x0.gshare < 0.5 && !x0.cur ? 12 * (0.5 - x0.gshare) : 0;
-        const fit = 0.8 * best.best.score - (best.best.init ? 7 : 0) + (best.adj ? (best.att ? -1 : best.fix ? -3 : -4) : 0) + (longEnd && !best.att ? -5 : 0)
+        const fit = 0.8 * best.best.score - 7 * best.best.init + (best.adj ? (best.att ? -1 : best.fix ? -3 : -4) : 0) + (longEnd && !best.att ? -5 : 0)
           - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen
           // the person's own name first when it passes (most real accounts, and a quarter of stage and pen names, keep it)
           + pqOf(best) - (it.how && madeUp(best.s, it.how.get(best.s)) ? 8 : 0) + (x0 && (x0.own || c.ownName && x0.sp && x0.sp[0].toLowerCase() === c.ownName) || /^creator\|me\|/.test(it.key) ? 4 : 0);
@@ -7453,8 +7557,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     let cur = r.rs[r.sel] || r.best;
     const paint = () => {
       bestBox.textContent = "";
-      const b = cur.best, f0 = it.kind === "brand" ? (b.full) : b.full;
-      bestBox.appendChild(el("div", "ffull", f0));
+      const b = cur.best, f0 = it.kind === "brand" ? (b.full) : b.full, tl = b.tail || {};
+      // the parts that were respelt or filled in are underlined, and named in a line below
+      if ("sur" in tl) {
+        const ff = el("div", "ffull"), part = (was, txt) => { if (!txt) return; if (ff.childNodes.length) ff.append(" "); ff.appendChild(was === null ? document.createTextNode(txt) : cxMarked(was, txt)); };
+        part(cur.adj ? (it.sp && it.sp[0]) || it.name : null, cur.s);
+        part(tl.from ? tl.from : tl.msug || tl.minit ? "" : null, tl.mid); part(tl.ssug ? "" : null, tl.sur);
+        bestBox.appendChild(ff);
+      } else bestBox.appendChild(el("div", "ffull", f0));
       const v = el("div", "vline");
       const cre = it.kind === "creator";
       v.appendChild(fCompoundPill(it.kind === "brand" ? "First word" : cre ? "Handle" : "First name", cur.fc, cur.hf, fCtx.mastF));
@@ -7466,6 +7576,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (cur.fits.length > 1) bestBox.appendChild(el("div", "fmeta", "Also fits: " + cur.fits.slice(1, 6).map((ft) => ft.full + " = " + ft.fullC + (ft.hF.lvl === 2 ? " (on master)" : ft.hF.lvl ? " (master digit)" : "") + (ft.t.warn ? ", " + ft.t.warn + " !" : "")).join(" · ") + (cur.fits.length > 6 ? " · +" + (cur.fits.length - 6) + " more" : "")));
       if (cur.fix) bestBox.appendChild(el("div", "fmeta", "Respelt so that " + it.name + " follows your rules: " + cur.edits.join(", ") + ". Said the same" + (cur.att ? "; families already write it this way" : "") + "."));
       else if (cur.adj) bestBox.appendChild(el("div", "fmeta", "A small spelling change of " + it.name + ", same name and meaning" + (cur.att ? "; families already write it this way" : "") + "."));
+      if ("sur" in tl) {
+        const added = [tl.msug ? "middle name " + tl.mid : tl.minit ? "middle initial " + tl.mid : "", tl.ssug ? "surname " + tl.sur : ""].filter(Boolean);
+        const said = [];
+        if (added.length) said.push(cap(added.join(" and ")) + " added: " + (added.length > 1 ? "they fit" : "it fits") + " the numbers.");
+        if (tl.from) said.push("Middle name " + tl.mid + ": " + tl.from + " respelt, said the same.");
+        if (said.length) bestBox.appendChild(el("div", "fmeta", said.join(" ")));
+      }
       if (it.how && it.how.get(cur.s)) { const p = PATS.find((q) => q[0] === it.how.get(cur.s)); if (p) bestBox.appendChild(el("div", "fmeta", "Style: " + p[1] + " (like " + p[2] + ")" + (/[0-9]/.test(cur.s) ? ". Digits count at face value." : ""))); }
       if (it.why && it.why.get(cur.s)) bestBox.appendChild(el("div", "fmeta", "Real accounts: " + it.why.get(cur.s) + "."));
       if (it.kind === "brand" && cur.fits.length > 6) bestBox.appendChild(el("div", "fmeta", cur.fits.length + " endings fit with " + cur.s + ". Press Why to check the one shown; Open in studio to try another."));
@@ -7695,25 +7812,32 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const addT = (t, mid, from, sv) => { const key = t.toLowerCase(); if (seenT.has(key)) return; seenT.add(key); tails.push({ t, c: t ? sumChald(t) : 0, mid, from, sur: sv ? sv.s : sur, sfrom: sv ? sv.from : "" }); };
     const sameSound = (w, n) => { const low = w.toLowerCase(), o = { w0: low, dbl: false, loose: false, first: false, g: "", nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length }; return cxOnce(low, o).slice(0, n).map(([t]) => cap(t)); };
     // the surname as typed first, then its same-sound respellings (Thakur → Thaakur)
+    const keepF = $("cxKeepF").checked, keepM = $("cxKeepM").checked, keepS = $("cxKeepS").checked;
     const surVars = [{ s: sur, from: "" }];
     // a surname's opening Th is said with breath (Thakur, not Takur), so it stays
-    if (sur && $("cxSurSp").checked) sameSound(sur, 8).filter((t) => !(/^th/i.test(sur) && !/^th/i.test(t))).slice(0, 6).forEach((t) => surVars.push({ s: t, from: sur }));
+    if (sur && !keepS) sameSound(sur, 8).filter((t) => !(/^th/i.test(sur) && !/^th/i.test(t))).slice(0, 6).forEach((t) => surVars.push({ s: t, from: sur }));
     const typedMid = toks.slice(1, -1).join(" "), j = (a, b) => [a, b].filter(Boolean).join(" ");
     surVars.forEach((sv) => addT(j(typedMid, sv.s), "", "", sv));
+    // the middle name typed in the person card, respelt by sound (Kumar → Kumaar)
+    if (typedMid && !keepM && !/\s/.test(typedMid)) sameSound(typedMid, 8).forEach((t) => addT(j(t, sur), t, typedMid));
     const mids = listOf($("cxMid").value);
     if (mids.length) {
       if ($("cxNoMid").checked) surVars.forEach((sv) => addT(sv.s, "", "", sv));
       mids.forEach((m) => {
         const w = m.replace(/\s+/g, " ");
         surVars.forEach((sv) => addT(j(w, sv.s), w, "", sv));
-        if ($("cxMidSp").checked && !/\s/.test(w)) sameSound(w, 8).forEach((t) => addT(j(t, sur), t, w));
+        if (!keepM && !/\s/.test(w)) sameSound(w, 8).forEach((t) => addT(j(t, sur), t, w));
       });
     }
     const initTails = [];
-    if (!mids.length && sur && tL.length) "ABDEGHJKLMNPRSTVY".split("").forEach((L) => { const t = j(typedMid, L + " " + sur); initTails.push({ t, c: sumChald(t), mid: L, from: "", sur, sfrom: "", init: true }); });
+    // no middle name: common middle names for this name's community and gender (Kumar, Devi, Kaur …), tried after the search
+    const g0 = $("cxGender").value || cxGenderOf(word);
+    if (!mids.length && !typedMid && sur && !keepM && g0 && FD.dir) midPool(cxCommOf(word), g0).forEach((m) => { if (m.s.toLowerCase() !== sur.toLowerCase() && m.s.toLowerCase() !== word.toLowerCase()) initTails.push({ t: m.s + " " + sur, c: sumChald(m.s + " " + sur), mid: m.s, from: "", sur, sfrom: "", init: 0.5, msug: true }); });
+    if (!mids.length && !typedMid && sur && tL.length && !keepM) "ABDEGHJKLMNPRSTVY".split("").forEach((L) => { const t = j(typedMid, L + " " + sur); initTails.push({ t, c: sumChald(t), mid: L, from: "", sur, sfrom: "", init: true }); });
     const k = {
       base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF.length ? tF : P.masters.slice(), mastL: tL.length ? tL : P.masters.slice(), exact: hasT, showFlags: true,
       tLreach: tL.length ? (n) => masterHits(n, tL, true).lvl === 2 : null, initTails,
+      keepF, keepM, keepS, g: g0,
       needFirst: false, needOn: () => true, repeatOk: () => true, age: P.ageObj ? P.ageObj.age : null, tails, word, rest, sur, mids, typedMid, tF, tL, hasT, only: hasT && $("cxOnly").checked, memo: new Map(),
     };
     return k;
@@ -7756,10 +7880,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return { cur, nx, left, pts: val(cur) + (nx ? (soon ? 0.5 : 0.2) * val(nx) : 0) };
   }
   // a middle letter for the best spellings that miss the target (Mandeep K Grewal): tried after the search, on the top 40 only
-  function cxWithInitials(all, k) {
+  function cxWithInitials(all, k, any) {
     if (!k.initTails || !k.initTails.length) return [];
-    const best = all.filter((v) => !v.reach).sort((a, b) => cxRank(b) - cxRank(a));
-    const one = (v, tl) => Object.assign({}, cxEval(v.low, k, tl), { edits: (v.edits || []).concat([{ lab: "middle letter added", tier: 1 }]), cost: (v.cost || 0) + 1 });
+    const best = all.filter((v) => any || !v.reach).sort((a, b) => cxRank(b) - cxRank(a));
+    const one = (v, tl) => { const e = cxEval(v.low, k, tl); return Object.assign({}, e, { edits: (v.edits || []).concat([{ lab: e.tail && e.tail.msug ? "middle name " + e.tail.mid + " added" : "middle letter added", tier: 1 }]), cost: (v.cost || 0) + 1 }); };
     return best.slice(0, 40).map((v) => one(v, k.initTails)).concat(best.slice(0, 6).flatMap((v) => k.initTails.map((t) => one(v, [t]))));
   }
   // when no spelling reaches the target: the same digit, the closest, other good compounds (no ✕ first)
@@ -7848,6 +7972,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (!out.has(w)) out.set(w, p);
     }));
     return out;
+  }
+  function cxCommOf(word) {
+    const w = word.toLowerCase(); let best = null;
+    (FD.dir || []).forEach((x) => { if (x.comm && x.sp.some((q) => q.toLowerCase() === w) && (!best || (x.use || 0) > (best.use || 0))) best = x; });
+    return best ? best.comm : "h";
   }
   function cxGenderOf(word) {
     if (!FD.dir) return "";
@@ -8024,7 +8153,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     (opt.tags || []).forEach((t) => tags.appendChild(el("span", "ftag", t)));
     if (tags.children.length) card.appendChild(tags);
     const bx = el("div", "fbest");
-    bx.appendChild(el("div", "ffull", v.full));
+    {
+      // the first name, middle name and surname, each with its changed letters marked (an added one marked whole)
+      const ff = el("div", "ffull"), tl = v.tail || {}, sur = tl.sur !== undefined ? tl.sur : k.sur, t = tl.t !== undefined ? tl.t : "";
+      const midNow = sur && t.endsWith(sur) ? t.slice(0, t.length - sur.length).trim() : t;
+      const part = (was, txt) => { if (!txt) return; if (ff.childNodes.length) ff.append(" "); ff.appendChild(opt.orig || was === txt ? document.createTextNode(txt) : cxMarked(was || "", txt)); };
+      part(opt.sim ? v.s : base.s, v.s); part(k.typedMid, midNow); part(k.sur, sur);
+      bx.appendChild(ff);
+    }
     const vl = el("div", "vline");
     vl.appendChild(fCompoundPill("First name", v.r.fc, v.r.hf, k.mastF));
     if (v.full !== v.s) vl.appendChild(fCompoundPill("Full name", v.b.fullC, v.b.hF, k.mastL));
@@ -8042,8 +8178,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     vl.appendChild(sc);
     bx.appendChild(vl);
     if (v.tail && v.tail.sfrom) bx.appendChild(el("div", "fmeta", "Surname: " + v.tail.sur + " (" + v.tail.sfrom + " respelt, same sound)"));
-    if (v.tail && v.tail.snew) bx.appendChild(el("div", "fmeta", "Surname: " + v.tail.sur + " in place of " + k.sur));
-    if (v.tail && v.tail.mid) bx.appendChild(el("div", "fmeta", "Middle name: " + v.tail.mid + (v.tail.from ? " (" + v.tail.from + " respelt, same sound)" : "")));
+    if (v.tail && v.tail.snew) bx.appendChild(el("div", "fmeta", "Surname: " + v.tail.sur + (k.sur ? " in place of " + k.sur : " added, it fits the numbers")));
+    if (v.tail && v.tail.mid) bx.appendChild(el("div", "fmeta", "Middle name: " + v.tail.mid + (v.tail.from ? " (" + v.tail.from + " respelt, same sound)" : v.tail.msug ? " added, it fits the numbers" : v.tail.init ? " (a middle letter added)" : "")));
     else if (k.mids && k.mids.length && v.tail && v.tail.t === k.sur && k.rest !== k.sur) bx.appendChild(el("div", "fmeta", "Without a middle name"));
     if (v.ds && v.ds.cur) {
       const d = v.ds, lab = (l) => l + " (" + ({ good: "favourable", warn: "mixed", bad: "challenging", ok: "neutral" }[RUN[l] ? RUN[l][0] : "ok"]) + ")";
@@ -8081,34 +8217,46 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   async function cxRun(wantSim) {
     const run = ++cxRunN, out = $("cxOut"), info = $("cxInfo"), prog = $("cxProg");
     out.textContent = ""; $("cxSimOut").textContent = ""; $("cxSurOut").textContent = ""; $("cxCmpOut").textContent = ""; cxState = null;
-    const k = cxCtx();
-    if (k.err) { info.textContent = k.err; return; }
-    info.textContent = "Trying spellings of " + k.word + "…";
+    const k0 = cxCtx();
+    if (k0.err) { info.textContent = k0.err; return; }
+    info.textContent = "Trying spellings of " + k0.word + "…";
     try { await loadFinder(); } catch (e) { /* the gender is then not known; spellings still work */ }
+    await loadSur();
     if (run !== cxRunN) return;
+    const k = cxCtx();   // again, now that the name lists can tell the gender and community (for middle names)
     const o = cxOpts(k);
     prog.hidden = false; prog.firstElementChild.style.width = "0";
-    const got = await cxSpellings(k.word, k, o, run, (f) => { prog.firstElementChild.style.width = Math.round(f * 100) + "%"; });
+    // first name kept as typed: only the middle name and surname change
+    const got = k.keepF ? { orig: cxEval(k.word, k, [k.tails[0]]), all: k.tails.slice(1).map((t) => Object.assign({}, cxEval(k.word, k, [t]), { edits: [], cost: 1 })) }
+      : await cxSpellings(k.word, k, o, run, (f) => { prog.firstElementChild.style.width = Math.round(f * 100) + "%"; });
     if (!got) return;
     prog.hidden = true;
     // the name exactly as typed is the starting point; the same spelling with a middle name is a suggestion
     const orig = Object.assign({}, cxEval(k.word, k, [k.tails[0]]), { edits: [], cost: 0 });
+    // no middle name: the best spellings with a middle name (or, for a target, a middle letter) that fits
+    if (k.initTails.length && run === cxRunN) got.all = got.all.concat(cxWithInitials(got.all.concat([orig]), k, !k.hasT));
     // one card per distinct result: the fewest changes win a tie
     // with a target: the spellings (and the name as it is, with a middle name) that reach it; without one: the ones that score higher
-    const pool = got.all.concat(got.orig.full !== orig.full ? [got.orig] : []);
+    const pool0 = got.all.concat(got.orig.full !== orig.full ? [got.orig] : []), byFull = new Map();
+    pool0.forEach((v) => { const q = v.full.toLowerCase(), o = byFull.get(q); if (!o || (v.cost || 0) < (o.cost || 0) || ((v.cost || 0) === (o.cost || 0) && cxRank(v) > cxRank(o))) byFull.set(q, v); });
+    const pool = [...byFull.values()].filter((v) => v.full !== orig.full);
     const better = pool.filter((v) => k.only ? v.reach : v.reach && k.hasT || v.score > orig.score + 0.4 || v.bad < orig.bad)
       .sort((a, b) => cxRank(b) - cxRank(a) || a.cost - b.cost);
-    const top = better.slice(0, 12);
+    // spellings first: at most 4 cards with a middle name added, unless nothing else is left
+    let nMid = 0;
+    const isMid = (v) => v.tail && v.tail.init;
+    const top = better.filter((v) => !isMid(v) || nMid++ < 4).slice(0, 12);
+    if (top.length < 12) better.filter((v) => !top.includes(v)).slice(0, 12 - top.length).forEach((v) => top.push(v));
     const best = top[0] || orig;
     const tgt = cxTargetText(k);
     const mb = "Moolank " + k.base.M + " · Bhagyank " + k.base.B + (tgt ? " · target " + tgt : k.mastF.length ? " · masters " + k.mastF.join(", ") : " · no master numbers entered");
-    info.textContent = mb + " · " + (got.all.length + 1).toLocaleString() + " spellings of " + k.word + " checked" + (k.tails.length > 1 ? " with " + k.tails.length + " middle name and surname options" : k.rest ? ", each with " + k.rest : "") + ".";
+    info.textContent = mb + " · " + (k.keepF ? k.word + " kept as typed, " + (got.all.length + 1).toLocaleString() + " full names checked" : (got.all.length + 1).toLocaleString() + " spellings of " + k.word + " checked") + (k.tails.length > 1 ? " with " + k.tails.length + " middle name and surname options" : k.rest ? ", each with " + k.rest : "") + ".";
     cxState = { k, cards: new Map() };
     cxHead(out, "As it is spelt now", null);
     const reached = got.all.filter((v) => v.reach).length;
     out.appendChild(cxCard(orig, k, orig, { orig: true, tags: [orig.bad + " ✕ and " + orig.warn + " ! from your notes"] }));
     if (top.length) {
-      cxHead(out, k.hasT ? "Same sound, on the target" : "Same sound, better spelling",
+      cxHead(out, k.keepF ? (k.hasT ? "On the target" : "Better full names") : k.hasT ? "Same sound, on the target" : "Same sound, better spelling",
         k.hasT ? top.length + " of the " + better.length.toLocaleString() + " spellings " + (k.only ? "that reach " : "that reach or come closest to ") + tgt + ", best first. The changed letters are marked."
           : top.length + " of the " + better.length.toLocaleString() + " spellings that score higher than " + orig.s + ", best first. The changed letters are marked.");
       top.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { rank: i + 1, sub: v.low === orig.low ? "first name unchanged" : "said like " + orig.s })));
@@ -8137,9 +8285,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     }
     cxState = Object.assign(cxState, { k, o, orig, best, top, sig: cxSig() });
     // spelling alone can't clear it, or can't reach the target: show names that keep part of the sound
-    const stuck = best.bad >= 1 || (best.bad + best.warn >= 4 && best.score < 0) || (k.hasT && !best.reach);
-    if (stuck || wantSim) cxSim(stuck);
-    else $("cxSimOut").appendChild(el("p", "note", "The best spelling clears the ✕. Press “Suggest similar names” to see names that keep part of the sound as well."));
+    const stuck = !k.keepF && (best.bad >= 1 || (best.bad + best.warn >= 4 && best.score < 0) || (k.hasT && !best.reach));
+    // no surname typed (and not kept empty): common surnames that fit, after the similar names
+    const then = () => { if (!k.sur && !k.keepS && run === cxRunN) cxSur(); };
+    if (stuck || wantSim) cxSim(stuck).then(then);
+    else { if (!k.keepF) $("cxSimOut").appendChild(el("p", "note", "The best spelling clears the ✕. Press “Suggest similar names” to see names that keep part of the sound as well.")); then(); }
   }
   async function cxSim(auto) {
     const now = cxCtx();
@@ -8171,7 +8321,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     });
   }
   // what the results depend on: a change means a fresh search
-  const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender"].map((id) => $(id).value), ["cxOnly", "cxMidSp", "cxNoMid", "cxSurSp", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));
+  const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender"].map((id) => $(id).value), ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));
   function cxTargetText(k) {
     const f = (ts) => ts.map((t) => t > 9 ? String(t) : t + " (any compound of " + t + ")").join(" or ");
     return [k.tF.length ? "first name " + f(k.tF) : "", k.tL.length ? "full name " + f(k.tL) : ""].filter(Boolean).join(", ");
@@ -8181,35 +8331,39 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   async function cxSur() {
     const now = cxCtx();
     if (now.err) { $("cxInfo").textContent = now.err; return; }
-    if (!now.sur) { $("cxSurOut").textContent = ""; $("cxSurOut").appendChild(el("p", "note", "Type a surname after the first name in the person card, then surnames can be suggested.")); return; }
+    if (now.keepS) { $("cxSurOut").textContent = ""; $("cxSurOut").appendChild(el("p", "note", "The surname is kept as typed.")); return; }
     if (!cxState || !cxState.sig || cxState.sig !== cxSig()) { await cxRun(false); if (!cxState || !cxState.sig) return; }
     const run = cxRunN, out = $("cxSurOut"), prog = $("cxProg");
-    const { k, orig } = cxState, mode = $("cxSurMode").value;
+    const { k, orig } = cxState, mode = k.sur ? $("cxSurMode").value : "any";
     out.textContent = "";
     // which surnames: the ones that sound like it (sharing three sounds in a row), or all of them
     const ks = skey(k.sur), sl = k.sur.toLowerCase(), reg = $("cxSurReg").value;
     // surnames used across India (electoral rolls, data/surnames.json), with the hand-made list for any it lacks
-    if (!FD.sur) { try { FD.sur = await fetchJson("data/surnames.json", "the surname list"); } catch (e) { FD.sur = []; } }
+    await loadSur();
     if (run !== cxRunN) return;
+    // no surname typed: the common surnames of the name's community, for its gender
+    const pool = k.sur ? null : surPool(cxCommOf(k.word), k.g || "M", reg ? [reg] : []);
     const all = FD.sur.map((r) => ({ x: r[0], use: r[1], reg: r[2] || "", st: r[3] || "" })), have = new Set(all.map((r) => r.x.toLowerCase()));
     CX_SURNAMES.forEach((x) => { if (!have.has(x.toLowerCase())) all.push({ x, use: 0, reg: "", st: "" }); });
-    let list = all.filter((r) => r.x.toLowerCase() !== sl && skey(r.x) !== ks && (!reg || r.reg.includes(reg))).filter((r) => mode === "sim" || r.use >= 20000 || !r.use).map((r) => {
+    let list = pool ? pool.map((r) => ({ x: r.s, use: r.use, reg: r.reg, st: "", sim: 0, n: 0, pre: 0 })) : all.filter((r) => r.x.toLowerCase() !== sl && skey(r.x) !== ks && (!reg || r.reg.includes(reg))).filter((r) => mode === "sim" || r.use >= 20000 || !r.use).map((r) => {
       const kx = skey(r.x), m = commonRun(ks, kx); let pre = 0; while (pre < ks.length && ks[pre] === kx[pre]) pre++;
       return Object.assign({}, r, { sim: m.n / Math.max(ks.length, kx.length), n: m.n, pre });
     });
     // sounds like it: the same opening sounds (Thakur → Thakkar, Thakore), not just a shared middle (Kurup)
     if (mode === "sim") list = list.filter((c) => (c.pre >= Math.min(3, ks.length) && c.sim >= 0.5) || (c.pre >= 2 && c.n >= 4 && c.sim >= 0.6));
     const regTxt = reg ? " from the " + REG_LAB[reg] : "";
+    if (pool && !list.length) { out.appendChild(el("p", "note", "No common Indian surnames" + regTxt + " for this name.")); return; }
     if (!list.length) { out.appendChild(el("p", "note", "No surname" + regTxt + " in the list sounds like " + k.sur + ". Choose “Any common Indian surname”" + (reg ? " or all of India." : "."))); return; }
     // the first name as typed and its best spellings; the typed middle name and the possible ones
-    const firsts = [...new Set([orig.s].concat((cxState.top || []).slice(0, 3).map((v) => v.s)))];
+    const firsts = [...new Set([orig.s].concat(k.keepF ? [] : (cxState.top || []).slice(0, 3).map((v) => v.s)))];
     const mids = [...new Set([k.typedMid].concat(k.mids.length ? k.mids : []))];
+    const st0 = new Map(all.map((r) => [r.x.toLowerCase(), r.st]));
     const jobs = [];
     firsts.forEach((f) => mids.forEach((m) => { for (let i = 0; i < list.length; i += 40) jobs.push({ f, m, part: list.slice(i, i + 40) }); }));
     const best = new Map();
     prog.hidden = false; prog.firstElementChild.style.width = "0";
     const ok = await cxBatch(jobs, (jb) => {
-      const tails = jb.part.map((c) => { const t = [jb.m, c.x].filter(Boolean).join(" "); return { t, c: sumChald(t), mid: jb.m === k.typedMid ? "" : jb.m, from: "", sur: c.x, snew: true, sim: c.sim, use: c.use, st: c.st }; });
+      const tails = jb.part.map((c) => { const t = [jb.m, c.x].filter(Boolean).join(" "); return { t, c: sumChald(t), mid: jb.m === k.typedMid ? "" : jb.m, from: "", sur: c.x, snew: true, sim: c.sim, use: c.use, st: c.st || st0.get(c.x.toLowerCase()) || "" }; });
       const r = evalSpelling(jb.f, tails, k);
       r.fits.forEach((f) => {
         const tl = tails.find((t) => jb.f + " " + t.t === f.full);
@@ -8225,9 +8379,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     let res = [...best.values()].sort((a, b) => b.fit - a.fit);
     if (k.only) res = res.filter((v) => v.reach);
     res = res.filter((v) => v.score > orig.score || v.reach && k.hasT).slice(0, 12);
-    cxHead(out, "Other surnames", res.length + " surnames" + (mode === "sim" ? regTxt + " that sound like " + k.sur : ", from the " + list.length.toLocaleString() + " most used" + (reg ? " in the " + REG_LAB[reg] + "," : " in India,")) + " that score higher than " + orig.full + (k.hasT ? " or reach " + cxTargetText(k) : "") + ", each with the best of " + firsts.join(", ") + ".");
+    if (!k.sur) cxHead(out, "Surnames", res.length + " common surnames" + regTxt + " that fit with " + firsts.join(", ") + (k.hasT ? ", those reaching " + cxTargetText(k) + " first" : "") + ".");
+    else cxHead(out, "Other surnames", res.length + " surnames" + (mode === "sim" ? regTxt + " that sound like " + k.sur : ", from the " + list.length.toLocaleString() + " most used" + (reg ? " in the " + REG_LAB[reg] + "," : " in India,")) + " that score higher than " + orig.full + (k.hasT ? " or reach " + cxTargetText(k) : "") + ", each with the best of " + firsts.join(", ") + ".");
     if (!res.length) { out.appendChild(el("p", "note", "None of them does better than " + orig.full + "." + (mode === "sim" ? " Try “Any common Indian surname”." : ""))); return; }
-    res.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { label: "N" + (i + 1), sim: true, sub: v.low === orig.low ? "first name unchanged" : "first name said like " + orig.s, tags: ["Surname " + v.tail.sur].concat(v.tail.use ? ["Found " + v.tail.use.toLocaleString("en-IN") + " times in the voter rolls" + (v.tail.st ? ", most in " + v.tail.st.split("|").join(", ") : "")] : []) })));
+    res.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { label: "N" + (i + 1), sim: true, sub: v.low === orig.low ? "first name unchanged" : "first name said like " + orig.s, tags: [(k.sur ? "Surname " : "Surname added: ") + v.tail.sur].concat(v.tail.use ? ["Found " + v.tail.use.toLocaleString("en-IN") + " times in the voter rolls" + (v.tail.st ? ", most in " + v.tail.st.split("|").join(", ") : "")] : []) })));
   }
   // ---- compare two names: a card number or a full name
   function cxGetName(txt, k) {
@@ -8307,6 +8462,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         FST.for = o.for || "baby"; FST.gender = o.gender || ""; FST.style = o.style || ["m", "c"]; FST.syl = String(o.syl || "3");
         if (FST.for === "creator") { FST.theme = o.theme || ["gaming"]; FST.pat = o.pat || ["real", "title", "mine", "z0", "rep", "two"]; FST.where = o.where || "creator"; ["fMine", "fLike", "fEnd", "fCrStart"].forEach((id) => { $(id).value = o[id] || ""; }); }
         $("fGenSur").checked = o.genSur !== false;
+        // the test matrix judges first names: an empty surname stays empty unless asked (keepSur: false)
+        $("fKeepSur").checked = o.keepSur !== false; $("fKeepMid").checked = !!o.keepMid;
         if (FST.for === "brand") { await loadFinder(); const opts = [...$("fGenre").options].filter((x) => x.value); $("fGenre").value = (opts[o.genre || 0] || opts[0]).value; }
         FST.comm = o.comm || []; FST.reg = o.reg || []; FST.mean = o.mean || [];
         const v = { fSur: o.sur || "", fMid: o.mid || "", fMastF: o.mastF || "", fMastL: o.mastL || "", fStart: "", fQ: "", fNot: "", fMatch: o.match || "both" };
@@ -8327,7 +8484,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
           res: fRes.map((r) => { const x = r.it.x || {}; const b = r.best;
             return { s100: score100(b.best.score), gen: !!x.gen, name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, fix: !!b.fix, att: !!b.att, wuse: x.wuse || 0, more: !!x.more, gshare: x.gshare, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
               kind: r.it.kind, how: r.it.how ? r.it.how.get(b.s) || "" : "", why: r.it.why ? r.it.why.get(b.s) || "" : "", hs: r.rs ? r.rs.filter((q) => q.best).map((q) => q.s + "=" + q.fc + (q.best.t.bad ? "x" : "")) : [],
-              fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: !!b.best.init, combos: b.best.combos || [] }; }) };
+              fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: b.best.init >= 1, mid: b.best.tail && b.best.tail.msug ? b.best.tail.mid : "", sur: b.best.tail && b.best.tail.ssug ? b.best.tail.sur : "", combos: b.best.combos || [] }; }) };
       },
   };
   if (/[?&]nftest\b/.test(location.search)) { window.NF_TEST = NF; NF.rvCorrect = (c) => rvCorrect(c); NF.rvCase = (i) => rvCase(i); }
@@ -8362,7 +8519,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return { i, comm, g, tone, dob: p2(d) + "-" + p2(m) + "-" + y, first, sur, name: first + " " + sur, target: pick(fit.length ? fit : RV_GOOD), mean: x.mean || "" };
   }
   // the person card, the finder's and the correction's settings are put back after a case has been worked out
-  const RV_CX = ["cxTF", "cxTL", "cxMid", "cxGender"], RV_CXC = ["cxOnly", "cxMidSp", "cxNoMid", "cxSurSp", "cxDbl", "cxLoose", "cxFirst"];
+  const RV_CX = ["cxTF", "cxTL", "cxMid", "cxGender"], RV_CXC = ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"];
   function rvSnap() { return { name: nameIn.value, dob: dobIn.value, master: masterIn.value, fs: lsGet("lpv-finder2"), st: JSON.stringify(FST), cx: RV_CX.map((id) => $(id).value), cxc: RV_CXC.map((id) => $(id).checked) }; }
   function rvRestore(q) {
     nameIn.value = q.name; dobIn.value = q.dob; masterIn.value = q.master;
@@ -8374,7 +8531,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   async function rvCorrect(c) {
     nameIn.value = c.name; dobIn.value = c.dob; masterIn.value = "";
     $("cxTF").value = ""; $("cxTL").value = String(c.target); $("cxMid").value = ""; $("cxGender").value = c.g;
-    $("cxOnly").checked = true; $("cxSurSp").checked = true; $("cxNoMid").checked = true;
+    $("cxOnly").checked = true; $("cxNoMid").checked = true; ["cxKeepF", "cxKeepM", "cxKeepS"].forEach((id) => { $(id).checked = false; });
     const k = cxCtx(); if (k.err) return { err: k.err };
     const o = cxOpts(k), run = cxRunN;
     const got = await cxSpellings(k.word, k, o, run, null);

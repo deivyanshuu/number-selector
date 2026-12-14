@@ -186,6 +186,7 @@ course notes where they conflict.
 | File | Size | What |
 |---|---|---|
 | `data/directory.json` | 5.1 MB | **31,532 name records** used by the finder. Each row: `[name, "Sp1|Sp2|…", gender M/F, communities (letters h m s c j b p e i w), style m/c/t, cats (P person, S stage, G gamer, D …), syllables, meaning, source text, people count in India, meaning groups, sacred, IAST, current-use flag, regions]` |
+| `data/names-more.json` (+ .js twin) | 4.4 MB | **100,313 spellings with birth counts by gender**: India voter rolls (naampy, 31 states and territories), USA SSA 1880–2017, UK (England & Wales, Scotland, N. Ireland). Columns `spelling, inF, inM, usF, usM, ukF, ukM, recent %, community guess, sound key`. Loaded with the directory; `mergeMore()` adds the spellings families write to each directory name (same sound key, 20+ people, mostly this gender), gives each name `wuse` (babies abroad) and `gshare` (share of people with its spellings who are this gender), and adds names in use that the directory lacked (`more: true`, never used by the review cases). Built by `Divine Names/scripts/build_more_names.py` from `Divine Names/sources/us_ssa/babynames.rda`, `uk_babynames/ukbabynames.rda` (CC0 R packages; ONS/NRS/NISRA under OGL) and two files from https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/WZGJBM (CC0) in `Divine Names/sources/india_rolls/`: `in_rolls_state_year_fn_naampy_x100.csv.gz` (117 MB, 31 states) and `in_rolls_state_year_native_fn_naampy_x10_en.csv.gz` (68 MB). **Machine spellings:** in x100 the 16 states whose rolls are printed in their own script were turned into Latin letters by machine (Sangeeta = "Samgeethaa", Pankaj = "Pamkaj", Mangilal = "Maamgeelaal"). x10_en spells 10 of them as people do (UP, Bihar, MP, Rajasthan, Maharashtra, Jharkhand, Haryana, Uttarakhand, Himachal, Chandigarh) and replaces x100 for them; the other 6 (Gujarat, Odisha, Punjab, Karnataka, Assam, Tripura) only add people to spellings already known, after undoing the machine's habits. India minimum 300 people. **Not in any published data:** Tamil Nadu, West Bengal, Chhattisgarh, Ladakh, Lakshadweep (naampy's own v3 with full coverage is private). Telangana may sit inside "andhra" (2017 rolls), not checked. |
 | `data/surnames.json` | 0.25 MB | ~5,900 Indian surnames with regions (voter-roll surname counts, cleaned) |
 | `data/brands.json`, `data/creator.json` | small | words for brand names and creator handles (themes, curated leading words) |
 | `data/names-exp.json`, `names-indic.json`, `names-world.json`, `tags.json` (+ .js twins) | ~11 MB | older (4 Dec) data still in the repo but **not loaded by the studio** |
@@ -221,6 +222,13 @@ filters. That is the main reason the owner finds the name list too small.
   `RV[i].sugg.v === n` check together.
 
 ## 9. History (from git, newest first)
+
+- 12-14 Bigger name list (USA, UK, more India birth counts) merged into the finder; no-meaning names shown from
+  1,000 people in the rolls or 500 babies abroad; other-gender spellings dropped (Noah for a girl); popular names
+  that break a rule are respelt (same sound, up to two changes, first letter kept) and kept as suggestions
+  ("respelt" on the card); plain full names rank well above middle initials; spellings families write rank above
+  invented ones. Test (24 cases, every community): popular names with no ✕ and no initial went from a median of
+  29 to 102 per case, 7 to 23 of the top 30; middle initials in the top 30 from 23 to 6.
 
 - 12-14 Letter boxes: A and H as the first letter stay allowed.
 - 12-09 Name finder: four boxes to leave out names whose 1st or 2nd letter is against the Moolank or Bhagyank.

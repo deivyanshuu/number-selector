@@ -6236,6 +6236,21 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return v;
   }
   // tails for a name with no surname of its own: the ones whose numbers fit best, plus none at all
+  // a stage or pen surname that goes with the first name: Zeba Khan or Zeba Mirza, not Zeba Verma; no Singh or Kumar for a girl
+  const genFitMemo = new Map();
+  function genFit(pool, x) {
+    if (!pool || (FST.for !== "stage" && FST.for !== "pen") || !x) return pool;
+    const key = (x.comm || "") + "|" + (x.g || "") + "|" + pool.length;
+    if (genFitMemo.has(key)) return genFitMemo.get(key);
+    const out = pool.filter((t) => {
+      const q0 = t.toLowerCase().replace(/[^a-z']/g, ""), q = SUR_COMM.get(q0) || (HINDU_SUR.has(q0) ? "h" : "");
+      if (x.g === "F" && /^(Singh|Kumar|Dev|Raj|Veer|Jai|Ved|Neel)$/.test(t)) return false;
+      if (!/[cw]/.test(x.comm || "") && /^(Stone|Rose|Blake|Knight|Wolf|Cole|Grey|Lane|Star|Rain|Sky)$/.test(t)) return false;
+      return !q || !x.comm || cxOwn(x.comm, { comm: q }) > 0 || cxOwn(q, x) > 0;
+    });
+    const res = out.length >= 6 ? out : pool;
+    genFitMemo.set(key, res); return res;
+  }
   function pickTails(fc, pool, k, c, join) {
     const sc = pool.map((t) => { const tc = sumChald(t), h = masterHits(fc + tc, c.mastL, c.exact); return { t, c: tc, j: join, sc: h.lvl * 10 + cpScore(fc + tc) + (h.lvl === 2 && c.mastL.includes(fc + tc) ? 2 : 0) }; });
     sc.sort((a, b) => b.sc - a.sc);
@@ -6513,7 +6528,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // the gender follows the person's own first name (Niharika: girl) until you pick one for that name yourself
   const fFirst = () => ((nameIn.value.trim().split(/\s+/)[0] || "").replace(/[^A-Za-z]/g, "")).toLowerCase();
   // a baby's community follows the family surname (Khan: Muslim names; Iyer: Hindu, Sikh, Jain or Buddhist names) until you pick one for that surname
-  const HINDU_SUR = new Set("sharma verma varma gupta iyer iyengar nair menon pillai reddy rao naidu patel joshi mishra pandey tiwari tripathi trivedi chaturvedi dwivedi dubey shukla srivastava saxena mathur kulkarni deshpande deshmukh patil jadhav pawar chatterjee banerjee mukherjee bhattacharya chakraborty ghosh bose sen das dutta agarwal aggarwal bansal goel mittal yadav chauhan rathore thakur bhatt bhat desai nayak hegde shetty kamath acharya chaudhary choudhary sinha jha prasad pathak upadhyay bajpai awasthi tyagi rawat negi bisht kapoor khanna malhotra mehra arora chopra bhatia sethi tandon ahuja singh".split(" "));
+  const HINDU_SUR = new Set("sharma verma varma gupta iyer iyengar nair menon pillai reddy rao naidu patel joshi mishra pandey tiwari tripathi trivedi chaturvedi dwivedi dubey shukla srivastava saxena mathur kulkarni deshpande deshmukh patil jadhav pawar chatterjee banerjee mukherjee bhattacharya chakraborty ghosh bose sen das dutta agarwal aggarwal bansal goel mittal yadav chauhan rathore thakur bhatt bhat desai nayak hegde shetty kamath acharya chaudhary choudhary sinha jha prasad pathak upadhyay bajpai awasthi tyagi rawat negi bisht kapoor khanna malhotra mehra arora chopra bhatia sethi tandon ahuja singh dutt kohli bajaj grover nanda oberoi puri seth suri vohra walia anand raina kaul dhar rai".split(" "));
   const fSurWord = () => { const l = listOf($("fSur").value); const w = l.length ? l[0] : (nameIn.value.trim().split(/\s+/).length > 1 ? nameIn.value.trim().split(/\s+/).pop() : ""); return (w || "").toLowerCase().replace(/[^a-z']/g, ""); };
   function fCommAuto() {
     if (FST.for !== "baby") return;
@@ -7414,7 +7429,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         if (it.cands && !it.sp) { it.sp = rankHandles(it.cands, it.how, c, it.pool, it.pq); if (!it.sp.length) continue; }
         const own = it.sp.slice(0, it.kind === "creator" ? 12 : 8);
         const adj = c.adjust && !it.noAdj ? adjustments(own, it, it.kind === "brand" ? 4 : 8).filter((s) => !c.starts.length || c.starts.includes(s[0].toUpperCase())) : [];
-        const gp = it.pool || (it.kind !== "brand" ? c.genPool : null), gj = it.pool ? it.join : c.genJoin;
+        const gp = it.pool || (it.kind !== "brand" ? genFit(c.genPool, it.x) : null), gj = it.pool ? it.join : c.genJoin;
         const tl = it.kind === "brand" ? it.rests.map((t) => ({ t, c: sumChald(t) })) : tails;
         const tlOf = (s) => it.how && it.how.get(s) === "real" ? [{ t: "", c: 0, whole: true }]
           : gp ? pickTails(sumChald(s), gp, 6, c, gj).filter((t) => !t.t || !s.toLowerCase().includes(t.t.toLowerCase()))

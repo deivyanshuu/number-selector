@@ -8029,6 +8029,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     take(low);
     const orig = all[0];
     let front = [orig];
+    // spellings families already write for this name (Mohammed: Mohammad, Muhammad, Mohamed), which the letter rules can't reach
+    const fam = new Set();
+    (FD.dir || []).forEach((x) => { if (x.sp.some((q) => q.toLowerCase() === low) && (!k.g || !x.g || x.g === k.g)) x.sp.forEach((q) => fam.add(q.toLowerCase())); });
+    [...fam].filter((t) => t !== low && /^[a-z]+$/.test(t) && (o.first || t[0] === low[0]) && cxSayable(t)).slice(0, 12).forEach((t) => {
+      seen.set(t, { edits: [{ lab: "a spelling families use", tier: 1 }], cost: 1 }); take(t); front.push(all[all.length - 1]);
+    });
     for (let d = 1; d <= o.depth; d++) {
       const lvl = cxSpread(front, k, o, seen).slice(0, 3000);
       const start = all.length;
@@ -8452,15 +8458,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const best = top[0] || orig;
     const tgt = cxTargetText(k);
     const mb = "Moolank " + k.base.M + " · Bhagyank " + k.base.B + (tgt ? " · target " + tgt : k.mastF.length ? " · masters " + k.mastF.join(", ") : " · no master numbers entered");
-    info.textContent = mb + " · " + (k.keepF ? k.word + " kept as typed, " + (got.all.length + 1).toLocaleString() + " full names checked" : (got.all.length + 1).toLocaleString() + " spellings of " + k.word + " checked") + (k.tails.length > 1 ? " with " + k.tails.length + " middle name and surname options" : k.rest ? ", each with " + k.rest : "") + ".";
+    info.textContent = mb + " · " + (k.keepF ? k.word + " kept as typed, " + (got.all.length + 1).toLocaleString() + " full names checked" : (got.all.length + 1).toLocaleString() + (got.all.length ? " spellings of " : " spelling of ") + k.word + " checked") + (k.tails.length > 1 ? " with " + k.tails.length + " middle name and surname options" : k.rest ? ", each with " + k.rest : "") + ".";
     cxState = { k, cards: new Map() };
     cxHead(out, "As it is spelt now", null);
     const reached = got.all.filter((v) => v.reach).length;
     out.appendChild(cxCard(orig, k, orig, { orig: true, tags: [orig.bad + " ✕ and " + orig.warn + " ! from your notes"] }));
     if (top.length) {
-      cxHead(out, k.keepF ? (k.hasT ? "On the target" : "Better full names") : k.hasT ? "Same sound, on the target" : "Same sound, better spelling",
+      cxHead(out, k.keepF ? (k.hasT ? "On the target" : "Better full names") : k.hasT ? "Same sound, on the target" : "Same sound, better spelling" + (top.some((v) => v.low === orig.low) ? " or a middle name" : ""),
         k.hasT ? top.length + " of the " + better.length.toLocaleString() + " spellings " + (k.only ? "that reach " : "that reach or come closest to ") + tgt + ", best first. The changed letters are marked."
-          : top.length + " of the " + better.length.toLocaleString() + " spellings that score higher than " + orig.s + ", best first. The changed letters are marked.");
+          : top.length + " of the " + better.length.toLocaleString() + (better.length === 1 ? " spelling that scores higher than " : " spellings that score higher than ") + orig.s + ", best first. The changed letters are marked.");
       top.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { rank: i + 1, sub: v.low === orig.low ? "first name unchanged" : "said like " + orig.s })));
     }
     if (k.hasT && top.length < 6) {

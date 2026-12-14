@@ -8,7 +8,7 @@ as proposals for you to approve.
 
 **Fixed** = done on the test page. **Proposal** = waits for your yes.
 
-62 points in all: 42 fixed, 20 proposals.
+63 points in all: 43 fixed, 20 proposals.
 
 ## Name finder
 
@@ -37,61 +37,62 @@ as proposals for you to approve.
 
 23. **Fixed.** Pen and stage names ignored the family's community (Niharika Sharma got Zunaira and Nusrat as pen names). They now start from the surname's community, like baby names. Your own community pick still wins.
 24. **Fixed.** A Punjabi surname like Gill showed Hindu names first (Gaurav Narayan Gill). Names of the surname's own community now rank a little higher (Sarabjit Gill first).
+25. **Fixed.** A Jain family got Muslim baby names (Zubair Jain). Jain is now a known surname, so Jain and Hindu names show, Jain names a little higher (Rishabh).
 ## Correction and name ideas
 
-25. **Fixed.** One button now gives a stage name, gamer tag, creator handle, short forms and names hidden in the name (Priyanshu: Anshu, Anshul), and real similar names, all for the chosen gender.
-26. **Fixed.** Mohammed got only one spelling. Correction now also tries the spellings families already write (Muhammad, Mohamed).
-27. **Fixed.** The heading said "better spelling" when the top results kept the first name and added a middle name. The heading now says so, and counts read "1 spelling", not "1 spellings".
-28. **Fixed.** A one-letter name or a name typed in Hindi letters gave a blank result. There is now a clear message, and three-letter pieces are taken only from the start or end of a name.
-29. **Fixed.** Other surnames offered titles as surnames (Bhai, Devi, Begum) and surnames of another faith (Zoya Ali got Prabhakaran). Zoya now gets Rahman, Baig or Siddiqui.
-30. **Fixed.** Jaspreet was respelt Jaspreeth. The "th" ending is a South Indian habit, not a Punjabi one. The th and ph habits now apply only to names Hindu families give.
-31. **Fixed.** Christopher was respelt Christhopher, and Irfan Irphan. Those habits are now skipped for Sikh, Muslim, Christian and Western names, in the first name and the middle name.
-32. **Fixed.** Target 99 was accepted with no warning, though no name of that length can reach it. The result now says a first name of about that length can't reach it.
-33. **Fixed.** A compound the notes don't cover said only "Not in your notes". It now also says what the number adds up to.
-34. **Fixed.** "Real names that sound like it" in name ideas included invented names (Peya and Heya for Zoya) and names from another community (Kaviraaj Dsouza). It now shows only real names from the family's community. The separate Similar names list still shows invented ones, marked as invented, after the real ones.
-35. **Proposal.** Review case Tayappa Reddy marks Ajav and Ayjna as "real name" with no meaning. Changed spellings now say so ("a changed spelling of Tukaram"), but these few are in the name lists. How to improve: call a name real only when many people use it or it has a meaning.
-36. **Proposal.** Other surnames show region data that looks wrong (Saikia, an Assamese surname, "most in UP, MP"). How to improve: re-check the region source before showing it.
-37. **Fixed.** Other surnames included tribal surnames (Lakra, Barla) and odd short ones (Rav, War). These are now left out.
-38. **Proposal.** Stage names miss the methods real artists use: middle name alone, an anagram of the name, the mother's surname, a nickname. How to improve: add these as stage-name ideas.
-39. **Proposal.** Gamer tags ignore platform limits (Xbox 12 letters, PlayStation 16). How to improve: a platform choice that filters by length.
-40. **Fixed.** Correction added North Indian middle names to Tamil and Malayali names (Venkatesa Deep Iyer, Venkathesa Veer Iyer) and middle names that repeat the first name (Harprit Preet Singh). Neither happens now.
-41. **Fixed.** Name ideas gave a Sikh name a South Indian stage surname (Preet Pillai, Harpreet Varma), respellings with three changes (Sraiyaa for Shreya), and Hindu similar names first for Harpreet. A Sikh name now gets a Punjabi surname (Harpreet Khanna), respellings stay close, and Sikh names come first (Harvir, Harpal, Harsimran).
+26. **Fixed.** One button now gives a stage name, gamer tag, creator handle, short forms and names hidden in the name (Priyanshu: Anshu, Anshul), and real similar names, all for the chosen gender.
+27. **Fixed.** Mohammed got only one spelling. Correction now also tries the spellings families already write (Muhammad, Mohamed).
+28. **Fixed.** The heading said "better spelling" when the top results kept the first name and added a middle name. The heading now says so, and counts read "1 spelling", not "1 spellings".
+29. **Fixed.** A one-letter name or a name typed in Hindi letters gave a blank result. There is now a clear message, and three-letter pieces are taken only from the start or end of a name.
+30. **Fixed.** Other surnames offered titles as surnames (Bhai, Devi, Begum) and surnames of another faith (Zoya Ali got Prabhakaran). Zoya now gets Rahman, Baig or Siddiqui.
+31. **Fixed.** Jaspreet was respelt Jaspreeth. The "th" ending is a South Indian habit, not a Punjabi one. The th and ph habits now apply only to names Hindu families give.
+32. **Fixed.** Christopher was respelt Christhopher, and Irfan Irphan. Those habits are now skipped for Sikh, Muslim, Christian and Western names, in the first name and the middle name.
+33. **Fixed.** Target 99 was accepted with no warning, though no name of that length can reach it. The result now says a first name of about that length can't reach it.
+34. **Fixed.** A compound the notes don't cover said only "Not in your notes". It now also says what the number adds up to.
+35. **Fixed.** "Real names that sound like it" in name ideas included invented names (Peya and Heya for Zoya) and names from another community (Kaviraaj Dsouza). It now shows only real names from the family's community. The separate Similar names list still shows invented ones, marked as invented, after the real ones.
+36. **Proposal.** Review case Tayappa Reddy marks Ajav and Ayjna as "real name" with no meaning. Changed spellings now say so ("a changed spelling of Tukaram"), but these few are in the name lists. How to improve: call a name real only when many people use it or it has a meaning.
+37. **Proposal.** Other surnames show region data that looks wrong (Saikia, an Assamese surname, "most in UP, MP"). How to improve: re-check the region source before showing it.
+38. **Fixed.** Other surnames included tribal surnames (Lakra, Barla) and odd short ones (Rav, War). These are now left out.
+39. **Proposal.** Stage names miss the methods real artists use: middle name alone, an anagram of the name, the mother's surname, a nickname. How to improve: add these as stage-name ideas.
+40. **Proposal.** Gamer tags ignore platform limits (Xbox 12 letters, PlayStation 16). How to improve: a platform choice that filters by length.
+41. **Fixed.** Correction added North Indian middle names to Tamil and Malayali names (Venkatesa Deep Iyer, Venkathesa Veer Iyer) and middle names that repeat the first name (Harprit Preet Singh). Neither happens now.
+42. **Fixed.** Name ideas gave a Sikh name a South Indian stage surname (Preet Pillai, Harpreet Varma), respellings with three changes (Sraiyaa for Shreya), and Hindu similar names first for Harpreet. A Sikh name now gets a Punjabi surname (Harpreet Khanna), respellings stay close, and Sikh names come first (Harvir, Harpal, Harsimran).
 
 ## Compare and review
 
-42. **Fixed.** "nih@rika" was silently changed to Nihrika. The result now says symbols were left out, and for which name.
-43. **Fixed.** A "name" of 60 A's scored 100 out of 100 with three ticks. Text that doesn't look like a name is now left out, and the result says so.
-44. **Fixed.** A target of "abc" was silently ignored. The result now says it was left out and why.
-45. **Proposal.** The sound score adds up per letter, so long names win (up to +87). How to improve: average it per letter so names of different length compare fairly.
-46. **Fixed.** An empty date in compare quietly used the person card's date. The result now says which date it used.
+43. **Fixed.** "nih@rika" was silently changed to Nihrika. The result now says symbols were left out, and for which name.
+44. **Fixed.** A "name" of 60 A's scored 100 out of 100 with three ticks. Text that doesn't look like a name is now left out, and the result says so.
+45. **Fixed.** A target of "abc" was silently ignored. The result now says it was left out and why.
+46. **Proposal.** The sound score adds up per letter, so long names win (up to +87). How to improve: average it per letter so names of different length compare fairly.
+47. **Fixed.** An empty date in compare quietly used the person card's date. The result now says which date it used.
 
 ## Reading tabs
 
-47. **Proposal.** Dasha uses Pythagorean letter values (A, J, S = 1) while every compound in the app is Chaldean, and it does not say so. How to improve: check this against your notes, then label it or switch it to Chaldean.
-48. **Proposal.** Dasha and the Life reading give health predictions ("possibility of surgery"). How to improve: soften or remove health lines, since a client may take them as medical advice.
-49. **Fixed.** Kundali's heading "Raj Yoga (first level)" followed by "no Raj Yoga" read as a contradiction. It is now "Raj Yoga check (first level)".
-50. **Proposal.** The Kundali page is dense. How to improve: one summary line first, details folded below.
-51. **Proposal.** First letters, Sounds and Checks repeat the same first-letter checks. How to improve: keep them in one place.
-52. **Proposal.** There are 14 tabs. How to improve: group them into four (Person, Find a name, Fix a name, Notes).
+48. **Proposal.** Dasha uses Pythagorean letter values (A, J, S = 1) while every compound in the app is Chaldean, and it does not say so. How to improve: check this against your notes, then label it or switch it to Chaldean.
+49. **Proposal.** Dasha and the Life reading give health predictions ("possibility of surgery"). How to improve: soften or remove health lines, since a client may take them as medical advice.
+50. **Fixed.** Kundali's heading "Raj Yoga (first level)" followed by "no Raj Yoga" read as a contradiction. It is now "Raj Yoga check (first level)".
+51. **Proposal.** The Kundali page is dense. How to improve: one summary line first, details folded below.
+52. **Proposal.** First letters, Sounds and Checks repeat the same first-letter checks. How to improve: keep them in one place.
+53. **Proposal.** There are 14 tabs. How to improve: group them into four (Person, Find a name, Fix a name, Notes).
 
 ## Notes
 
-53. **Fixed.** Notes search missed spellings (Mulank and Moolank, Rajyoga and Raj Yog, Kundli and Kundali). They now match.
-54. **Fixed.** Searching in Hindi (गुरु) found nothing. Common Hindi words (गुरु, शनि, मूलांक, दशा, कुंडली, राज योग, the planets, marriage, money, health) now find the English notes.
+54. **Fixed.** Notes search missed spellings (Mulank and Moolank, Rajyoga and Raj Yog, Kundli and Kundali). They now match.
+55. **Fixed.** Searching in Hindi (गुरु) found nothing. Common Hindi words (गुरु, शनि, मूलांक, दशा, कुंडली, राज योग, the planets, marriage, money, health) now find the English notes.
 
 ## Person card and saved people
 
-55. **Fixed.** A date typed as eight digits (02122000) was refused. It is now accepted.
-56. **Fixed.** Removing a saved person could not be undone. There is now an Undo.
-57. **Fixed.** A birth year of 1890 was accepted (age 136) with no warning. The person card now says the person would be over 110 and to check the year. Future dates were already refused.
-58. **Proposal.** Saved people live only in this browser and are lost if its data is cleared. How to improve: export and import a file.
-59. **Proposal.** There is no printable client report. How to improve: a one-page report with the name, numbers and chosen name.
+56. **Fixed.** A date typed as eight digits (02122000) was refused. It is now accepted.
+57. **Fixed.** Removing a saved person could not be undone. There is now an Undo.
+58. **Fixed.** A birth year of 1890 was accepted (age 136) with no warning. The person card now says the person would be over 110 and to check the year. Future dates were already refused.
+59. **Proposal.** Saved people live only in this browser and are lost if its data is cleared. How to improve: export and import a file.
+60. **Proposal.** There is no printable client report. How to improve: a one-page report with the name, numbers and chosen name.
 
 ## Site, data and look
 
-60. **Fixed.** Typos: "Piyanshu" in three places and "1 sections match".
-61. **Proposal.** The GitHub site's front page (index.html) is an older, unrelated "Number selector", not the studio. How to improve: make the studio the front page (this touches main, so it waits for your yes).
-62. **Proposal.** The data is 48 MB, slow on a phone, and the app has no Hindi option or privacy line. How to improve: load data in parts, add a Hindi switch for labels and readings, and one line saying nothing leaves the device. I could not take phone screenshots here, so a check on a real phone is still needed.
+61. **Fixed.** Typos: "Piyanshu" in three places and "1 sections match".
+62. **Proposal.** The GitHub site's front page (index.html) is an older, unrelated "Number selector", not the studio. How to improve: make the studio the front page (this touches main, so it waits for your yes).
+63. **Proposal.** The data is 48 MB, slow on a phone, and the app has no Hindi option or privacy line. How to improve: load data in parts, add a Hindi switch for labels and readings, and one line saying nothing leaves the device. I could not take phone screenshots here, so a check on a real phone is still needed.
 
 ## Similar sites and what they do better
 
@@ -99,11 +100,11 @@ I looked at these without signing up for anything.
 
 - **KundliGPT name numerology** (kundligpt.com): a Hindi switch, a clear "harmony" verdict between name and date, and a line saying no data is stored. Worth copying: the Hindi switch and the privacy line.
 - **DivineAPI name correction** (divineapi.com): gives an alignment percentage, says plainly when a name is "already aligned", and lists suggested names in English and Hindi. Worth copying: a one-line verdict at the top ("your name already suits your date").
-- **AstroTalk name numerology** (astrotalk.com): lets you pick Chaldean, Pythagorean or other systems, and adds lucky colour, days and mantras. Worth copying: naming the system used (see point 47).
+- **AstroTalk name numerology** (astrotalk.com): lets you pick Chaldean, Pythagorean or other systems, and adds lucky colour, days and mantras. Worth copying: naming the system used (see point 48).
 - **MomJunction numerology** (momjunction.com): splits results into life path, destiny, soul and personality numbers in plain cards. Simpler to read than our Kundali page.
 - **Find Your Fate** (findyourfate.com): paid; asks for gender, birth time and place. Shows that asking gender up front is normal.
 - **Astro Arun Pandit** (astroarunpandit.com): asks for gender before name suggestions too.
-- **Gamertag.net** (tried with "Niharika"): puts the name between random words (NiharikaValkyrie, KeyNiharika), filters by platform length (Xbox, PlayStation), gender and name origin, gives "the X" titles, and has a username availability check. Worth copying: platform length filter and name-plus-word handles (points 17 and 39). Ours already does better on meaning and numbers.
-- **MasterClass on stage names** (masterclass.com): the usual ways artists pick a stage name: middle name alone, an anagram, a parent's surname, a homage, a nickname (point 38).
+- **Gamertag.net** (tried with "Niharika"): puts the name between random words (NiharikaValkyrie, KeyNiharika), filters by platform length (Xbox, PlayStation), gender and name origin, gives "the X" titles, and has a username availability check. Worth copying: platform length filter and name-plus-word handles (points 17 and 40). Ours already does better on meaning and numbers.
+- **MasterClass on stage names** (masterclass.com): the usual ways artists pick a stage name: middle name alone, an anagram, a parent's surname, a homage, a nickname (point 39).
 
 None of these does what Naam Ank Studio does in one place: respell a name by sound to land on a target compound while checking every rule from your notes. That stays our strength.

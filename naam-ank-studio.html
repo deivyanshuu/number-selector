@@ -8144,7 +8144,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // surnames that tell the community on their own (Zoya Ali gets Fatima or Khatoon as a middle name, not Kumari)
   const SUR_COMM = (() => { const m = new Map(); [["m", "ali khan ahmed ahmad shaikh sheikh qureshi quraishi ansari siddiqui siddiqi syed sayyed hussain husain rahman rehman mirza pathan baig beg khatun khatoon begum rizvi naqvi hashmi farooqui faruqui jafri zaidi abbasi usmani alam ansar haque hoque haq islam uddin akhtar mansuri jabbar malik sayed bukhari chishti kazmi khwaja memon ghori farooqi nadwi rizwi"],
     ["c", "dsouza d'souza souza fernandes fernandez pereira rodrigues rodricks gomes gomez lobo pinto dcosta d'costa costa dsilva d'silva silva varghese kurian dmello d'mello mascarenhas noronha monteiro sequeira coutinho saldanha menezes almeida lewis"],
-    ["s", "kaur gill sandhu sidhu dhillon grewal bajwa brar sekhon randhawa cheema virk aulakh bains chahal"]]
+    ["s", "kaur gill sandhu sidhu dhillon grewal bajwa brar sekhon randhawa cheema virk aulakh bains chahal"],
+    ["j", "jain jaini"]]
     .forEach(([c, t]) => t.split(" ").forEach((x) => m.set(x, c))); return m; })();
   function cxCommOf(word, sur) {
     const sc = sur && SUR_COMM.get(sur.toLowerCase().replace(/[^a-z']/g, ""));

@@ -7547,6 +7547,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     let i = 0;
     prog.hidden = false; prog.firstElementChild.style.width = "0";
     info.textContent = "Checking " + items.length.toLocaleString() + " names…";
+    const tStart = performance.now();
     (function step() {
       if (run !== fRun) return;
       const t0 = performance.now();
@@ -7644,7 +7645,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
       }
       prog.firstElementChild.style.width = (items.length ? Math.round(i / items.length * 100) : 100) + "%";
+      // a long search shows the best found so far after a second and a half, then the full list when it ends
+      if (i < items.length && !c.early && res.length >= 10 && performance.now() - tStart > 1500 && !c.forced) {
+        c.early = true; fRes = res.slice(); fSort(); out.textContent = ""; fShown = 0; fMoreRender();
+        info.textContent = "The best " + res.length + " so far; still checking " + (items.length - i).toLocaleString() + " more…";
+      }
       if (i < items.length) { setTimeout(step, 0); return; }
+      if (c.early) { out.textContent = ""; fShown = 0; }
       prog.hidden = true;
       // one card per spelling: when a respelt name lands on a spelling that is also shown as a name of its own
       // (Gangadhara respelt to Gangadara), only the better-placed card stays

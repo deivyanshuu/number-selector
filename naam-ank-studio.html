@@ -7537,11 +7537,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         const negPen = NEG_MEAN.test(it.mean || (x0 && x0.mean) || "") ? 40 : 0;
         // a gamer tag is short and easy to say: long dictionary words nobody is called (Meghavasas, Devalokapala) come later
         // the surname's own community first (Gill: Sarabjit before Gaurav), when the community came from the surname
-        if (c.prim === undefined) { const s0 = fSurWord(); c.prim = s0 && FST.cAuto === s0 ? SUR_COMM.get(s0) || "" : ""; }
+        if (c.prim === undefined) { const s0 = fSurWord(); c.prim = s0 && FST.cAuto === s0 ? SUR_COMM.get(s0) || (HINDU_SUR.has(s0) ? "h" : "") : ""; }
         const primB = it.kind === "name" && c.prim && x0 && (x0.comm || "").includes(c.prim) ? 3 : 0;
+        // a name the family's community shares with another (Rayhan, Yazan for an Iyer baby) comes after its own names
+        const mixPen = primB && [...(x0.comm || "")].some((q) => "hmsc".includes(q) && !c.prim.includes(q)) ? 2.5 : 0;
         const tagPen = FST.for !== "gamer" || it.kind !== "name" ? 0 : (best.s.length > 9 ? 5 : best.s.length > 7 ? 2 : 0) + (x0 && !inUse ? 6 : 0);
         const fit = 0.8 * best.best.score - 7 * best.best.init + (best.adj ? (best.att ? -1 : best.fix ? -3 : -4) : 0) + (longEnd && !best.att ? -5 : 0)
-          - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen - sndPen - newPen - negPen - tagPen + primB
+          - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen - sndPen - newPen - negPen - tagPen + primB - mixPen
           // the person's own name first when it passes (most real accounts, and a quarter of stage and pen names, keep it)
           + pqOf(best) - (it.how && madeUp(best.s, it.how.get(best.s)) ? 8 : 0) + (x0 && (x0.own || c.ownName && x0.sp && x0.sp[0].toLowerCase() === c.ownName) || /^creator\|me\|/.test(it.key) ? 4 : 0);
         if (it.kind !== "name" && TM_WORD.test(best.s)) continue;
@@ -8201,12 +8203,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // Harsh is also on a Western list; for an Indian family it stays an Indian name (Zohar and Carles only fill the list)
     return ind || c0;
   }
-  // the other words of a full name can tell the gender when the first name is used by both (Gurpreet Kaur, Kiran Kumar)
   // names used by both girls and boys; the lists add Harpreet, Navneet and the like from their own entries
   const UNISEX = ("harsimran simranjit simranjeet kausar kaushar kiran jyoti amandeep sukhpreet prabhjot navjot jaspal kamaljeet "
     + "alex jordan taylor riley morgan casey jamie avery quinn cameron rowan charlie sam drew parker reese sage hayden skyler finley emerson dakota peyton").split(" ");
   const isUni = (x) => !!(FD.uni && x && x.sp && FD.uni.has(x.sp[0].toLowerCase()));
   const gLab = (x) => isUni(x) ? "Boy or girl" : x.g === "M" ? "Boy" : "Girl";
+  // the other words of a full name can tell the gender when the first name is used by both (Gurpreet Kaur, Kiran Kumar)
   const G_WORD = { kaur: "F", devi: "F", kumari: "F", begum: "F", khatoon: "F", khatun: "F", bai: "F", ben: "F", bibi: "F", rani: "F", kumar: "M", singh: "M", bhai: "M", prasad: "M", lal: "M" };
   function genderHint(full) {
     const ws = String(full || "").toLowerCase().split(/\s+/).slice(1).map((t) => t.replace(/[^a-z]/g, ""));
@@ -8642,7 +8644,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const why = !auto ? "" : k.hasT && !best.reach ? "No spelling of " + orig.s + " reaches " + tgt + ". " : "Spelling changes alone leave " + (best.bad ? best.bad + " ✕" : best.warn + " !") + " in the best spelling, " + best.s + ". ";
     cxHead(out, "Similar names", why + got.res.length + " names that share a run of sounds with " + orig.s + (k.only ? " and reach " + tgt : k.hasT ? ", those on " + tgt + " first" : " and score higher") + (o2.g ? " (" + (o2.g === "M" ? "boys'" : "girls'") + " names)" : "") + ", from " + got.n.toLocaleString() + " looked at.");
     if (!got.res.length) { out.appendChild(el("p", "note", k.only ? "None of them reaches " + tgt + ". Untick “Only show … reach the target” to see the closest." : "None of them scores higher than " + orig.s + ".")); return; }
-    got.res.forEach((c, i) => {
+    // the family's own community first; names other communities use come after a line that says so
+    const ownC = (c) => !o2.comm || !c.x || !c.x.comm || [...c.x.comm].some((q) => o2.comm.includes(q));
+    const mine = got.res.filter(ownC), others = got.res.filter((c) => !ownC(c));
+    mine.concat(others).forEach((c, i) => {
+      if (i === mine.length && mine.length) out.appendChild(el("p", "note", "Names other communities use:"));
       const x = c.x, tags = [];
       tags.push("keeps “" + c.part + "” from " + orig.s);
       if (x) {

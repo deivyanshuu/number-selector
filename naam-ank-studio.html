@@ -574,6 +574,7 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="field"><span class="lab">&nbsp;</span><button class="btn primary" id="saveName" type="button">Save person</button></div>
     </div>
     <p class="perr" id="dobErr" hidden></p>
+    <p class="perr" id="nameErr" hidden></p>
     <p class="note" id="saveNameMsg">People save automatically when you finish typing (Enter or click away).</p>
     <div class="keys" id="keys" aria-label="Key numbers acting in this person's life"></div>
     <div class="kfront" id="kFront">
@@ -5662,6 +5663,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // ======================= person inputs, age box =======================
   function renderAgeBox() {
     $("dobErr").hidden = !P.dobErr; $("dobErr").textContent = P.dobErr;
+    { const nv = nameIn.value, ne = /[^\x00-\x7F]/.test(nv) && !/[A-Za-z]{2}/.test(nv) ? "Type the name in English letters (Priya, not प्रिया): the numbers come from the English spelling." : /\d/.test(nv) ? "The digits in the name count at their face value (a gamer tag like W0W0). For a person's name, type letters only." : "";
+      $("nameErr").hidden = !ne; $("nameErr").textContent = ne; }
     if (P.dob) { $("ageBox").hidden = false; $("ageIn").hidden = true; $("ageLab").textContent = "Age today"; $("ageBox").textContent = P.ageObj.y + "y " + P.ageObj.m + "m"; }
     else { $("ageBox").hidden = true; $("ageIn").hidden = false; $("ageLab").textContent = "Age (no DOB): yrs, mths"; }
   }
@@ -7905,7 +7908,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (!P.k) return { err: P.dobErr ? "Date of birth: " + P.dobErr : "Enter the date of birth (DD-MM-YYYY) in the person card at the top." };
     const toks = nameIn.value.trim().split(/\s+/).filter((t) => /[A-Za-z]/.test(t));
     const word = toks.length ? toks[0].replace(/[^A-Za-z]/g, "") : "";
-    if (word.length < 2) return { err: "Type the name in the person card at the top." };
+    if (word.length < 2) return { err: !nameIn.value.trim() ? "Type the name in the person card at the top." : /[^\x00-\x7F]/.test(nameIn.value) && !/[A-Za-z]{2}/.test(nameIn.value) ? "Type the name in English letters (Priya, not प्रिया): the numbers come from the English spelling." : "Type a first name of two or more letters." };
     const rest = toks.slice(1).join(" "), sur = toks.length > 1 ? toks[toks.length - 1] : "";
     const tF = parseMasters($("cxTF").value), tL = parseMasters($("cxTL").value), hasT = tF.length + tL.length > 0;
     // the name as typed, then each possible middle name (and its same-sound respellings) before the surname
@@ -8035,7 +8038,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // spellings families already write for this name (Mohammed: Mohammad, Muhammad, Mohamed), which the letter rules can't reach
     const fam = new Set();
     (FD.dir || []).forEach((x) => { if (x.sp.some((q) => q.toLowerCase() === low) && (!k.g || !x.g || x.g === k.g)) x.sp.forEach((q) => fam.add(q.toLowerCase())); });
-    [...fam].filter((t) => t !== low && /^[a-z]+$/.test(t) && (o.first || t[0] === low[0]) && cxSayable(t)).slice(0, 12).forEach((t) => {
+    const cons = (w) => w.replace(/x/g, "ks").replace(/ph/g, "f").replace(/q/g, "k").replace(/w/g, "v").replace(/c(?!h)/g, "k").replace(/[aeiouyh]/g, "").replace(/(.)\1+/g, "$1");
+    [...fam].filter((t) => t !== low && /^[a-z]+$/.test(t) && (o.first || t[0] === low[0]) && cons(t) === cons(low) && cxSayable(t)).slice(0, 12).forEach((t) => {
       seen.set(t, { edits: [{ lab: "a spelling families use", tier: 1 }], cost: 1 }); take(t); front.push(all[all.length - 1]);
     });
     for (let d = 1; d <= o.depth; d++) {
@@ -8601,7 +8605,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   async function cxIdeas() {
     const now = cxCtx();
     if (now.err) { $("cxInfo").textContent = now.err; return; }
-    if (!cxState || !cxState.sig || cxState.sig !== cxSig()) { await cxRun(false); if (!cxState || !cxState.sig) return; }
+    const noName = () => { const o0 = $("cxIdeaOut"); o0.textContent = ""; o0.appendChild(el("p", "note", "Type a first name of two or more English letters in the person card, then press the button again.")); };
+    if (!cxState || !cxState.sig || cxState.sig !== cxSig()) { await cxRun(false); if (!cxState || !cxState.sig) { noName(); return; } }
+    if (!cxState.orig || !/^[a-z]{2,}$/i.test(cxState.k.word || "")) { noName(); return; }
     const run = cxRunN, out = $("cxIdeaOut"), prog = $("cxProg");
     const { k: k0, o, orig } = cxState;
     out.textContent = "";
@@ -8620,7 +8626,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     FD.dir.forEach((x) => {
       if (!gOk(x) || !((x.use || 0) >= 50 || x.cur) || !/[PS]/.test(effCats(x))) return;
       // a three-letter piece counts only when it is a well-known name (Ira, Avi), and never an English word (Any, Hit, Iran)
-      x.sp.forEach((s) => { const q = s.toLowerCase(); if (IDEA_NOT.has(q) || (q.length === 3 && !(x.cur && (x.use || 0) >= 1000))) return; if (q.length >= 3 && q.length < low.length && low.includes(q) && !seenB.has(q) && /^[a-z]+$/.test(q)) { seenB.add(q); inside.push({ b: cap(q), how: "a name inside " + orig.s, x }); } });
+      x.sp.forEach((s) => { const q = s.toLowerCase(); if (IDEA_NOT.has(q) || (q.length === 3 && !(x.cur && (x.use || 0) >= 1000 && (low.startsWith(q) || low.endsWith(q))))) return; if (q.length >= 3 && q.length < low.length && low.includes(q) && !seenB.has(q) && /^[a-z]+$/.test(q)) { seenB.add(q); inside.push({ b: cap(q), how: "a name inside " + orig.s, x }); } });
     });
     inside.sort((a, b) => b.b.length - a.b.length || (b.x.use || 0) - (a.x.use || 0)).slice(0, 5).forEach((q) => bases.push(q));
     const two = (low.match(/^[^aeiou]*[aeiou]+[^aeiou]*[aeiou]+/) || [""])[0];

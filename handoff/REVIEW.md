@@ -8,7 +8,7 @@ as proposals for you to approve.
 
 **Fixed** = done on the test page. **Proposal** = waits for your yes.
 
-60 points in all: 36 fixed, 24 proposals.
+60 points in all: 40 fixed, 20 proposals.
 
 ## Name finder
 
@@ -22,14 +22,14 @@ as proposals for you to approve.
 8. **Fixed.** Small spelling changes could leave an ending nobody can say (Yajwa became Yajw). Those are dropped.
 9. **Fixed.** A spelling that turns Ch into C (Caran for Charan) ranked high. It now ranks well below the real name.
 10. **Fixed.** Parsi baby, master 41: invented names (Gizarang, Yizush, Jizush) outranked the one real Parsi name that fits (Kaikhushru). Real names now always come before invented ones. Still worth adding: a line that says how few real names fit and which master numbers give more.
-11. **Proposal.** Gamer mode still offers obscure dictionary words nobody would use as a tag (Anjiga, "name of a demon"; Upayam, "a ladle"; Anuplal). How to improve: a short hand-picked list of gamer words (strong, cool, easy to say) and only those.
-12. **Proposal.** Yamaraja (god of death) is offered as a girl's gamer tag. How to improve: mark gender on gamer words too.
+11. **Fixed.** Gamer mode offered dictionary words nobody would use as a tag (Anjiga, "name of a demon"; Upayam, "a ladle"; Anuplal, "from anupa + lala"). Those are now left out. Still worth doing: a short hand-picked list of strong, easy gamer words.
+12. **Fixed.** Yamaraja (god of death) was offered as a girl's gamer tag, and Hira, marked as a boy's name, too. Girls no longer get Raja, King, God or Lord words, and the base name must be of the chosen gender.
 13. **Fixed.** Brand and handle names could include trademarks (Twitchz9, Jira Bazaar). Handles and brands with big brand names (Twitch, YouTube, Jira, Netflix and others) are now left out.
 14. **Fixed.** Brand respellings could look like typos (Heritaage). A doubled vowel added inside a brand word is now left out.
 15. **Fixed.** Pen mode used a community name as a surname (Devika Banjara). Community and tribe names are now left out of stage, pen and other surnames.
 16. **Proposal.** Pen mode labels Uma "of Umme", but Umme is a different name. How to improve: link only spellings of the same name.
 17. **Proposal.** Creator mode shows only one handle made from the person's own name. How to improve: always show three name-based handles first (name plus a niche word), the way most real channels are named.
-18. **Proposal.** A surname that is not on the list (Mehrotra) gets no community filter and the search takes 39 seconds. How to improve: guess from the surname's ending (Mehrotra, Malhotra: Punjabi Hindu) or ask with one choice.
+18. **Fixed.** A surname that was not on the list (Mehrotra) got no community filter, and the search took 39 seconds. Mehrotra, Bhalla, Chawla, Khurana, Gulati, Batra, Sachdeva and other Punjabi surnames are now known. Still worth doing: guess from a surname's ending for the rest.
 19. **Proposal.** The baby finder takes 12 to 39 seconds on some searches. How to improve: show the first names as soon as they are found, and work out name totals ahead of time.
 20. **Proposal.** Iyer babies still see Rayhan and Yazan (names both Hindu and Muslim families use). How to improve: rank names mainly used by the surname's community first.
 21. **Proposal.** The finder has about 28 inputs on one screen. How to improve: keep date, gender, surname and "for" on top, and put the rest under "More options".
@@ -61,7 +61,7 @@ as proposals for you to approve.
 41. **Fixed.** A "name" of 60 A's scored 100 out of 100 with three ticks. Text that doesn't look like a name is now left out, and the result says so.
 42. **Fixed.** A target of "abc" was silently ignored. The result now says it was left out and why.
 43. **Proposal.** The sound score adds up per letter, so long names win (up to +87). How to improve: average it per letter so names of different length compare fairly.
-44. **Proposal.** An empty date in compare quietly uses the person card's date. How to improve: show which date was used in the result.
+44. **Fixed.** An empty date in compare quietly used the person card's date. The result now says which date it used.
 
 ## Reading tabs
 

@@ -6543,7 +6543,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // the gender follows the person's own first name (Niharika: girl) until you pick one for that name yourself
   const fFirst = () => ((nameIn.value.trim().split(/\s+/)[0] || "").replace(/[^A-Za-z]/g, "")).toLowerCase();
   // a baby's community follows the family surname (Khan: Muslim names; Iyer: Hindu, Sikh, Jain or Buddhist names) until you pick one for that surname
-  const HINDU_SUR = new Set("sharma verma varma gupta iyer iyengar nair menon pillai reddy rao naidu patel joshi mishra pandey tiwari tripathi trivedi chaturvedi dwivedi dubey shukla srivastava saxena mathur kulkarni deshpande deshmukh patil jadhav pawar chatterjee banerjee mukherjee bhattacharya chakraborty ghosh bose sen das dutta agarwal aggarwal bansal goel mittal yadav chauhan rathore thakur bhatt bhat desai nayak hegde shetty kamath acharya chaudhary choudhary sinha jha prasad pathak upadhyay bajpai awasthi tyagi rawat negi bisht kapoor khanna malhotra mehra arora chopra bhatia sethi tandon ahuja singh dutt kohli bajaj grover nanda oberoi puri seth suri vohra walia anand raina kaul dhar rai".split(" "));
+  const HINDU_SUR = new Set("mehrotra bhalla chawla khurana talwar dhawan gulati batra narang sachdeva wadhwa luthra sabharwal sharma verma varma gupta iyer iyengar nair menon pillai reddy rao naidu patel joshi mishra pandey tiwari tripathi trivedi chaturvedi dwivedi dubey shukla srivastava saxena mathur kulkarni deshpande deshmukh patil jadhav pawar chatterjee banerjee mukherjee bhattacharya chakraborty ghosh bose sen das dutta agarwal aggarwal bansal goel mittal yadav chauhan rathore thakur bhatt bhat desai nayak hegde shetty kamath acharya chaudhary choudhary sinha jha prasad pathak upadhyay bajpai awasthi tyagi rawat negi bisht kapoor khanna malhotra mehra arora chopra bhatia sethi tandon ahuja singh dutt kohli bajaj grover nanda oberoi puri seth suri vohra walia anand raina kaul dhar rai".split(" "));
   const fSurWord = () => { const l = listOf($("fSur").value); const w = l.length ? l[0] : (nameIn.value.trim().split(/\s+/).length > 1 ? nameIn.value.trim().split(/\s+/).pop() : ""); return (w || "").toLowerCase().replace(/[^a-z']/g, ""); };
   function fCommAuto() {
     // babies, and stage or pen names, start from the family's community (a pen name for Niharika Sharma is not Zunaira)
@@ -7515,6 +7515,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
           // the person's own name first when it passes (most real accounts, and a quarter of stage and pen names, keep it)
           + pqOf(best) - (it.how && madeUp(best.s, it.how.get(best.s)) ? 8 : 0) + (x0 && (x0.own || c.ownName && x0.sp && x0.sp[0].toLowerCase() === c.ownName) || /^creator\|me\|/.test(it.key) ? 4 : 0);
         if (it.kind !== "name" && TM_WORD.test(best.s)) continue;
+        // gamer tags: a word people know, not a dictionary entry (Upayam "a ladle", Anjiga "name of a demon", "from megha + vasas"),
+        // the base name of the chosen gender (no Hira marked as a boy's name for a girl), no Raja or God words for a girl (Yamaraja)
+        if (FST.for === "gamer" && it.kind === "name" && x0) {
+          if (/^from |‘|a sort of|ladle|brother of|door-?keeper|troop|demon|d[aā]nava|asura|r[aā]k[sṣ]asa/i.test(x0.mean || "") || !inUse && /name of|son of|daughter of/i.test(x0.mean || "")) continue;
+          if (FST.gender && x0.g && x0.g !== FST.gender) continue;
+        }
+        if (FST.for === "gamer" && FST.gender === "F" && /raja?$|raja[A-Z]|king|god|lord|boss/i.test(best.s)) continue;
         // a brand word with a doubled vowel added inside it reads as a typo (Heritaage); at the very end it can pass
         if (it.kind === "brand" && best.adj && /([aeiou])\1./i.test(best.s) && !/([aeiou])\1./i.test(it.sp ? it.sp[0] : "")) continue;
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
@@ -9058,7 +9065,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const sym = names.filter((x) => /[^A-Za-z .'\-]/.test(x));
     const k = { base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF, mastL: tL, exact: true, showFlags: true, needFirst: false, needOn: () => true, repeatOk: () => true,
       age: P.ageObj ? P.ageObj.age : null, tails: [], tF, tL, hasT: tF.length + tL.length > 0, memo: new Map() };
-    $("cmpInfo").textContent = "Moolank " + P.M + " · Bhagyank " + P.B + " · age " + fmtAge(P.ageObj.age) + (tF.length || tL.length ? " · targets: first " + (tF.join("/") || "—") + ", full " + (tL.join("/") || "—") : "") + (badT ? " · a target must be a number from 1 to 99, so it was left out" : "") + (sym.length ? " · only letters count, so symbols and digits in " + sym.join(", ") + " were left out" : "") + (notName.length ? " · " + notName.length + (notName.length > 1 ? " lines don't" : " line doesn't") + " look like a name and " + (notName.length > 1 ? "were" : "was") + " left out" : "") + ". The surname's own sounds don't count in the score, as in the Name finder.";
+    $("cmpInfo").textContent = (!$("cmpDob").value.trim() ? "Date of birth from the person card: " + dobIn.value.trim() + " · " : "") + "Moolank " + P.M + " · Bhagyank " + P.B + " · age " + fmtAge(P.ageObj.age) + (tF.length || tL.length ? " · targets: first " + (tF.join("/") || "—") + ", full " + (tL.join("/") || "—") : "") + (badT ? " · a target must be a number from 1 to 99, so it was left out" : "") + (sym.length ? " · only letters count, so symbols and digits in " + sym.join(", ") + " were left out" : "") + (notName.length ? " · " + notName.length + (notName.length > 1 ? " lines don't" : " line doesn't") + " look like a name and " + (notName.length > 1 ? "were" : "was") + " left out" : "") + ". The surname's own sounds don't count in the score, as in the Name finder.";
     const tb = el("table", "cmpt"), hr = el("tr");
     ["Name", "First name", "Full name", "Start checks", "Combinations", "Sound", "✕", "!", "Dasha now", "Target", "Score /100", "Δ vs first", ""].forEach((h) => hr.appendChild(el("th", "", h)));
     tb.appendChild(hr);

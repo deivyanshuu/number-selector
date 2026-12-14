@@ -566,8 +566,10 @@ details.kbd .kb { font-size: 13.5px; }
     <div>
       <h1>Naam Ank Studio</h1>
       <p class="sub">One file per person: name sounds, number combinations, compounds, name dasha, Ank Kundali and first-letter compatibility, with your own ratings and notes behind them.</p>
+      <p class="note" id="privLine">The names, dates and phone numbers you type are not sent anywhere: they stay in this browser and, on claude.ai, in your own account.</p>
     </div>
     <div class="savebar">
+      <button class="btn" id="langBtn" type="button" lang="hi">हिन्दी</button>
       <div class="status" id="status" data-s="idle"><span class="dot"></span><span id="statusText">Loading…</span></div>
     </div>
   </header>
@@ -5751,6 +5753,38 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     document.body.appendChild(box); pr.focus();
   }
   $("repBtn").addEventListener("click", openReport);
+  // Hindi switch: the labels, buttons and headings only; the readings and notes stay in English, as the course notes are
+  const HI = {
+    "One file per person: name sounds, number combinations, compounds, name dasha, Ank Kundali and first-letter compatibility, with your own ratings and notes behind them.": "हर व्यक्ति की एक फ़ाइल: नाम की ध्वनियाँ, अंकों के संयोजन, कम्पाउंड, नाम दशा, अंक कुंडली और पहले अक्षर का मेल, आपकी अपनी रेटिंग और नोट्स के साथ।",
+    "The names, dates and phone numbers you type are not sent anywhere: they stay in this browser and, on claude.ai, in your own account.": "आप जो नाम, तारीख़ें और फ़ोन नंबर लिखते हैं, वे कहीं नहीं भेजे जाते: वे इसी ब्राउज़र में रहते हैं, और claude.ai पर आपके अपने खाते में।",
+    "Name": "नाम", "Date of birth (DD-MM-YYYY)": "जन्म तिथि (DD-MM-YYYY)", "Phone number": "फ़ोन नंबर", "Age today": "आज की उम्र", "Master numbers": "मास्टर अंक",
+    "Save person": "व्यक्ति सहेजें", "Report": "रिपोर्ट", "Person": "व्यक्ति", "Find a name": "नाम खोजें", "Fix a name": "नाम सुधारें", "Notes": "नोट्स",
+    "Name finder": "नाम खोजक", "Name correction": "नाम सुधार", "Review & compare": "समीक्षा और तुलना", "Sounds": "ध्वनियाँ", "Combinations": "संयोजन",
+    "Compound": "कम्पाउंड", "Dasha": "दशा", "Ank Kundali": "अंक कुंडली", "First letters": "पहले अक्षर", "Notes checks": "नोट्स की जाँच", "Notes library": "नोट्स संग्रह",
+    "Life reading": "जीवन पठन", "Saved": "सहेजे गए", "Ratings & notes": "रेटिंग और नोट्स",
+    "What is the name for?": "नाम किसलिए है?", "What kind of name": "कैसा नाम", "Gender": "लिंग", "Community": "समुदाय", "More options": "और विकल्प",
+    "Numbers": "अंक", "Find names": "नाम खोजें", "Show more": "और दिखाएँ", "Sort by": "क्रम",
+    "Boy / man": "लड़का / पुरुष", "Girl / woman": "लड़की / महिला", "Unisex": "दोनों के लिए", "Either": "कोई भी",
+    "Baby / person": "बच्चा / व्यक्ति", "Stage or screen name": "मंच या फ़िल्मी नाम", "Pen name": "लेखक का नाम", "Gamer tag": "गेमर टैग",
+    "YouTube / creator handle": "YouTube / क्रिएटर हैंडल", "Brand, channel or business": "ब्रांड, चैनल या व्यवसाय",
+    "Download the list": "सूची डाउनलोड करें", "Add people from a file": "फ़ाइल से लोग जोड़ें", "Print": "प्रिंट", "Close": "बंद करें",
+    "a first name to live with": "जीवन भर का पहला नाम", "actor, singer, dancer": "अभिनेता, गायक, नर्तक", "writer, poet, blogger": "लेखक, कवि, ब्लॉगर",
+    "fierce, heroic, short": "दमदार, वीर, छोटा", "YouTube, shop, studio, trade": "YouTube, दुकान, स्टूडियो, कारोबार",
+  };
+  const hiOrig = new WeakMap(); let LANG = lsGet("lpv-lang") === "hi" ? "hi" : "en";
+  function applyLang() {
+    const hi = LANG === "hi";
+    document.documentElement.lang = hi ? "hi" : "en";
+    $("langBtn").textContent = hi ? "English" : "हिन्दी"; $("langBtn").lang = hi ? "en" : "hi";
+    document.querySelectorAll(".top .sub, #privLine, .person label, .person .lab, .person button, .mgroup, .mtab, .pane h2, .pane h3, .pane summary, .pane .lab, .pane button, .pane label.btn, #fFor small").forEach((e) => {
+      const tn = [...e.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim()); if (!tn) return;
+      if (!hiOrig.has(tn)) hiOrig.set(tn, tn.nodeValue);
+      const en = hiOrig.get(tn), key = en.trim(), tr = HI[key];
+      tn.nodeValue = hi && tr ? en.replace(key, tr) : en;
+    });
+  }
+  $("langBtn").addEventListener("click", () => { LANG = LANG === "hi" ? "en" : "hi"; lsSet("lpv-lang", LANG); applyLang(); });
+  setTimeout(applyLang, 0);
 
   // ======================= person inputs, age box =======================
   function renderAgeBox() {
@@ -6058,6 +6092,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     document.querySelectorAll(".pane").forEach((p) => { p.hidden = p.id !== "pane-" + name; });
     lsSet("lpv-tab2", name);
     if (name === "life" && P.words) renderLife();
+    if (name === "finder") setTimeout(() => { try { loadFinder().then(fGenderAuto).catch(() => {}); } catch (e) {} }, 0);
   }
   document.querySelectorAll(".mtab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
 
@@ -6573,14 +6608,17 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   }
   function loadFinder() {
     if (!FD.p) FD.p = (async () => {
-      const dir = await fetchJson("data/directory.json", "the name directory");
-      const brands = await fetchJson("data/brands.json", "the business ideas");
-      const crw = await fetchJson("data/creator.json", "the creator words");
+      // every file is asked for at once, so a slow phone waits for the largest one and not for the sum of them
+      const soft = (p) => p.catch(() => null);
+      const pDir = fetchJson("data/directory.json", "the name directory"), pBr = fetchJson("data/brands.json", "the business ideas"), pCr = fetchJson("data/creator.json", "the creator words");
       // what real accounts, stage names and pen names look like: optional, the finder works without it
-      try { FD.learn = await fetchJson("data/creative-learned.json", "the patterns of real account names"); } catch (e) { FD.learn = null; }
+      const pLe = soft(fetchJson("data/creative-learned.json", "the patterns of real account names"));
       // birth counts from the USA, the UK and more Indian voter rolls: more names and the spellings families really use
-      let more = null;
-      try { more = await fetchJson("data/names-more.json", "the bigger name list"); } catch (e) { more = null; }
+      const pMo = soft(fetchJson("data/names-more.json", "the bigger name list"));
+      [pBr, pCr].forEach((x) => x.catch(() => {}));
+      const dir = await pDir, brands = await pBr, crw = await pCr;
+      FD.learn = await pLe;
+      const more = await pMo;
       // one entry per name and gender: a second record of the same name adds its spellings
       const byKey = new Map(), list = [];
       dir.forEach((r) => {
@@ -6659,8 +6697,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const curG = new Map();
       list.forEach((x) => { if (x.cur && /^[MF]$/.test(x.g)) { const q = x.sp[0].toLowerCase(); curG.set(q, (curG.get(q) || "") + x.g); } });
       const uni = new Set(UNISEX);
-      curG.forEach((v, q) => { if (v.includes("M") && v.includes("F")) uni.add(q); });
-      list.forEach((x) => { if (/^[MF]$/.test(x.g) && x.cats.includes("P") && uni.has(x.sp[0].toLowerCase())) { const k0 = skey(x.sp[0]); x.sp.forEach((s) => { if (skey(s) === k0 && /a$/i.test(s) === /a$/i.test(x.sp[0])) uni.add(s.toLowerCase()); }); } });
+      // both genders hand-made, and the spelling itself is given to both: at least a quarter of the people with it are the smaller gender
+      const both = (q) => { const r = FD.cnt && FD.cnt.get(q); if (!r) return true; const f = mGc(r, "F"), m = mGc(r, "M"); return f + m < 50 || Math.min(f, m) >= 0.25 * (f + m); };
+      curG.forEach((v, q) => { if (v.includes("M") && v.includes("F") && both(q)) uni.add(q); });
+      list.forEach((x) => { if (/^[MF]$/.test(x.g) && x.cats.includes("P") && uni.has(x.sp[0].toLowerCase())) { const k0 = skey(x.sp[0]); x.sp.forEach((s) => { if (skey(s) === k0 && /a$/i.test(s) === /a$/i.test(x.sp[0]) && FD.cnt && FD.cnt.has(s.toLowerCase()) && both(s.toLowerCase())) uni.add(s.toLowerCase()); }); } });
       uni.forEach((q) => { inUse.M.add(q); inUse.F.add(q); });
       FD.uni = uni;
       FD.dir = list; FD.brands = brands; FD.cr = crw; FD.inUse = inUse;
@@ -9173,7 +9213,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
               fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: isUni(x) ? "U" : x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: b.best.init >= 1, mid: b.best.tail && b.best.tail.msug ? b.best.tail.mid : "", sur: b.best.tail && b.best.tail.ssug ? b.best.tail.sur : "", combos: b.best.combos || [] }; }) };
       },
   };
-  if (/[?&]nftest\b/.test(location.search)) { window.NF_TEST = NF; NF.rvCorrect = (c) => rvCorrect(c); NF.rvCase = (i) => rvCase(i); NF.importSaved = importSaved; NF.report = openReport; NF.saved = () => savedNames; }
+  if (/[?&]nftest\b/.test(location.search)) { window.NF_TEST = NF; NF.rvCorrect = (c) => rvCorrect(c); NF.rvCase = (i) => rvCase(i); NF.importSaved = importSaved; NF.report = openReport; NF.lang = (v) => { LANG = v; applyLang(); }; NF.saved = () => savedNames; }
 
   // ======================= review: 200 practice cases, and compare & calculate =======================
   const RV_COMM = [["h", 35], ["m", 20], ["s", 10], ["c", 10], ["j", 8], ["b", 6], ["p", 5], ["e", 6]];

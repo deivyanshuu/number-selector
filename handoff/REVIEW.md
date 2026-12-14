@@ -8,7 +8,7 @@ as proposals for you to approve.
 
 **Fixed** = done on the test page. **Proposal** = waits for your yes.
 
-82 points in all: 56 fixed, 26 proposals. Points 64 to 82 come from a second, longer pass (below).
+84 points in all: 56 fixed, 27 proposals and one check with no fault. Points 64 to 84 come from a second, longer pass (below).
 
 ## Name finder
 
@@ -119,6 +119,8 @@ fit both, similar names over all 366 dates of 2000, and odd ways of typing a nam
 80. **Proposal.** "Asha-Rao" is read as one first name, AshaRao. How to improve: treat a hyphen between two capitalised words as a double surname.
 81. **Fixed.** When nothing started with the chosen letter (X for a Khan family), the summary read "0 names suggested out of 0". It now says "no name starts with X for these choices".
 82. **Fixed.** A Hindu girl with "Starts with Q" got Qiara (for Kiara) and Qirat (for Kirat), spellings from the lists. A Q spelling is now shown only for Muslim and Arabic names (Qasim, Qamar), or when the name itself starts with Q.
+83. **Checked, no fault.** Similar names over all 366 dates of 2000 for Niharika Sharma and Ayesha Khan (girls) and Rahul Verma (boy): 24,593 suggestions, none starts with a letter that clashes with the Moolank, and no boy got a girl's name. Two names counted as mostly boys' names reached the girls: Kaushaar for Ayesha (113 dates) and Harsimran for Niharika (28 dates). Both are used for girls too, so the lists only need a check there.
+84. **Proposal.** "Suggest similar names" fills its list with other communities' names when few of the family's own fit: Ayesha Khan gets Yashasvi, Hemishaa and Kavisha on more than 150 dates, Niharika Sharma gets Nusharat and Veronika, and Rahul Verma gets Enamul and Nurul. The name ideas button already keeps to the family's community. How to improve: do the same in "Suggest similar names", or put other communities' names under a line that says so.
 
 ## Similar sites and what they do better
 

@@ -7605,10 +7605,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         if (c.prim === undefined) { const s0 = fSurWord(); c.prim = s0 && FST.cAuto === s0 ? SUR_COMM.get(s0) || (HINDU_SUR.has(s0) ? "h" : "") : ""; }
         const primB = it.kind === "name" && c.prim && x0 && (x0.comm || "").includes(c.prim) ? 3 : 0;
         // a name the family's community shares with another (Rayhan, Yazan for an Iyer baby) comes after its own names
+        // a stage name is short and easy to say (two syllables), a pen name reads as a writer's name: a meaning, three syllables or more
+        const modeB = it.kind !== "name" || !x0 || x0.own ? 0 : f === "stage" ? (x0.syl <= 2 ? 2.5 : x0.syl >= 4 ? -3 : 0) + (best.s.length <= 6 ? 1 : 0)
+          : f === "pen" ? (x0.mean ? 2 : -2) + (x0.syl >= 3 ? 1.5 : x0.syl <= 1 ? -2 : 0) : 0;
         const mixPen = primB && [...(x0.comm || "")].some((q) => "hmsc".includes(q) && !c.prim.includes(q)) ? 2.5 : 0;
         const tagPen = FST.for !== "gamer" || it.kind !== "name" ? 0 : (best.s.length > 9 ? 5 : best.s.length > 7 ? 2 : 0) + (x0 && !inUse ? 6 : 0);
         const fit = 0.8 * best.best.score - 7 * best.best.init + (best.adj ? (best.att ? -1 : best.fix ? -3 : -4) : 0) + (longEnd && !best.att ? -5 : 0)
-          - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen - sndPen - newPen - negPen - tagPen + primB - mixPen
+          - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen - sndPen - newPen - negPen - tagPen + primB - mixPen + modeB
           // the person's own name first when it passes (most real accounts, and a quarter of stage and pen names, keep it)
           + pqOf(best) - (it.how && madeUp(best.s, it.how.get(best.s)) ? 8 : 0) + (x0 && (x0.own || c.ownName && x0.sp && x0.sp[0].toLowerCase() === c.ownName) || /^creator\|me\|/.test(it.key) ? 4 : 0);
         if (it.kind !== "name" && TM_WORD.test(best.s)) continue;

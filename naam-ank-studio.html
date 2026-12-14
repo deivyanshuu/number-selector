@@ -688,6 +688,7 @@ details.kbd .kb { font-size: 13.5px; }
             </fieldset>
             <label class="check" id="fqStageSur"><input type="checkbox" id="fStageSur"> Use the surname with this name too</label>
             <label class="check" id="fqGenSur"><input type="checkbox" id="fGenSur" checked> <span id="fGenSurLab">No surname given: suggest one that fits the numbers</span></label>
+            <div class="field" id="fqPlat" hidden><label for="fPlat">Platform</label><select id="fPlat"><option value="">Any length</option><option value="12">Xbox, 12 letters</option><option value="16">PlayStation, 16 letters</option><option value="15">Instagram, X, 15 letters</option><option value="32">Steam, Discord, 32 letters</option></select></div>
           </div>
           <p class="note" id="fFamNote"></p>
         </div>
@@ -6642,7 +6643,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const f = FST.for, person = f !== "brand" && f !== "creator";
     $("fForNote").textContent = FOR_NOTE[f];
     $("fsPerson").hidden = !person; $("fsBrand").hidden = f !== "brand"; $("fsCreator").hidden = f !== "creator";
-    $("fqGenSur").hidden = f !== "stage" && f !== "gamer" && f !== "pen"; $("fqGen").hidden = f !== "baby" && f !== "stage" && f !== "pen";
+    $("fqGenSur").hidden = f !== "stage" && f !== "gamer" && f !== "pen"; $("fqPlat").hidden = f !== "gamer"; $("fqGen").hidden = f !== "baby" && f !== "stage" && f !== "pen";
     $("fGenSurLab").textContent = f === "gamer" ? "Also try a tag ending that fits the numbers (KaalX, VajraOP, GarudaYT)" : f === "pen" ? "No surname given: suggest a pen surname with a meaning that fits the numbers (Raahi, Saahil, Kalam …)" : "No surname given: suggest a stage surname that fits the numbers (Rai, Kapoor, Sen …)";
     const NS = FD.learn && FD.learn.names && FD.learn.names[f === "pen" ? "pen" : "stage"];
     if (NS && (f === "stage" || f === "pen")) {
@@ -7623,6 +7624,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
           // a name used as a tag is one people know: in use, or the person's own
           if (!x0.own && !x0.cur && (x0.use || 0) < 1000 && (x0.comm || effCats(x0).includes("P"))) continue;
         }
+        // a gamer tag must fit the platform's limit, ending included (Xbox 12, PlayStation 16)
+        if (FST.for === "gamer" && +$("fPlat").value && String(best.best.full || best.s).replace(/\s+/g, "").length > +$("fPlat").value) continue;
         if (FST.for === "gamer" && fG() === "F" && /raja?$|raja[A-Z]|king|god|lord|boss/i.test(best.s)) continue;
         // a name of two letters (Ve, Bi) or an everyday word (Barfi, Kirana) is not suggested as a name
         if (it.kind === "name" && (best.s.length < 3 && !(x0 && x0.cur) || NAME_WORD.has(best.s.toLowerCase()))) continue;
@@ -9007,6 +9010,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         FST.for = o.for || "baby"; FST.gender = o.gender || ""; FST.gAuto = (o.name || "").split(/\s+/)[0].replace(/[^A-Za-z]/g, "").toLowerCase(); FST.cAuto = o.comm ? ((o.sur || "").split(",")[0].trim() || ((o.name || "").trim().split(/\s+/).length > 1 ? (o.name || "").trim().split(/\s+/).pop() : "")).toLowerCase().replace(/[^a-z']/g, "") : ""; FST.style = o.style || ["m", "c"]; FST.syl = String(o.syl || "3");
         if (FST.for === "creator") { FST.theme = o.theme || ["gaming"]; FST.pat = o.pat || ["real", "title", "mine", "z0", "rep", "two"]; FST.where = o.where || "creator"; ["fMine", "fLike", "fEnd", "fCrStart"].forEach((id) => { $(id).value = o[id] || ""; }); }
         $("fGenSur").checked = o.genSur !== false;
+        $("fPlat").value = o.plat || "";
         // the test matrix judges first names: an empty surname stays empty unless asked (keepSur: false)
         $("fKeepSur").checked = o.keepSur !== false; $("fKeepMid").checked = !!o.keepMid;
         if (FST.for === "brand") { await loadFinder(); const opts = [...$("fGenre").options].filter((x) => x.value); $("fGenre").value = (opts[o.genre || 0] || opts[0]).value; }

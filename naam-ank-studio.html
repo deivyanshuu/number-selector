@@ -6019,7 +6019,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         renderPerson(); renderLong(); renderCombosList(); showTab("sounds");
       });
       const del = el("button", "sdel", "×"); del.type = "button"; del.title = "Remove " + x.n; del.setAttribute("aria-label", "Remove " + x.n);
-      del.addEventListener("click", () => { savedNames = savedNames.filter((s) => s !== x); $("saveNameMsg").textContent = "Removed " + x.n + "."; renderSaved(); persistNames(); });
+      del.addEventListener("click", () => {
+        const at = savedNames.indexOf(x); savedNames = savedNames.filter((s) => s !== x);
+        const msg = $("saveNameMsg"); msg.textContent = "Removed " + x.n + ". ";
+        const u = el("button", "btn", "Undo"); u.type = "button"; u.style.marginLeft = "6px";
+        u.addEventListener("click", () => { if (!savedNames.includes(x)) savedNames.splice(Math.max(0, at), 0, x); msg.textContent = "Put back " + x.n + "."; renderSaved(); persistNames(); });
+        msg.appendChild(u); renderSaved(); persistNames(); });
       li.append(open, del); ul.appendChild(li);
     });
   }

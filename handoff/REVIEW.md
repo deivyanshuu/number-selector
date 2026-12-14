@@ -8,7 +8,7 @@ as proposals for you to approve.
 
 **Fixed** = done on the test page. **Proposal** = waits for your yes.
 
-84 points in all: 56 fixed, 27 proposals and one check with no fault. Points 64 to 84 come from a second, longer pass (below).
+84 points in all: 56 fixed, 25 proposals, 2 decided by you with no change (48 and 49) and one check with no fault. Points 64 to 84 come from a second, longer pass (below).
 
 ## Name finder
 
@@ -68,8 +68,8 @@ as proposals for you to approve.
 
 ## Reading tabs
 
-48. **Proposal.** Dasha uses Pythagorean letter values (A, J, S = 1) while every compound in the app is Chaldean, and it does not say so. How to improve: check this against your notes, then label it or switch it to Chaldean.
-49. **Proposal.** Dasha and the Life reading give health predictions ("possibility of surgery"). How to improve: soften or remove health lines, since a client may take them as medical advice.
+48. **Decided (Dec 14).** Dasha uses Pythagorean letter values (A, J, S = 1) while every compound in the app is Chaldean. Your answer: Dasha stays Pythagorean, as taught. No change.
+49. **Decided (Dec 14).** Dasha and the Life reading give health predictions ("possibility of surgery"). Your answer: keep these lines as they are; they belong to the beta. No change.
 50. **Fixed.** Kundali's heading "Raj Yoga (first level)" followed by "no Raj Yoga" read as a contradiction. It is now "Raj Yoga check (first level)".
 51. **Proposal.** The Kundali page is dense. How to improve: one summary line first, details folded below.
 52. **Proposal.** First letters, Sounds and Checks repeat the same first-letter checks. How to improve: keep them in one place.
@@ -128,7 +128,7 @@ I looked at these without signing up for anything.
 
 - **KundliGPT name numerology** (kundligpt.com): a Hindi switch, a clear "harmony" verdict between name and date, and a line saying no data is stored. Worth copying: the Hindi switch and the privacy line.
 - **DivineAPI name correction** (divineapi.com): gives an alignment percentage, says plainly when a name is "already aligned", and lists suggested names in English and Hindi. Worth copying: a one-line verdict at the top ("your name already suits your date").
-- **AstroTalk name numerology** (astrotalk.com): lets you pick Chaldean, Pythagorean or other systems, and adds lucky colour, days and mantras. Worth copying: naming the system used (see point 48).
+- **AstroTalk name numerology** (astrotalk.com): lets you pick Chaldean, Pythagorean or other systems, and adds lucky colour, days and mantras. Worth copying: naming the system used (point 48: you chose to keep Dasha Pythagorean).
 - **MomJunction numerology** (momjunction.com): splits results into life path, destiny, soul and personality numbers in plain cards. Simpler to read than our Kundali page.
 - **Find Your Fate** (findyourfate.com): paid; asks for gender, birth time and place. Shows that asking gender up front is normal.
 - **Astro Arun Pandit** (astroarunpandit.com): asks for gender before name suggestions too.

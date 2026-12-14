@@ -7158,6 +7158,17 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     }
     const want = f === "baby" ? "P" : f === "stage" || f === "pen" ? "S" : "G";
     // a stage or pen name often keeps the person's own first name (25% of real stage names, 22% of pen names): it is tried first
+    // a gamer tag is built from the person's own name first too (Niharika, Niha), with the tag endings added later
+    if (f === "gamer" && P.words[0] && /^[a-z]{3,}$/i.test(P.words[0])) {
+      const low = P.words[0].toLowerCase(), two = (low.match(/^[^aeiou]*[aeiou]+[^aeiou]*[aeiou]+/) || [""])[0];
+      [low].concat(two.length >= 3 && two !== low ? [two] : []).forEach((w, i) => {
+        const nm = cap(w), key = "own|" + w;
+        if (!okSpell(nm) || (OV.hide[key] && !c.showHidden)) return;
+        const x = { name: nm, sp: [nm], g: fG() || "M", comm: "", style: "m", cats: "G", syl: Math.max(1, (w.replace(/e$/, "").match(/[aeiouy]+/g) || []).length),
+          mean: i ? "A short form of your name" : "Your own first name", src: i ? "A short form of " + cap(low) : "Your own first name", use: 0, grp: "", sacred: "", iast: "", cur: false, reg: "", key, own: true };
+        items.push({ kind: "name", key, name: nm, x, mean: x.mean, use: 0, syl: x.syl, sp: [nm], allSp: [nm] });
+      });
+    }
     if ((f === "stage" || f === "pen") && P.words[0] && /^[a-z]{2,}$/i.test(P.words[0])) {
       const nm = cap(P.words[0].toLowerCase()), key = "own|" + nm.toLowerCase();
       const NS = FD.learn && FD.learn.names && FD.learn.names[f];
@@ -7604,8 +7615,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         // gamer tags: a word people know, not a dictionary entry (Upayam "a ladle", Anjiga "name of a demon", "from megha + vasas"),
         // the base name of the chosen gender (no Hira marked as a boy's name for a girl), no Raja or God words for a girl (Yamaraja)
         if (FST.for === "gamer" && it.kind === "name" && x0) {
-          if (/^from |‘|a sort of|ladle|brother of|door-?keeper|troop|demon|d[aā]nava|asura|r[aā]k[sṣ]asa/i.test(x0.mean || "") || !inUse && /name of|son of|daughter of/i.test(x0.mean || "")) continue;
+          if (/^from |‘|a sort of|ladle|brother of|door-?keeper|troop|demon|d[aā]nava|asura|r[aā]k[sṣ]asa|hiccup|plantain|banana|a kind of|a species|a plant|a tree|a bird|a fish|a fly|a disease|elbow|knee|a pot/i.test(x0.mean || "") || !inUse && /name of|son of|daughter of/i.test(x0.mean || "")) continue;
           if (fG() && x0.g && x0.g !== fG() && !isUni(x0)) continue;
+          // a name used as a tag is one people know: in use, or the person's own
+          if (!x0.own && !x0.cur && (x0.use || 0) < 1000 && (x0.comm || effCats(x0).includes("P"))) continue;
         }
         if (FST.for === "gamer" && fG() === "F" && /raja?$|raja[A-Z]|king|god|lord|boss/i.test(best.s)) continue;
         // a name of two letters (Ve, Bi) or an everyday word (Barfi, Kirana) is not suggested as a name

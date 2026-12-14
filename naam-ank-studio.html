@@ -7467,7 +7467,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         const it = items[i++];
         if (it.cands && !it.sp) { it.sp = rankHandles(it.cands, it.how, c, it.pool, it.pq); if (!it.sp.length) continue; }
         // with “Starts with”, only the spellings that start so (Hrishikesh for H, not Rishikesh)
-        const own = it.sp.slice(0, it.kind === "creator" ? 12 : 8).filter((s) => !c.starts.length || c.starts.includes(s[0].toUpperCase()));
+        const own = it.sp.slice(0, it.kind === "creator" ? 12 : 8).filter((s) => (!c.starts.length || c.starts.includes(s[0].toUpperCase()))
+          // a Q spelling only for Muslim and Arabic names (Qasim), not Qiara for Kiara
+          && !(it.kind === "name" && it.x && /q/i.test(s) && !/q/i.test(it.x.sp ? it.x.sp[0] : s) && !/[mi]/.test(it.x.comm || "")));
         if (!own.length) continue;
         const adj = c.adjust && !it.noAdj ? adjustments(own, it, it.kind === "brand" ? 4 : 8).filter((s) => !c.starts.length || c.starts.includes(s[0].toUpperCase())) : [];
         const gp = it.pool || (it.kind !== "brand" ? genFit(c.genPool, it.x) : null), gj = it.pool ? it.join : c.genJoin;
@@ -7581,7 +7583,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (stat.drop.flag) parts.push(stat.drop.flag.toLocaleString() + " with a ✕ from your notes");
       if (stat.drop.letter) parts.push(stat.drop.letter.toLocaleString() + " left out by the letter boxes (against M or B)");
       if (stat.drop.repeat) parts.push(stat.drop.repeat.toLocaleString() + " not on " + (repeat === "yes" ? "the same" : "different") + " masters");
-      info.textContent = parts.join(" · ") + ".";
+      info.textContent = !items.length && c.starts.length ? "Moolank " + base.M + " · Bhagyank " + base.B + " · no name starts with " + c.starts.join(" or ") + " for these choices." : parts.join(" · ") + ".";
       if (c.forced) {
         const box = el("div", "note");
         box.appendChild(el("p", "", "None of the " + opt.n.toLocaleString() + " " + what + " passes every check from your notes for this date of birth" + (opt.drop.master && mode !== "any" ? " and your master numbers" : "") + ". These are the closest, with each ✕ shown on the card. Most common ✕: " + (opt.why.join("; ") || "—") + "."));
@@ -7622,7 +7624,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (indian && x.g === "M") adjOnce(low, "M", ADJ, /[hjb]/.test(x.comm)).forEach((t) => { const tl = t.toLowerCase(); if (/a$/.test(tl) !== /a$/.test(low)) v.push([tl, { lab: /a$/.test(tl) ? "a added at the end" : "final a dropped", tier: 2 }]); });
       // one long vowel added at most (Harbhajan → Harbhaajan, never Harbhaajaan)
       const nd = (w) => (w.match(/aa|ee|oo|uu/g) || []).length;
-      return v.filter(([t]) => cxSayable(t) && nd(t) <= nd0 + 1 && !(/th$/.test(low) && !/th$/.test(t)) && !RUDE_H.test(t) && !(other && other.has(t) && !(mine && mine.has(t))));
+      // a Q only for Muslim and Arabic names (Qasim), never Qiara for Kiara
+      return v.filter(([t]) => cxSayable(t) && nd(t) <= nd0 + 1 && !(/q/.test(t) && !/q/.test(low) && !/[mi]/.test(x.comm || "")) && !(/th$/.test(low) && !/th$/.test(t)) && !RUDE_H.test(t) && !(other && other.has(t) && !(mine && mine.has(t))));
     };
     let n = 0;
     const tryOne = (t, edits) => {

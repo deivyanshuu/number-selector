@@ -8,7 +8,7 @@ as proposals for you to approve.
 
 **Fixed** = done on the test page. **Proposal** = waits for your yes.
 
-63 points in all: 43 fixed, 20 proposals.
+82 points in all: 56 fixed, 26 proposals. Points 64 to 82 come from a second, longer pass (below).
 
 ## Name finder
 
@@ -93,6 +93,32 @@ as proposals for you to approve.
 61. **Fixed.** Typos: "Piyanshu" in three places and "1 sections match".
 62. **Proposal.** The GitHub site's front page (index.html) is an older, unrelated "Number selector", not the studio. How to improve: make the studio the front page (this touches main, so it waits for your yes).
 63. **Proposal.** The data is 48 MB, slow on a phone, and the app has no Hindi option or privacy line. How to improve: load data in parts, add a Hindi switch for labels and readings, and one line saying nothing leaves the device. I could not take phone screenshots here, so a check on a real phone is still needed.
+
+## Second pass: every start letter, every target, gender on every path
+
+This pass ran the finder for every start letter A to Z, both genders and several dates of 2000 (Sharma and Khan
+families), the correction with full-name targets from 19 to 64, the name ideas button for girls, boys and names that
+fit both, similar names over all 366 dates of 2000, and odd ways of typing a name or a date.
+
+64. **Fixed.** The name lists gave some boys' names a girl's spelling (Ankit listed Ankita), so Kiran as a boy was offered "Ankitha" and Ankita counted as a boy's name too. How it was fixed: when the lists load, a spelling that is another gender's own name leaves the name.
+65. **Fixed.** A similar name for a boy could be respelt into a girl's name by sound (Ankit → Ankitaa). Respellings are now checked by sound against the other gender's names.
+66. **Fixed.** "Simr" was offered as a name inside Simran (a cut-off entry in the rolls), with Simr Kaur and SimrGaming. Pieces that end in a consonant plus r, l, v or w are left out.
+67. **Fixed.** Everyday words came up as names: Kirana (a grocery shop) for Simran, Purana (old) for Kiran, Barfi for a Muslim girl. These words are now left out of the finder, similar names and ideas.
+68. **Fixed.** Simran Kaur got "Simranjith". For Sikh, Muslim and Christian families a th spelling is left out when the t spelling exists (Simranjit).
+69. **Fixed.** A silent H was added to any name starting with R: Rahul became "Hrahula" and "Rhahula", ranked first. It is now added only where families write it (Hrithik, Hrishi, Hridaya, Rhea).
+70. **Fixed.** In the finder, "Starts with H" showed Rishikesh (Hrishikesh respelt without its H). Every spelling and respelling now has to start with the chosen letter.
+71. **Fixed.** Two-letter names came up (Ve for a Muslim boy, Bi as a respelling). They are left out unless the name is on the hand-made lists.
+72. **Fixed.** Made-up names could fill a whole list: a Muslim boy born 7 Feb 2000 with "Starts with N" got 20 coined names (Nusariq, Nukibid) and no real one. When real names are found, coined ones now take at most eight places. When none is real, a note says all of them are made up and that clearing "Starts with" brings real names.
+73. **Fixed.** With a target no spelling can reach (Rahul Verma, full name 19), the heading said "spellings that reach or come closest to 19" over cards at 52 and 56. It now says no spelling reaches it and the cards are the best by your notes.
+74. **Fixed.** "Dr. Asha Rao" took Dr as the first name, "Asha Rao Jr." took Jr. as the surname, and "Ásha" lost its first letter. Titles (Dr, Mr, Mrs, Smt, Prof) and Jr. or III are now left out of the numbers, and accented letters count as plain ones.
+75. **Proposal.** Alex as a girl gets only invented similar names (Helex, Deleksh, Pulex, which is the Latin name of the flea). The lists have few Western girls' names that start with a letter that suits this date. How to improve: say "no real names fit" and suggest a Western list, or allow one start that suits the Bhagyank only.
+76. **Proposal.** Gamer mode for a girl picks dictionary names with odd meanings (Gambhira "a hiccup", Rambha "the plantain") and made-up words (Barzar, Gravgon). How to improve: build gamer tags from the person's own name first, as the name ideas button now does, and use only names with everyday meanings.
+77. **Proposal.** Hand-made sound spellings beat the usual one for Western and some Hindu names: Aima for Emma, Sare for Sara, Raia for Rhea, Raikha for Rekha. How to improve: for Western names show only the first two spellings; keep the sound spellings for the correction tab.
+78. **Proposal.** Stage name and pen name give exactly the same list. How to improve: pen names lean to initials and two-word literary names (R. K. Narayan style), stage names to short ones of two syllables.
+79. **Proposal.** Some lists are mostly noise from the voter rolls: a Muslim girl with "Starts with B" gets Bahidan, Babi, Bambi and Badibi, each with ✕. How to improve: names from the rolls without a meaning need a higher count of people to be shown.
+80. **Proposal.** "Asha-Rao" is read as one first name, AshaRao. How to improve: treat a hyphen between two capitalised words as a double surname.
+81. **Fixed.** When nothing started with the chosen letter (X for a Khan family), the summary read "0 names suggested out of 0". It now says "no name starts with X for these choices".
+82. **Fixed.** A Hindu girl with "Starts with Q" got Qiara (for Kiara) and Qirat (for Kirat), spellings from the lists. A Q spelling is now shown only for Muslim and Arabic names (Qasim, Qamar), or when the name itself starts with Q.
 
 ## Similar sites and what they do better
 

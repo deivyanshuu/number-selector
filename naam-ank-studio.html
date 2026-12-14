@@ -378,6 +378,7 @@ table.g { border-collapse: separate; border-spacing: 2px; user-select: none; -we
 .kb mark { background: color-mix(in srgb, var(--hl) 35%, transparent); color: inherit; border-radius: 1px; }
 .kb .crumb { font-size: 12px; color: var(--muted); }
 .kb .hit { border-top: 1px solid var(--line); padding: var(--s3) 0; display: grid; gap: 6px; }
+.ksum { font-size: 15px; font-weight: 500; margin: 0 0 var(--s3); }
 details.kbd { border-left: 2px solid var(--line); padding: var(--s1) 0 var(--s1) var(--s4); }
 details.kbd > summary { cursor: pointer; font-weight: 500; font-size: 14px; min-height: 30px; display: flex; align-items: center; }
 details.kbd[open] { border-left-color: var(--accent); }
@@ -4918,8 +4919,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     add("Complete planes", complete.join(", ") || "none");
     add("Empty planes", empty.join(", ") || "none");
     add("M–B (Graha chart)", relText(pairVerdict(k.moolank, k.bhag, PLANET), k.moolank, k.bhag));
+    const A = dobAnalysis(k), M = A.M, B = A.B, dist = A.present.length;
+    out.appendChild(el("p", "ksum", "Moolank " + M + ", Bhagyank " + B + " · " + (M === B ? "same number" : A.ry.yes ? "Raj Yoga" : "no Raj Yoga")
+      + " · " + dist + " of 9 numbers" + (missing.length ? ", missing " + missing.join(", ") : "")
+      + (KARMIC_N[P.dob.d] ? " · karmic birth day" : SEMI_N[P.dob.d] !== undefined ? " · semi-karmic birth day" : "") + "."));
     wrap.append(g, dl); out.appendChild(wrap);
-    out.appendChild(kundaliAnalysis(k));
+    const det = el("details", "fdet"); det.appendChild(el("summary", "", "Full reading: combinations, lines, strength, karmic numbers, zodiac"));
+    det.open = lsGet("lpv-kfull") === "1"; det.addEventListener("toggle", () => lsSet("lpv-kfull", det.open ? "1" : "0"));
+    det.appendChild(kundaliAnalysis(k)); out.appendChild(det);
   }
   function kundaliAnalysis(k) {
     const A = dobAnalysis(k), box = el("div", "kanal");

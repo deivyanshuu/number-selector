@@ -7206,7 +7206,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       // the vowels of the name (Raikha for Rekha, Raia for Rhea); the correction tab still tries sound spellings
       const vk = (s) => s.toLowerCase().replace(/ee/g, "i").replace(/oo/g, "u").replace(/[^aeiou]+/g, " ").replace(/([aeiou])\1+/g, "$1").trim();
       const v0 = vk(x.sp[0]), west = /[cwe]/.test(x.comm || "") && !/[hmsjb]/.test(x.comm || "");
-      const ok = sp.filter(okSpell).filter((s) => (!west || x.sp.indexOf(s) < 2) && (x.sp[0] === s || vk(s) === v0));
+      const eAi = (s) => { const a = v0.split(" "), b = vk(s).split(" "); return a.some((q, i) => /^ea?$/.test(q) && /^(ai|aia|ia|ae)$/.test(b[i] || "")); };
+      const ok = sp.filter(okSpell).filter((s) => (!west || x.sp.indexOf(s) < 2) && !eAi(s));
       if (!ok.length) return;
       items.push({ kind: "name", key: x.key, name: x.name, x, mean: x.mean, use: x.use, syl: x.syl, sp: ok, allSp: sp });
     });

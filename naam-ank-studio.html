@@ -4339,11 +4339,18 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 
   // The person "P" is recomputed on every change and read by every tab.
   let P = {};
+  // the name for the numbers: accents dropped (Ásha → Asha), a title in front (Dr., Mrs, Smt) and Jr. or III at the end left out
+  function nameClean(v) {
+    let t = String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().split(/\s+/).filter(Boolean);
+    while (t.length > 1 && (/^(dr|mr|mrs|ms|smt|prof)\.?$/i.test(t[0]) || /^(shri|shree|sri|km|er|adv|capt|col|lt)\.$/i.test(t[0]))) t.shift();
+    while (t.length > 2 && /^(jr|sr|ii|iii|iv)\.?$/i.test(t[t.length - 1])) t.pop();
+    return t.join(" ");
+  }
   function computePerson() {
     const dob = parseDob(dobIn.value);
     const incC = $("incCentury").checked;
     // a token keeps its digits (H3H3, Penguinz0): the letters are the word, the digits count at face value in its compound
-    const toks = nameIn.value.toUpperCase().split(/[^A-Z0-9]+/).filter((t) => /[A-Z]/.test(t));
+    const toks = nameClean(nameIn.value).toUpperCase().split(/[^A-Z0-9]+/).filter((t) => /[A-Z]/.test(t));
     P = { name: nameIn.value, toks, words: toks.map((t) => t.replace(/[^A-Z]/g, "")), dob: dob.error || dob.empty ? null : dob, dobErr: dob.error || "" };
     if (P.dob) { P.k = kundali(P.dob.d, P.dob.m, P.dob.y, incC); P.ageObj = ageFrom(P.dob); }
     else { const y = Math.min(150, Math.max(0, Math.floor(Number($("ageY").value) || 0))); const m = Math.min(11, Math.max(0, Math.floor(Number($("ageM").value) || 0))); P.ageObj = { y, m, age: y + m / 12 }; }
@@ -6469,12 +6476,20 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       // a boy's name keeps no spelling that is a girl's name in use (Ajit: not Ajita), and the other way round
       const inUse = { M: new Set(), F: new Set() };
       list.forEach((x) => { if (x.cats.includes("P")) x.sp.forEach((s) => inUse[x.g] && inUse[x.g].add(s.toLowerCase())); });
+      // a name's own spellings do not count for it: Ankit listed Ankita, so Ankita read as a boy's spelling too;
+      // a spelling stays when another name of the same gender has it as its first or second spelling
+      const head = { M: new Map(), F: new Map() };
+      list.forEach((x) => { if (x.cats.includes("P") && head[x.g]) x.sp.slice(0, 2).forEach((s) => { const q = s.toLowerCase(); head[x.g].set(q, (head[x.g].get(q) || 0) + 1); }); });
       list.forEach((x) => {
-        const other = inUse[x.g === "M" ? "F" : "M"], mine = inUse[x.g];
+        const other = inUse[x.g === "M" ? "F" : "M"], mine = inUse[x.g], oh = head[x.g === "M" ? "F" : "M"], mh = head[x.g];
         if (!other) return;
-        const keep = x.sp.filter((s, i) => i === 0 || !other.has(s.toLowerCase()) || mine.has(s.toLowerCase()));
+        const keep = x.sp.filter((s, i) => { const q = s.toLowerCase(); if (i === 0) return true;
+          if (oh.has(q) && (mh.get(q) || 0) - (i <= 1 && x.cats.includes("P") ? 1 : 0) <= 0) return false;
+          return !other.has(q) || mine.has(q); });
         if (keep.length) x.sp = keep;
       });
+      inUse.M.clear(); inUse.F.clear();
+      list.forEach((x) => { if (x.cats.includes("P")) x.sp.forEach((s) => inUse[x.g] && inUse[x.g].add(s.toLowerCase())); });
       mergeMore(list, more);
       list.forEach((x) => { if (x.cats.includes("P") && inUse[x.g]) x.sp.forEach((s) => inUse[x.g].add(s.toLowerCase())); });
       FD.dir = list; FD.brands = brands; FD.cr = crw; FD.inUse = inUse;
@@ -7451,7 +7466,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       while (i < items.length && performance.now() - t0 < 40) {
         const it = items[i++];
         if (it.cands && !it.sp) { it.sp = rankHandles(it.cands, it.how, c, it.pool, it.pq); if (!it.sp.length) continue; }
-        const own = it.sp.slice(0, it.kind === "creator" ? 12 : 8);
+        // with “Starts with”, only the spellings that start so (Hrishikesh for H, not Rishikesh)
+        const own = it.sp.slice(0, it.kind === "creator" ? 12 : 8).filter((s) => !c.starts.length || c.starts.includes(s[0].toUpperCase()));
+        if (!own.length) continue;
         const adj = c.adjust && !it.noAdj ? adjustments(own, it, it.kind === "brand" ? 4 : 8).filter((s) => !c.starts.length || c.starts.includes(s[0].toUpperCase())) : [];
         const gp = it.pool || (it.kind !== "brand" ? genFit(c.genPool, it.x) : null), gj = it.pool ? it.join : c.genJoin;
         const tl = it.kind === "brand" ? it.rests.map((t) => ({ t, c: sumChald(t) })) : tails;
@@ -7522,6 +7539,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
           if (FST.gender && x0.g && x0.g !== FST.gender) continue;
         }
         if (FST.for === "gamer" && FST.gender === "F" && /raja?$|raja[A-Z]|king|god|lord|boss/i.test(best.s)) continue;
+        // a name of two letters (Ve, Bi) or an everyday word (Barfi, Kirana) is not suggested as a name
+        if (it.kind === "name" && (best.s.length < 3 && !(x0 && x0.cur) || NAME_WORD.has(best.s.toLowerCase()))) continue;
         // a brand word with a doubled vowel added inside it reads as a typo (Heritaage); at the very end it can pass
         if (it.kind === "brand" && best.adj && /([aeiou])\1./i.test(best.s) && !/([aeiou])\1./i.test(it.sp ? it.sp[0] : "")) continue;
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
@@ -7535,6 +7554,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         const by = new Map();
         res.forEach((r) => { const k = String(r.best.best.full || r.best.s).toLowerCase(); const o = by.get(k); if (!o || r.fit > o.fit) by.set(k, r); });
         if (by.size < res.length) { const keep = new Set(by.values()); for (let j = res.length - 1; j >= 0; j--) if (!keep.has(res[j])) res.splice(j, 1); }
+      }
+      // your rule, real names before invented ones: when real names are found, coined ones (no meaning, from sounds
+      // only) fill at most eight places; with none real, the note below says so
+      let onlyCoined = false;
+      if (f === "baby" || f === "stage" || f === "pen") {
+        const isCoin = (r) => !!(r.it.x && r.it.x.coin);
+        const nReal = res.filter((r) => !isCoin(r)).length;
+        if (nReal) { let nc = 0; res.sort((a, b) => b.fit - a.fit); for (let j = 0; j < res.length; j++) if (isCoin(res[j]) && ++nc > 8) res.splice(j--, 1); }
+        else onlyCoined = res.length > 0;
       }
       // nothing passes every check: show the closest ones, their ✕ marked, rather than an empty page
       if (!res.length && items.length && !c.showFlags) {
@@ -7560,6 +7588,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         box.appendChild(el("p", "", f === "creator" ? "Try more themes or handle styles, words of your own, or leave the second name empty so one is chosen to fit." : f === "brand" ? "Try “Your name or a word to build in”, another kind of business close to yours, or a first word that starts with a letter from “Use first letters that suit this date of birth” (Person mode)." : "Try other styles or communities, a longer length, or fewer meanings."));
         out.appendChild(box);
       }
+      if (onlyCoined) out.appendChild(el("p", "note", "No real name" + (c.starts.length ? " starting with " + c.starts.join(" or ") : "") + " passes every check for this date of birth, so these are all made-up names built from sounds that suit it. " + (c.starts.length ? "Clear “Starts with” to see real names." : "")));
       if (!items.length) out.appendChild(el("p", "note", f === "brand" ? "No ideas for this kind of business." : "No name fits these choices. Pick more styles or communities, a longer length, fewer meanings, or clear “Starts with” / “Contains”."));
       else if (res.length < 12 && !c.forced) {
         const tips = [];
@@ -7597,7 +7626,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     };
     let n = 0;
     const tryOne = (t, edits) => {
-      if (seen.has(t)) return null;
+      if (seen.has(t) || c.starts && c.starts.length && !c.starts.includes(t[0].toUpperCase())) return null;
       seen.add(t); n++;
       const s = cap(t), r = evalSpelling(s, tlOf(s), c);
       r.adj = true; r.fix = true; r.edits = edits;
@@ -7906,6 +7935,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       for (let i = s.indexOf(a); i >= 0; i = s.indexOf(a, i + 1)) {
         if (where === "end" && i + a.length !== s.length) continue;
         if (where === "start" && (i !== 0 || !isV(s[a.length]))) continue;   // Hr / Rh only before a vowel: Hrithik, Rhea
+        // a silent H is added only where families write one: Hrithik, Hrishi, Hridaya, Rhea, never Hrahul or Rhahul
+        if (where === "start" && (b === "hr" && !/^r[iu][^aeiouy]/.test(s) || b === "rh" && !/^r(e|i[^aeiouy])/.test(s))) continue;
         if (i === 0 && a[0] !== b[0] && !o.first && where !== "start") continue;
         if (b === "ah" && !/[^aeiouh]a$/.test(s)) continue;
         if (a.length === 1 && isV(a)) {
@@ -7959,7 +7990,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   function cxCtx() {
     computePerson();
     if (!P.k) return { err: P.dobErr ? "Date of birth: " + P.dobErr : "Enter the date of birth (DD-MM-YYYY) in the person card at the top." };
-    const toks = nameIn.value.trim().split(/\s+/).filter((t) => /[A-Za-z]/.test(t));
+    const toks = nameClean(nameIn.value).split(/\s+/).filter((t) => /[A-Za-z]/.test(t));
     const word = toks.length ? toks[0].replace(/[^A-Za-z]/g, "") : "";
     if (word.length < 2) return { err: !nameIn.value.trim() ? "Type the name in the person card at the top." : /[^\x00-\x7F]/.test(nameIn.value) && !/[A-Za-z]{2}/.test(nameIn.value) ? "Type the name in English letters (Priya, not प्रिया): the numbers come from the English spelling." : "Type a first name of two or more letters." };
     const rest = toks.slice(1).join(" "), sur = toks.length > 1 ? toks[toks.length - 1] : "";
@@ -8324,7 +8355,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // a spelling only the other gender writes is left out (Archita for a boy; Archit stays)
     const gOther = g && FD.inUse ? FD.inUse[g === "M" ? "F" : "M"] : null, gMine = g && FD.inUse ? FD.inUse[g] : null;
     const gOk = (sp) => { const t = sp.toLowerCase(); return !(gOther && gOther.has(t) && !(gMine && gMine.has(t))); };
-    const items = pool.concat(reo, emb, inv, reoInv.sort((a, b) => b.sim - a.sim).slice(0, 25)).map((c) => { c.sps = (c.inv ? [c.inv] : c.sps).filter(startOk).filter((sp) => c.inv || gOk(sp)); return c; }).filter((c) => c.sps.length);
+    // the same by sound: Ankitaa sounds like Ankita, a girl's name, so it is not a boy's respelling of Ankit
+    if (FD.inUse && !FD.inUseK) FD.inUseK = { M: new Set([...FD.inUse.M].map(skey)), F: new Set([...FD.inUse.F].map(skey)) };
+    const gOkK = (sp) => { if (!gOk(sp)) return false; if (!g || !FD.inUseK) return true; const q = skey(sp); return !(FD.inUseK[g === "M" ? "F" : "M"].has(q) && !FD.inUseK[g].has(q)); };
+    const noThC = !!o.comm && !/[hj]/.test(o.comm);
+    const items = pool.concat(reo, emb, inv, reoInv.sort((a, b) => b.sim - a.sim).slice(0, 25)).map((c) => { c.sps = (c.inv ? [c.inv] : c.sps).filter(startOk).filter((sp) => c.inv || gOkK(sp) && !NAME_WORD.has(sp.toLowerCase()) && !(noThC && /th/i.test(sp) && c.x && c.x.sp.some((q) => q.toLowerCase() === sp.toLowerCase().replace(/th/g, "t")))); return c; }).filter((c) => c.sps.length);
     const res = [];
     const one = (c) => {
       // the usual spelling first: another one only when it scores clearly better (Haridas, not Haridaasa)
@@ -8342,10 +8377,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const o1 = Object.assign({}, o, { first: false, loose: false });   // only changes said exactly the same
     const better = (c) => {
       const lo = c.v.low, seen = new Map([[lo, { edits: [], cost: 0 }]]);
-      cxSpread([c.v], k, Object.assign({}, o1, { w0: lo, g: c.x ? c.x.g : o.g, nd0: (lo.match(/aa|ee|oo|uu/g) || []).length, len0: lo.length }), seen).forEach((t) => {
+      cxSpread([c.v], k, Object.assign({}, o1, { w0: lo, g: c.x ? c.x.g : o.g, noTh: o1.noTh || noThC, nd0: (lo.match(/aa|ee|oo|uu/g) || []).length, len0: lo.length }), seen).forEach((t) => {
         const w = cxEval(t, k), m = seen.get(t);
         const cand = Object.assign({}, w, { edits: m.edits, cost: m.cost });
-        if (cxRank(cand) > cxRank(c.v) + 0.5 && startOk(cand.s)) { c.v = cand; c.bw = cxStartWarn(cand.s, k); }
+        if (cxRank(cand) > cxRank(c.v) + 0.5 && startOk(cand.s) && gOkK(cand.s) && !NAME_WORD.has(cand.s.toLowerCase())) { c.v = cand; c.bw = cxStartWarn(cand.s, k); }
       });
       c.fit = cxSimFit(c);
     };
@@ -8534,7 +8569,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     out.appendChild(cxCard(orig, k, orig, { orig: true, tags: [orig.bad + " ✕ and " + orig.warn + " ! from your notes"] }));
     if (top.length) {
       cxHead(out, k.keepF ? (k.hasT ? "On the target" : "Better full names") : k.hasT ? "Same sound, on the target" : "Same sound, better spelling" + (top.some((v) => v.low === orig.low) ? " or a middle name" : ""),
-        k.hasT ? top.length + " of the " + better.length.toLocaleString() + " spellings " + (k.only ? "that reach " : "that reach or come closest to ") + tgt + ", best first. The changed letters are marked."
+        k.hasT ? (reached ? top.length + " of the " + better.length.toLocaleString() + " spellings " + (k.only ? "that reach " : "that reach or come closest to ") + tgt + ", best first."
+          : "No spelling of " + orig.s + " with these middle names and surname reaches " + tgt + ", so these are the best by your notes.") + " The changed letters are marked."
           : top.length + " of the " + better.length.toLocaleString() + (better.length === 1 ? " spelling that scores higher than " : " spellings that score higher than ") + orig.s + ", best first. The changed letters are marked.");
       top.forEach((v, i) => out.appendChild(cxCard(v, k, orig, { rank: i + 1, sub: v.low === orig.low ? "first name unchanged" : "said like " + orig.s })));
     }
@@ -8666,6 +8702,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   }
   // ---- name ideas from the person's own name: short forms, stage names, gamer tags and creator handles built from it,
   // and real names that sound like it, all for the gender chosen (or the one the name lists give) and the date of birth
+  // everyday Hindi words that the rolls also list as names (Kirana is a grocery shop, Purana means old)
+  const NAME_WORD = new Set("barfi laddu jalebi ladki ladka kirana purana pagal chor kutta kutti kachra ganda gandi bhoot ulta dukaan khana pani".split(" "));
   const IDEA_NOT = new Set("any hit iran ran man van ban can fan tan pin bin sin tin win kin din gin son sun run gun fun bun hat cat bat mat rat pat sat eat ate one two ten van nan una han india china japan asia".split(" "));
   async function cxIdeas() {
     const now = cxCtx();
@@ -8694,7 +8732,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (!gOk(x) || !((x.use || 0) >= 50 || x.cur) || !/[PS]/.test(effCats(x))) return;
       // a three-letter piece counts only when it is a well-known name (Ira, Avi), and never an English word (Any, Hit, Iran)
       // the name's own spelling or its usual second one (not Ates or Fatim, rare spellings of other names), four letters only for names many use
-      x.sp.forEach((s, si) => { const q = s.toLowerCase(); if (si > 1 || q.length === 4 && (x.use || 0) < 300 && !x.cur || IDEA_NOT.has(q) || (q.length === 3 && !(x.cur && (x.use || 0) >= 1000 && (low.startsWith(q) || low.endsWith(q))))) return; if (q.length >= 3 && q.length < low.length && low.includes(q) && !seenB.has(q) && /^[a-z]+$/.test(q)) { seenB.add(q); inside.push({ b: cap(q), how: "a name inside " + orig.s, x }); } });
+      x.sp.forEach((s, si) => { const q = s.toLowerCase(); if (si > 1 || /[^aeiou][rlvw]$/.test(q) || q.length === 4 && (x.use || 0) < 300 && !x.cur || IDEA_NOT.has(q) || NAME_WORD.has(q) || (q.length === 3 && !(x.cur && (x.use || 0) >= 1000 && (low.startsWith(q) || low.endsWith(q))))) return; if (q.length >= 3 && q.length < low.length && low.includes(q) && !seenB.has(q) && /^[a-z]+$/.test(q)) { seenB.add(q); inside.push({ b: cap(q), how: "a name inside " + orig.s, x }); } });
     });
     inside.sort((a, b) => b.b.length - a.b.length || (b.x.use || 0) - (a.x.use || 0)).slice(0, 5).forEach((q) => bases.push(q));
     const two = (low.match(/^[^aeiou]*[aeiou]+[^aeiou]*[aeiou]+/) || [""])[0];
@@ -8854,7 +8892,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         $("fKeepSur").checked = o.keepSur !== false; $("fKeepMid").checked = !!o.keepMid;
         if (FST.for === "brand") { await loadFinder(); const opts = [...$("fGenre").options].filter((x) => x.value); $("fGenre").value = (opts[o.genre || 0] || opts[0]).value; }
         FST.comm = o.comm || []; FST.reg = o.reg || []; FST.mean = o.mean || [];
-        const v = { fSur: o.sur || "", fMid: o.mid || "", fMastF: o.mastF || "", fMastL: o.mastL || "", fStart: "", fQ: "", fNot: "", fMatch: o.match || "both" };
+        const v = { fSur: o.sur || "", fMid: o.mid || "", fMastF: o.mastF || "", fMastL: o.mastL || "", fStart: o.start || "", fQ: "", fNot: "", fMatch: o.match || "both" };
         Object.entries(v).forEach(([id, val]) => { if ($(id)) $(id).value = val; });
         $("fGen").checked = o.gen !== false; $("fStageSur").checked = false;
         $("fAdjust").checked = o.adjust !== false; $("fFlags").checked = false; $("fExact").checked = !!o.exact; $("fDev").checked = false;

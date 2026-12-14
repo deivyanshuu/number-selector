@@ -172,6 +172,15 @@ button.kc:hover { background: var(--surface); }
 .kdock .kdl button:hover { color: var(--fg); }
 @media (max-width: 560px) { .kdock { right: var(--s3); bottom: var(--s3); padding: 6px; max-width: 130px; } .kdock .kdl { font-size: 10.5px; align-items: start; } .kdock .kgrid { width: 116px; } .kdock .kgrid > div { height: 34px; font-size: 14px; } }
 @media print { .kdock { display: none !important; } }
+.prep { position: fixed; inset: 0; z-index: 60; background: var(--bg, #fff); overflow: auto; padding: var(--s5) var(--s4); }
+.prep .pin { max-width: 720px; margin: 0 auto; }
+.prep h2 { margin: 0; } .prep .pbar { display: flex; gap: var(--s2); margin-bottom: var(--s4); }
+.prep table { border-collapse: collapse; width: 100%; margin: var(--s3) 0; font-size: 14px; }
+.prep td { border-bottom: 1px solid var(--line); padding: 5px 8px 5px 0; vertical-align: top; }
+.prep td:first-child { color: var(--muted); width: 38%; }
+.prep .prow { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.prep ul { margin: 4px 0; padding-left: 18px; font-size: 14px; } .prep h3 { margin: var(--s4) 0 var(--s1); font-size: 15px; }
+@media print { body.printing > *:not(.prep) { display: none !important; } .prep { position: static; padding: 0; } .prep .pbar { display: none; } .prep .kgrid > div { height: 62px; font-size: 26px; } }
 
 /* ---------- tabs: a contents line that stays with you ---------- */
 .mtabs { position: sticky; top: 0; z-index: 30; display: flex; gap: var(--s5); background: var(--bg); border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; margin-top: var(--s4); }
@@ -576,7 +585,7 @@ details.kbd .kb { font-size: 13.5px; }
         </div>
       </div>
       <div class="field"><label for="masterIn">Master numbers</label><input type="text" id="masterIn" class="mono" placeholder="e.g. 5, 6, 23" autocomplete="off"></div>
-      <div class="field"><span class="lab">&nbsp;</span><button class="btn primary" id="saveName" type="button">Save person</button></div>
+      <div class="field"><span class="lab">&nbsp;</span><button class="btn primary" id="saveName" type="button">Save person</button> <button class="btn" id="repBtn" type="button">Report</button></div>
     </div>
     <p class="perr" id="dobErr" hidden></p>
     <p class="perr" id="nameErr" hidden></p>
@@ -5702,6 +5711,46 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     }
   }
   let ckTotals = { bad: 0, warn: 0 };
+  // one-page report for a client: the key numbers, the Ank Kundali, the start of the name and every ✕ and ! from the notes
+  function openReport() {
+    document.querySelectorAll(".prep").forEach((x) => x.remove());
+    const box = el("div", "prep"), pin = el("div", "pin"); box.appendChild(pin);
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Report");
+    const bar = el("div", "pbar"), pr = el("button", "btn primary", "Print"), cl = el("button", "btn", "Close");
+    pr.type = cl.type = "button"; bar.append(pr, cl); pin.appendChild(bar);
+    const close = () => { box.remove(); document.body.classList.remove("printing"); };
+    cl.addEventListener("click", close);
+    pr.addEventListener("click", () => { document.body.classList.add("printing"); try { window.print(); } catch (e) {} setTimeout(() => document.body.classList.remove("printing"), 500); });
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    const nm = normName(nameIn.value) || "—";
+    pin.appendChild(el("h2", "", nm));
+    pin.appendChild(el("p", "note", (P.dob ? "Born " + p2(P.dob.d) + "-" + p2(P.dob.m) + "-" + P.dob.y + " · " : "") + "Report made " + (() => { const t = new Date(); return p2(t.getDate()) + "-" + p2(t.getMonth() + 1) + "-" + t.getFullYear(); })()));
+    const t = el("table"), row = (a, b) => { if (b === "" || b == null) return; const r = el("tr"); r.append(el("td", "", a), el("td", "", String(b))); t.appendChild(r); };
+    const cpn = (n) => { const x = cpSys !== "py" ? cpInfo(n) : null; return n + (x && x.name ? " · " + x.name : ""); };
+    if (P.k) { row("Moolank", P.k.moolank); row("Bhagyank", P.k.bhag + " (" + P.k.bsum + ")"); }
+    if (P.masters.length) row("Master numbers", P.masters.join(", "));
+    if (P.words.length) { row("First name compound", cpn(P.firstC)); row("Full name compound", cpn(P.fullC)); const sc = soundScore(nameIn.value); row("Sound score", (sc > 0 ? "+" : "") + sc); }
+    if (P.phoneC) row("Phone compound", cpn(P.phoneC));
+    const cur = P.words.length ? currentDasha(nameIn.value, P.ageObj.age) : null; if (cur) row("Running dasha", cur.l + " · " + fmtAge(cur.end - P.ageObj.age) + " left");
+    const top = el("div", "prow");
+    if (P.k) top.appendChild(kGridEl(P.k)); top.appendChild(t); pin.appendChild(top);
+    if (P.k) { const ks = $("kOut").querySelector(".ksum"); if (ks) pin.appendChild(el("p", "", ks.textContent)); }
+    const t3 = firstThree();
+    if (t3) {
+      pin.appendChild(el("h3", "", "Start of the name"));
+      const ul = el("ul"); t3.forEach((c) => ul.appendChild(el("li", "", (c.s === "ok" ? "✓ " : c.s === "bad" ? "✕ " : "! ") + c.head))); pin.appendChild(ul);
+    }
+    const flags = [];
+    allChecks().forEach(([title, rows]) => { if (/^Start of the name/.test(title)) return; rows.forEach((r) => { if (r.s === "bad" || r.s === "warn") flags.push((r.s === "bad" ? "✕ " : "! ") + r.t); }); });
+    flags.sort((a, b) => (a[0] === "✕" ? 0 : 1) - (b[0] === "✕" ? 0 : 1));
+    pin.appendChild(el("h3", "", "From the notes"));
+    const ul = el("ul"); flags.slice(0, 14).forEach((f) => ul.appendChild(el("li", "", f)));
+    if (!flags.length) ul.appendChild(el("li", "", "✓ Nothing goes against the notes."));
+    if (flags.length > 14) ul.appendChild(el("li", "note", "and " + (flags.length - 14) + " more in Checks"));
+    pin.appendChild(ul);
+    document.body.appendChild(box); pr.focus();
+  }
+  $("repBtn").addEventListener("click", openReport);
 
   // ======================= person inputs, age box =======================
   function renderAgeBox() {
@@ -9124,7 +9173,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
               fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: isUni(x) ? "U" : x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: b.best.init >= 1, mid: b.best.tail && b.best.tail.msug ? b.best.tail.mid : "", sur: b.best.tail && b.best.tail.ssug ? b.best.tail.sur : "", combos: b.best.combos || [] }; }) };
       },
   };
-  if (/[?&]nftest\b/.test(location.search)) { window.NF_TEST = NF; NF.rvCorrect = (c) => rvCorrect(c); NF.rvCase = (i) => rvCase(i); NF.importSaved = importSaved; NF.saved = () => savedNames; }
+  if (/[?&]nftest\b/.test(location.search)) { window.NF_TEST = NF; NF.rvCorrect = (c) => rvCorrect(c); NF.rvCase = (i) => rvCase(i); NF.importSaved = importSaved; NF.report = openReport; NF.saved = () => savedNames; }
 
   // ======================= review: 200 practice cases, and compare & calculate =======================
   const RV_COMM = [["h", 35], ["m", 20], ["s", 10], ["c", 10], ["j", 8], ["b", 6], ["p", 5], ["e", 6]];

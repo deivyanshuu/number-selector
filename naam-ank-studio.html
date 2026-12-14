@@ -176,6 +176,10 @@ button.kc:hover { background: var(--surface); }
 /* ---------- tabs: a contents line that stays with you ---------- */
 .mtabs { position: sticky; top: 0; z-index: 30; display: flex; gap: var(--s5); background: var(--bg); border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; margin-top: var(--s4); }
 .mtabs::-webkit-scrollbar { display: none; }
+.mgroups { display: flex; gap: var(--s2); margin-top: var(--s4); flex-wrap: wrap; }
+.mgroup { font: 600 14px var(--body); padding: 8px 14px; border: 1px solid var(--rule); border-radius: 4px; background: none; color: var(--muted); cursor: pointer; }
+.mgroup[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
+.mtab[hidden] { display: none; }
 .mtab { font: 500 14px var(--body); padding: 14px 0 12px; min-height: 46px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); cursor: pointer; margin-bottom: -1px; white-space: nowrap; flex: none; }
 .mtab:hover { color: var(--fg); }
 .mtab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
@@ -584,21 +588,27 @@ details.kbd .kb { font-size: 13.5px; }
   </section>
   <div class="kdock" id="kDock" hidden aria-label="Ank Kundali (small)"></div>
 
+  <nav class="mgroups" aria-label="Sections">
+    <button class="mgroup" type="button" data-grp="person">Person</button>
+    <button class="mgroup" type="button" data-grp="find">Find a name</button>
+    <button class="mgroup" type="button" data-grp="fix">Fix a name</button>
+    <button class="mgroup" type="button" data-grp="notes">Notes</button>
+  </nav>
   <nav class="mtabs" role="tablist" aria-label="Worksheets">
-    <button class="mtab" role="tab" data-tab="finder" aria-selected="false">Name finder</button>
-    <button class="mtab" role="tab" data-tab="correct" aria-selected="false">Name correction</button>
-    <button class="mtab" role="tab" data-tab="review" aria-selected="false">Review &amp; compare</button>
-    <button class="mtab" role="tab" data-tab="sounds" aria-selected="true">Sounds</button>
-    <button class="mtab" role="tab" data-tab="combos" aria-selected="false">Combinations</button>
-    <button class="mtab" role="tab" data-tab="compound" aria-selected="false">Compound</button>
-    <button class="mtab" role="tab" data-tab="dasha" aria-selected="false">Dasha</button>
-    <button class="mtab" role="tab" data-tab="kundali" aria-selected="false">Ank Kundali</button>
-    <button class="mtab" role="tab" data-tab="first" aria-selected="false">First letters</button>
-    <button class="mtab" role="tab" data-tab="checks" aria-selected="false">Notes checks <span id="checksCount"></span></button>
-    <button class="mtab" role="tab" data-tab="notes" aria-selected="false">Notes library</button>
-    <button class="mtab" role="tab" data-tab="life" aria-selected="false">Life reading <span>beta</span></button>
-    <button class="mtab" role="tab" data-tab="saved" aria-selected="false">Saved <span id="savedCount"></span></button>
-    <button class="mtab" role="tab" data-tab="rate" aria-selected="false">Ratings &amp; notes</button>
+    <button class="mtab" role="tab" data-grp="find" data-tab="finder" aria-selected="false">Name finder</button>
+    <button class="mtab" role="tab" data-grp="fix" data-tab="correct" aria-selected="false">Name correction</button>
+    <button class="mtab" role="tab" data-grp="fix" data-tab="review" aria-selected="false">Review &amp; compare</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="sounds" aria-selected="true">Sounds</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="combos" aria-selected="false">Combinations</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="compound" aria-selected="false">Compound</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="dasha" aria-selected="false">Dasha</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="kundali" aria-selected="false">Ank Kundali</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="first" aria-selected="false">First letters</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="checks" aria-selected="false">Notes checks <span id="checksCount"></span></button>
+    <button class="mtab" role="tab" data-grp="notes" data-tab="notes" aria-selected="false">Notes library</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="life" aria-selected="false">Life reading <span>beta</span></button>
+    <button class="mtab" role="tab" data-grp="notes" data-tab="saved" aria-selected="false">Saved <span id="savedCount"></span></button>
+    <button class="mtab" role="tab" data-grp="notes" data-tab="rate" aria-selected="false">Ratings &amp; notes</button>
   </nav>
 
   <!-- NAME FINDER -->
@@ -5965,7 +5975,18 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   across.addEventListener("change", renderPerson);
 
   // ======================= tabs =======================
+  // the 14 worksheets sit in four groups: a group shows only its own tabs
+  function showGroup(grp) {
+    document.querySelectorAll(".mgroup").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.grp === grp)));
+    document.querySelectorAll(".mtab").forEach((t) => { t.hidden = t.dataset.grp !== grp; });
+  }
+  document.querySelectorAll(".mgroup").forEach((b) => b.addEventListener("click", () => {
+    const last = lsGet("lpv-tab-" + b.dataset.grp), first = document.querySelector('.mtab[data-grp="' + b.dataset.grp + '"]');
+    showTab(last && document.querySelector('.mtab[data-tab="' + last + '"][data-grp="' + b.dataset.grp + '"]') ? last : first.dataset.tab);
+  }));
   function showTab(name) {
+    const tb = document.querySelector('.mtab[data-tab="' + name + '"]');
+    if (tb) { showGroup(tb.dataset.grp); lsSet("lpv-tab-" + tb.dataset.grp, name); }
     document.querySelectorAll(".mtab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
     document.querySelectorAll(".pane").forEach((p) => { p.hidden = p.id !== "pane-" + name; });
     lsSet("lpv-tab2", name);
@@ -9307,7 +9328,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   if (lsGet("lpv-sys") === "py") cpSys = "py";
   document.querySelectorAll(".sysbtn").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.sys === cpSys)));
   if (lsGet("lpv-inccent") === "0") $("incCentury").checked = false;
-  { const t = lsGet("lpv-tab2"); if (t && $("pane-" + t)) showTab(t); }
+  { const t = lsGet("lpv-tab2"), d = document.querySelector('.mtab[aria-selected="true"]'); showTab(t && $("pane-" + t) ? t : d ? d.dataset.tab : "finder"); }
   renderLock();
   renderKb();
   savedReady = true;

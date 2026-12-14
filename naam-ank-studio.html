@@ -4320,6 +4320,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const now = new Date();
     if (t > now) return { error: "That date is in the future." };
     if (y < 1800) return { error: "Pick a year from 1800 on." };
+    // a very old date is most likely a typo (1890 for 1990): still used, with a note
+    if (now.getFullYear() - y > 110) return { d, m, y, note: "That makes the person over 110. Check the year." };
     return { d, m, y };
   }
   function ageFrom(dob) {
@@ -4903,7 +4905,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const mini = (heads) => { const t = el("table", "mini"), tr = el("tr"); heads.forEach((h) => tr.appendChild(el("th", "", h))); t.appendChild(tr); return t; };
     const M = A.M, B = A.B, c2 = C2[pk(M, B)];
     // 1. Mulank–Bhagyank: first-level Raj Yoga
-    const c1 = card("Mulank " + M + " – Bhagyank " + B + " · Raj Yoga (first level)");
+    const c1 = card("Mulank " + M + " – Bhagyank " + B + " · Raj Yoga check (first level)");
     const vl = el("div", "vline"); vl.append(vdPill(A.ry.cls[0], A.ry.cls[1]), el("span", "", M === B ? "Same number" : A.ry.yes ? "Raj Yoga: both " + FAMILY(M) : A.ry.exc ? "Same family, but an exception: NOT Raj Yoga" : FAMILY(M) + " + " + FAMILY(B) + ": no Raj Yoga")); c1.appendChild(vl);
     if (c2) c1.appendChild(el("p", "note", "Combination " + pk(M, B) + ": " + c2[1] + (c2[0] !== "—" ? " · missing / bridge " + c2[0] : "") + ". " + c2[3]));
     if (A.ry.weak) c1.appendChild(el("p", "note", "Mulank or Bhagyank is repeated in the grid, which weakens the Raj Yoga."));
@@ -5662,7 +5664,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 
   // ======================= person inputs, age box =======================
   function renderAgeBox() {
-    $("dobErr").hidden = !P.dobErr; $("dobErr").textContent = P.dobErr;
+    { const de = P.dobErr || (P.dob && P.dob.note) || ""; $("dobErr").hidden = !de; $("dobErr").textContent = de; }
     { const nv = nameIn.value, ne = /[^\x00-\x7F]/.test(nv) && !/[A-Za-z]{2}/.test(nv) ? "Type the name in English letters (Priya, not प्रिया): the numbers come from the English spelling." : /\d/.test(nv) ? "The digits in the name count at their face value (a gamer tag like W0W0). For a person's name, type letters only." : "";
       $("nameErr").hidden = !ne; $("nameErr").textContent = ne; }
     if (P.dob) { $("ageBox").hidden = false; $("ageIn").hidden = true; $("ageLab").textContent = "Age today"; $("ageBox").textContent = P.ageObj.y + "y " + P.ageObj.m + "m"; }
@@ -7188,6 +7190,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // ---- one spelling: its first-name compound, then each surname / middle name
   // the four boxes: the 1st or 2nd letter is an enemy of the Moolank or the Bhagyank (Name Numerology chart)
   const NEG_MEAN = /\b(bad|dangerous|evil|wicked|poison|poisonous|sorrow|grief|disease|ugly|foolish|fool|thief|sinful|death|dead|corpse|enemy of|misfortune|unlucky|curse|cursed)\b/i;
+  // big brand names are not free to use in a handle or brand (Twitchz9, Jira Bazaar)
+  const TM_WORD = /twitch|youtube|insta(gram)?|tiktok|netflix|google|amazon|flipkart|jira|adidas|disney|marvel|pubg|fortnite|xbox|playstation|nintendo|samsung|reliance|zomato|swiggy|paytm|facebook|whatsapp/i;
   function letterBan(s, base, ban) {
     const Ls = s.toUpperCase().replace(/[^A-Z]/g, "");
     const tests = [[0, base.M, "Moolank"], [0, base.B, "Bhagyank"], [1, base.M, "Moolank"], [1, base.B, "Bhagyank"]];
@@ -7312,6 +7316,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const add = (t, tier) => { if (t === low || out.has(t) || /(.)\1\1/.test(t) || /[aeiou]{3}/.test(t) || t.length > low.length + 3 || wKey(t) !== key && tier < 3) return;
       const rr = (t.match(new RegExp(RUDE.source, "g")) || []).filter((m) => !rude0.includes(m)); if (rr.length) return; out.set(t, { s: cap(t), att: false, tier }); };
     const ruled = [];
+    // Indian spelling habits (th, ph) only for names Hindu families give, not Irfan or Jaspreet (Irphan, Jaspreeth)
+    const cmW = (FD.dir || []).filter((x) => x.sp.some((q) => q.toLowerCase() === low)).map((x) => x.comm || "").join(""), noTh = !!cmW && !/[hj]/.test(cmW);
     W_RULES.forEach(([a, b, tier, where]) => { for (let i = low.indexOf(a); i >= 0; i = low.indexOf(a, i + 1)) {
       if (where === "end" && i + a.length !== low.length) continue;
       if (where === "start" && i !== 0) continue;
@@ -7319,6 +7325,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (a.length === 1 && isV(a) && (low[i - 1] === a || low[i + 1] === a || isV(low[i - 1]) || isV(low[i + 1]))) continue;
       if ((a === "v" || a === "w") && i === low.length - 1) continue;
       if (a === "f" && low[i + 1] === "h") continue;
+      if (noTh && ((a === "t" && b === "th") || (a === "f" && b === "ph"))) continue;
       ruled.push([low.slice(0, i) + b + low.slice(i + a.length), tier]);
     } });
     // a doubled letter (Mittal, Aggarwal, Bhatt) changes how a name is said unless families already write it so: those come from the lists above
@@ -7495,6 +7502,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
           - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen - sndPen - newPen - negPen - tagPen
           // the person's own name first when it passes (most real accounts, and a quarter of stage and pen names, keep it)
           + pqOf(best) - (it.how && madeUp(best.s, it.how.get(best.s)) ? 8 : 0) + (x0 && (x0.own || c.ownName && x0.sp && x0.sp[0].toLowerCase() === c.ownName) || /^creator\|me\|/.test(it.key) ? 4 : 0);
+        if (it.kind !== "name" && TM_WORD.test(best.s)) continue;
+        // a brand word with a doubled vowel added inside it reads as a typo (Heritaage); at the very end it can pass
+        if (it.kind === "brand" && best.adj && /([aeiou])\1./i.test(best.s) && !/([aeiou])\1./i.test(it.sp ? it.sp[0] : "")) continue;
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
       }
       prog.firstElementChild.style.width = (items.length ? Math.round(i / items.length * 100) : 100) + "%";
@@ -7886,6 +7896,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         }
         if (b === "uu" && isV(s[i - 1])) continue;
         if (a === "t" && s[i + 1] === "h") continue;
+        if (o.noTh && ((a === "t" && b === "th") || (a === "f" && b === "ph") || (a === "th" && b === "t"))) continue;
         if (a === "ch" && s[i + 2] === "h") continue;
         if (a === "f" && s[i + 1] === "h") continue;
         if ((a === "v" || a === "w") && (i === s.length - 1 || isV(s[i - 1] || "a"))) continue;   // Vishva ↔ Vishwa
@@ -8450,7 +8461,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   function cxOpts(k) {
     const low = k.word.toLowerCase();
     let g = $("cxGender").value || genderHint(nameIn.value) || cxGenderOf(k.word);
-    return { w0: low, dbl: $("cxDbl").checked, loose: $("cxLoose").checked, first: $("cxFirst").checked, g, depth: 3, nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length };
+    // the name's own community: Indian spelling habits (Rohith, Phiroz) are for names Hindu families give, not for
+    // Jaspreet, Irfan or Christopher (Jaspreeth, Irphan, Christhopher read as mistakes)
+    const xs = (FD.dir || []).filter((x) => x.sp.some((q) => q.toLowerCase() === low)), cm = xs.map((x) => x.comm || "").join("");
+    const noTh = xs.length > 0 && !/[hj]/.test(cm);
+    return { w0: low, dbl: $("cxDbl").checked, loose: $("cxLoose").checked, first: $("cxFirst").checked, g, depth: 3, noTh, nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length };
   }
   async function cxRun(wantSim) {
     const run = ++cxRunN, out = $("cxOut"), info = $("cxInfo"), prog = $("cxProg");
@@ -9018,9 +9033,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     computePerson();
     if (!P.k) { $("cmpInfo").textContent = P.dobErr || "Enter a date of birth."; dobIn.value = keepDob; computePerson(); return; }
     const tF = parseMasters($("cmpTF").value), tL = parseMasters($("cmpTL").value);
+    // say what was left out rather than drop it quietly: a target that is not a number, symbols inside a name
+    const badT = [$("cmpTF").value, $("cmpTL").value].some((v) => v.trim() && !/\d/.test(v));
+    const sym = names.filter((x) => /[^A-Za-z .'\-]/.test(x));
     const k = { base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF, mastL: tL, exact: true, showFlags: true, needFirst: false, needOn: () => true, repeatOk: () => true,
       age: P.ageObj ? P.ageObj.age : null, tails: [], tF, tL, hasT: tF.length + tL.length > 0, memo: new Map() };
-    $("cmpInfo").textContent = "Moolank " + P.M + " · Bhagyank " + P.B + " · age " + fmtAge(P.ageObj.age) + (tF.length || tL.length ? " · targets: first " + (tF.join("/") || "—") + ", full " + (tL.join("/") || "—") : "") + ". The surname's own sounds don't count in the score, as in the Name finder.";
+    $("cmpInfo").textContent = "Moolank " + P.M + " · Bhagyank " + P.B + " · age " + fmtAge(P.ageObj.age) + (tF.length || tL.length ? " · targets: first " + (tF.join("/") || "—") + ", full " + (tL.join("/") || "—") : "") + (badT ? " · a target must be a number from 1 to 99, so it was left out" : "") + (sym.length ? " · only letters count, so symbols and digits in " + sym.join(", ") + " were left out" : "") + ". The surname's own sounds don't count in the score, as in the Name finder.";
     const tb = el("table", "cmpt"), hr = el("tr");
     ["Name", "First name", "Full name", "Start checks", "Combinations", "Sound", "✕", "!", "Dasha now", "Target", "Score /100", "Δ vs first", ""].forEach((h) => hr.appendChild(el("th", "", h)));
     tb.appendChild(hr);

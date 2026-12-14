@@ -6492,6 +6492,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       list.forEach((x) => { if (x.cats.includes("P")) x.sp.forEach((s) => inUse[x.g] && inUse[x.g].add(s.toLowerCase())); });
       mergeMore(list, more);
       list.forEach((x) => { if (x.cats.includes("P") && inUse[x.g]) x.sp.forEach((s) => inUse[x.g].add(s.toLowerCase())); });
+      // names used by both girls and boys (unisex): a hand-made entry for each gender (Harpreet, Navneet), or a known unisex name
+      const curG = new Map();
+      list.forEach((x) => { if (x.cur && /^[MF]$/.test(x.g)) { const q = x.sp[0].toLowerCase(); curG.set(q, (curG.get(q) || "") + x.g); } });
+      const uni = new Set(UNISEX);
+      curG.forEach((v, q) => { if (v.includes("M") && v.includes("F")) uni.add(q); });
+      list.forEach((x) => { if (/^[MF]$/.test(x.g) && x.cats.includes("P") && uni.has(x.sp[0].toLowerCase())) { const k0 = skey(x.sp[0]); x.sp.forEach((s) => { if (skey(s) === k0 && /a$/i.test(s) === /a$/i.test(x.sp[0])) uni.add(s.toLowerCase()); }); } });
+      uni.forEach((q) => { inUse.M.add(q); inUse.F.add(q); });
+      FD.uni = uni;
       FD.dir = list; FD.brands = brands; FD.cr = crw; FD.inUse = inUse;
       FD.crTheme = Object.fromEntries(crw.themes.map(([id, lab, ws]) => [id, { lab, ws }]));
       FST.theme = FST.theme.filter((t) => FD.crTheme[t]); if (!FST.theme.length) FST.theme = ["gaming"];
@@ -6571,12 +6579,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const want = [...(CX_COMPAT[c] || c)].filter((q) => COMM_LAB[q]);
     if (want.join("") !== FST.comm.join("")) { FST.comm = want; segPaint("fComm", "comm", true); fSave(); }
   }
+  const fG = () => FST.gender === "U" ? "" : FST.gender;   // Unisex shows names of either gender used by both
   function fGenderAuto() {
     const w = fFirst();
     if (!w || FST.gAuto === w || !FD.dir) return;
     const g = genderHint(nameIn.value) || cxGenderOf(w);
     FST.gAuto = w;
-    if (g && g !== FST.gender) { FST.gender = g; segPaint("fGender", "gender", false); fSave(); }
+    if (g && g !== FST.gender && FST.gender !== "U") { FST.gender = g; segPaint("fGender", "gender", false); fSave(); }
   }
   function segPaint(id, key, multi) {
     $(id).querySelectorAll("button").forEach((b) => {
@@ -6614,7 +6623,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   }
   (function buildButtons() {
     segBuild("fFor", FOR_OPTS, "for", false);
-    segBuild("fGender", [["M", "Boy / man"], ["F", "Girl / woman"], ["", "Either"]], "gender", false);
+    segBuild("fGender", [["M", "Boy / man"], ["F", "Girl / woman"], ["U", "Unisex"], ["", "Either"]], "gender", false);
     segBuild("fStyle", [["m", "Modern", "names given today (Ishaan, Sana, Aarav)"], ["c", "Classic", "known, still used, older in feel"], ["t", "Traditional", "from the sacred lists, rarely given today"]], "style", true);
     segBuild("fComm", [["", "Any"]].concat(["h", "m", "s", "c", "j", "b", "p", "e", "i", "w"].map((k) => [k, COMM_LAB[k]])), "comm", true);
     segBuild("fReg", [["", "All of India"]].concat(Object.entries(REG_LAB)), "reg", true);
@@ -6637,7 +6646,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       F_IDS.forEach((id) => { if (o[id] === undefined) return; const x = $(id); if (x.type === "checkbox") x.checked = !!o[id]; else x.value = String(o[id]).slice(0, 300); });
       if (o.st && typeof o.st === "object") {
         if (FOR_OPTS.some((f) => f[0] === o.st.for)) FST.for = o.st.for;
-        if (["M", "F", ""].includes(o.st.gender)) FST.gender = o.st.gender;
+        if (["M", "F", "U", ""].includes(o.st.gender)) FST.gender = o.st.gender;
         if (typeof o.st.gAuto === "string") FST.gAuto = o.st.gAuto.slice(0, 40);
         if (typeof o.st.cAuto === "string") FST.cAuto = o.st.cAuto.slice(0, 40);
         if (["2", "3", "4", "9"].includes(o.st.syl)) FST.syl = o.st.syl;
@@ -7110,10 +7119,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const kp = NS ? (Object.fromEntries(NS.keeps)["keeps first name"] || 0) : 0;
       // a name already on the lists keeps its card (and its meaning) and is moved up; otherwise a card of its own
       c.ownName = nm.toLowerCase();
-      const listed = FD.dir.some((x) => x.sp.some((sp) => sp.toLowerCase() === c.ownName) && (!FST.gender || x.g === FST.gender)
+      const listed = FD.dir.some((x) => x.sp.some((sp) => sp.toLowerCase() === c.ownName) && (!fG() || x.g === fG() || isUni(x))
         && (effCats(x).includes(want) || (f === "pen" && effCats(x).includes("P") && x.mean)));
       if (!listed && okSpell(nm) && !(OV.hide[key] && !c.showHidden)) {
-        const x = { name: nm, sp: [nm], g: FST.gender || "M", comm: "", style: "m", cats: "PS", syl: Math.max(1, (nm.toLowerCase().replace(/e$/, "").match(/[aeiouy]+/g) || []).length),
+        const x = { name: nm, sp: [nm], g: fG() || "M", comm: "", style: "m", cats: "PS", syl: Math.max(1, (nm.toLowerCase().replace(/e$/, "").match(/[aeiouy]+/g) || []).length),
           mean: "Your own first name", src: "Your own first name" + (kp ? ": " + pctOf(kp) + " of " + NS.n.toLocaleString() + " real " + f + " names keep the first name" : ""), use: 0, grp: "", sacred: "", iast: "", cur: false, reg: "", key, own: true };
         items.push({ kind: "name", key, name: nm, x, mean: x.mean, use: 0, syl: x.syl, sp: [nm], allSp: [nm] });
       }
@@ -7122,9 +7131,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const pool = FD.dir.filter((x) => {
       const cats = effCats(x);
       if (!(cats.includes(want) || (f === "pen" && cats.includes("P") && x.mean) || (f === "baby" && c.dev && cats.includes("D")))) return false;
-      if (FST.gender && x.g !== FST.gender && f !== "gamer") return false;
+      if (FST.gender === "U" && !isUni(x)) return false;
+      if (fG() && x.g !== fG() && f !== "gamer" && !isUni(x)) return false;
       // a gamer tag may borrow a name of either gender only when that spelling is used for both (not KalavatiPrime for a boy)
-      if (FST.gender && x.g !== FST.gender && f === "gamer" && FD.inUse && FD.inUse[FST.gender] && !x.sp.some((q) => FD.inUse[FST.gender].has(q.toLowerCase()))) return false;
+      if (fG() && x.g !== fG() && f === "gamer" && FD.inUse && FD.inUse[fG()] && !x.sp.some((q) => FD.inUse[fG()].has(q.toLowerCase()))) return false;
       if (f === "baby" && !cats.includes("P") && !c.dev) return false;
       if (f === "baby" && FST.style.length && !FST.style.includes(x.style) && !(cats.includes("D") && c.dev && !cats.includes("P"))) return false;
       if (f !== "gamer" && FST.comm.length && ![...x.comm].some((k) => FST.comm.includes(k))) return false;
@@ -7143,9 +7153,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     pool.sort((a, b) => b.cur - a.cur || b.use - a.use || (a.style > b.style ? 1 : -1));
     const taken = new Set();
     pool.forEach((x) => {
-      const sp = x.sp.filter((s) => { const k = s.toUpperCase() + x.g; if (taken.has(k)) return false; return true; });
+      const gk = isUni(x) ? "U" : x.g;   // Kiran is listed as a boy's and a girl's name: one card
+      const sp = x.sp.filter((s) => { const k = s.toUpperCase() + gk; if (taken.has(k)) return false; return true; });
       if (!sp.length) return;
-      sp.forEach((s) => taken.add(s.toUpperCase() + x.g));
+      sp.forEach((s) => taken.add(s.toUpperCase() + gk));
       const ok = sp.filter(okSpell);
       if (!ok.length) return;
       items.push({ kind: "name", key: x.key, name: x.name, x, mean: x.mean, use: x.use, syl: x.syl, sp: ok, allSp: sp });
@@ -7156,9 +7167,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const comms = FST.comm.length ? FST.comm : ["h", "m", "s", "c", "j", "b", "p", "e"];
       c.startMemo = c.startMemo || new Map();
       const startOk = (w) => startClean(w, c);
-      const made = genNames(comms, FST.gender);
+      const made = FST.gender === "U" ? [] : genNames(comms, fG());
       const coined = [];
-      comms.forEach((cm) => coined.push(...coinBeam(cm, FST.gender, startOk, c.tails, comms.length > 2 ? 90 : 650)));
+      if (FST.gender !== "U") comms.forEach((cm) => coined.push(...coinBeam(cm, fG(), startOk, c.tails, comms.length > 2 ? 90 : 650)));
       made.concat(coined).forEach((n) => {
         const low = n.w.toLowerCase();
         if (known.has(low) || taken.has(n.w.toUpperCase() + n.g) || !okSpell(n.w)) return;
@@ -7192,16 +7203,16 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         if ((perEnd.get(end) || 0) >= 2) return;
         perEnd.set(end, (perEnd.get(end) || 0) + 1);
         const key = "tag|" + n.w.toLowerCase();
-        if (taken.has(n.w.toUpperCase() + (FST.gender || "M")) || (OV.hide[key] && !c.showHidden)) return;
-        taken.add(n.w.toUpperCase() + (FST.gender || "M"));
+        if (taken.has(n.w.toUpperCase() + (fG() || "M")) || (OV.hide[key] && !c.showHidden)) return;
+        taken.add(n.w.toUpperCase() + (fG() || "M"));
         items.push({ kind: "tag", key, name: n.w, mean: "Coined gamer tag: a strong-sounding made-up word", use: 0, syl: (n.w.toLowerCase().match(/[aeiouy]+/g) || []).length, sp: [n.w], noAdj: true });
       });
       // ready gamer-tag ideas from the business list (Phantom, Reaper, Gandiva …)
       (FD.brands || []).forEach((cat) => cat.s.forEach((s) => {
         if (!/^Gamer tag/.test(s[0])) return;
         s[1].concat(s[2]).forEach((n) => {
-          if (!/^[A-Za-z]+$/.test(n) || taken.has(n.toUpperCase() + (FST.gender || "M")) || !okSpell(n)) return;
-          taken.add(n.toUpperCase() + (FST.gender || "M"));
+          if (!/^[A-Za-z]+$/.test(n) || taken.has(n.toUpperCase() + (fG() || "M")) || !okSpell(n)) return;
+          taken.add(n.toUpperCase() + (fG() || "M"));
           const key = "tag|" + n.toLowerCase();
           if (OV.hide[key] && !c.showHidden) return;
           items.push({ kind: "tag", key, name: n, mean: s[0].replace(/^Gamer tag \((.*)\)$/, "$1 gamer tag"), use: 0, syl: Math.max(1, (n.toLowerCase().match(/[aeiouy]+/g) || []).length), sp: [n] });
@@ -7364,7 +7375,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   function famTails(fc, x, c) {
     // the communities chosen in step 1 that this name belongs to (a Sikh and Hindu name, Sikh chosen: Sikh surnames)
     const xc = (x && x.comm) || "", ch = FST.comm.join(""), both = ch ? [...xc].filter((q) => ch.includes(q)).join("") : xc;
-    const F = c.fam, comm = both || ch || xc || "h", g = (x && x.g) || FST.gender || "M", key = fc + "|" + comm + "|" + g;
+    const F = c.fam, comm = both || ch || xc || "h", g = (x && x.g) || fG() || "M", key = fc + "|" + comm + "|" + g;
     if (F.memo.has(key)) return F.memo.get(key);
     const out = [], seen = new Set();
     const add = (mid, sur, o) => { const t = [mid, sur].filter(Boolean).join(" "), q = t.toLowerCase(); if (seen.has(q)) return; seen.add(q); out.push(Object.assign({ t, c: t ? sumChald(t) : 0, sfix: sur ? soundScore(sur) : 0, mid, sur }, o)); };
@@ -7416,7 +7427,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // no surname: a stage surname or a gamer-tag ending chosen to fit, one set per spelling
     const genPool = f === "pen" && $("fGenSur").checked && !listOf($("fSur").value).length ? PEN_SURNAMES
       : f === "stage" && $("fGenSur").checked && !listOf($("fSur").value).length ? FD.cr.stage_surnames
-      : f === "gamer" && $("fGenSur").checked && !surs.length ? (FST.gender === "F" ? FD.cr.gamer_ends.filter((e) => !/^(King|God|Boss)$/.test(e)).concat(["Queen"]) : FD.cr.gamer_ends) : null;
+      : f === "gamer" && $("fGenSur").checked && !surs.length ? (fG() === "F" ? FD.cr.gamer_ends.filter((e) => !/^(King|God|Boss)$/.test(e)).concat(["Queen"]) : FD.cr.gamer_ends) : null;
     const genJoin = f === "gamer" ? "" : " ";
     const mids = f === "baby" ? listOf($("fMid").value) : [];
     const midOpts = mids.length ? ($("fNoMid").checked ? [""].concat(mids) : mids) : [""];
@@ -7538,9 +7549,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         // the base name of the chosen gender (no Hira marked as a boy's name for a girl), no Raja or God words for a girl (Yamaraja)
         if (FST.for === "gamer" && it.kind === "name" && x0) {
           if (/^from |‘|a sort of|ladle|brother of|door-?keeper|troop|demon|d[aā]nava|asura|r[aā]k[sṣ]asa/i.test(x0.mean || "") || !inUse && /name of|son of|daughter of/i.test(x0.mean || "")) continue;
-          if (FST.gender && x0.g && x0.g !== FST.gender) continue;
+          if (fG() && x0.g && x0.g !== fG() && !isUni(x0)) continue;
         }
-        if (FST.for === "gamer" && FST.gender === "F" && /raja?$|raja[A-Z]|king|god|lord|boss/i.test(best.s)) continue;
+        if (FST.for === "gamer" && fG() === "F" && /raja?$|raja[A-Z]|king|god|lord|boss/i.test(best.s)) continue;
         // a name of two letters (Ve, Bi) or an everyday word (Barfi, Kirana) is not suggested as a name
         if (it.kind === "name" && (best.s.length < 3 && !(x0 && x0.cur) || NAME_WORD.has(best.s.toLowerCase()))) continue;
         // a brand word with a doubled vowel added inside it reads as a typo (Heritaage); at the very end it can pass
@@ -7722,7 +7733,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // what the name is
     const tags = el("div", "ftags"), tag = (t) => tags.appendChild(el("span", "ftag", t));
     if (x) {
-      tag(x.g === "M" ? "Boy" : "Girl");
+      tag(gLab(x));
       [...x.comm].forEach((k) => COMM_LAB[k] && tag(COMM_LAB[k]));
       if (x.reg && x.reg.length <= 2) [...x.reg].forEach((k) => REG_LAB[k] && tag(REG_LAB[k]));
       tag(STYLE_LAB[x.style] || "");
@@ -8191,6 +8202,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return ind || c0;
   }
   // the other words of a full name can tell the gender when the first name is used by both (Gurpreet Kaur, Kiran Kumar)
+  // names used by both girls and boys; the lists add Harpreet, Navneet and the like from their own entries
+  const UNISEX = ("harsimran simranjit simranjeet kausar kaushar kiran jyoti amandeep sukhpreet prabhjot navjot jaspal kamaljeet "
+    + "alex jordan taylor riley morgan casey jamie avery quinn cameron rowan charlie sam drew parker reese sage hayden skyler finley emerson dakota peyton").split(" ");
+  const isUni = (x) => !!(FD.uni && x && x.sp && FD.uni.has(x.sp[0].toLowerCase()));
+  const gLab = (x) => isUni(x) ? "Boy or girl" : x.g === "M" ? "Boy" : "Girl";
   const G_WORD = { kaur: "F", devi: "F", kumari: "F", begum: "F", khatoon: "F", khatun: "F", bai: "F", ben: "F", bibi: "F", rani: "F", kumar: "M", singh: "M", bhai: "M", prasad: "M", lal: "M" };
   function genderHint(full) {
     const ws = String(full || "").toLowerCase().split(/\s+/).slice(1).map((t) => t.replace(/[^a-z]/g, ""));
@@ -8202,6 +8218,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // the gender most people with this spelling have (Priya is in the lists for both, nearly always a girl)
     // a curated entry decides; otherwise the voter-roll counts
     const w = word.toLowerCase(), wt = { M: 0, F: 0 }, cur = { M: 0, F: 0 };
+    if (FD.uni && FD.uni.has(w)) return "";
     FD.dir.forEach((x) => { if (effCats(x).includes("P") && wt[x.g] !== undefined && x.sp.some((s) => s.toLowerCase() === w)) { wt[x.g] += (x.use || 0) + 1; if (x.cur) cur[x.g]++; } });
     if (cur.M !== cur.F && !(cur.M && cur.F)) return cur.M ? "M" : "F";
     const sum = wt.M + wt.F;
@@ -8629,7 +8646,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const x = c.x, tags = [];
       tags.push("keeps “" + c.part + "” from " + orig.s);
       if (x) {
-        tags.push(x.g === "M" ? "Boy" : "Girl");
+        tags.push(gLab(x));
         [...x.comm].slice(0, 2).forEach((q) => COMM_LAB[q] && tags.push(COMM_LAB[q]));
         if (/^Used in India/.test(x.src || "")) tags.push(x.src.replace(/ · .*$/, "").replace(/, most in.*$/, ""));
       } else tags.push("Invented: not in the name lists");
@@ -8809,7 +8826,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (simC) simReal.sort((a, b) => ((b.x.comm || "").includes(simC[0]) ? 1 : 0) - ((a.x.comm || "").includes(simC[0]) ? 1 : 0));
     if (simReal.length) {
       cxHead(out, "Real names that sound like it", "Names from the name lists that keep part of the sound of " + orig.s + " and start with a letter that suits the date of birth. “Suggest similar names” shows more.");
-      simReal.slice(0, 6).forEach((c) => out.appendChild(cxCard(c.v, k0, orig, { label: "I" + (++n), sim: true, sub: c.x.mean || "", tags: ["keeps “" + c.part + "” from " + orig.s, c.x.g === "M" ? "Boy" : "Girl"] })));
+      simReal.slice(0, 6).forEach((c) => out.appendChild(cxCard(c.v, k0, orig, { label: "I" + (++n), sim: true, sub: c.x.mean || "", tags: ["keeps “" + c.part + "” from " + orig.s, gLab(c.x)] })));
     }
   }
   // ---- compare two names: a card number or a full name
@@ -8913,7 +8930,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
           res: fRes.map((r) => { const x = r.it.x || {}; const b = r.best;
             return { s100: score100(b.best.score), gen: !!x.gen, name: r.it.name, sp: b.s, main: (r.it.sp || [])[0], adj: !!b.adj, fix: !!b.fix, att: !!b.att, wuse: x.wuse || 0, more: !!x.more, gshare: x.gshare, spi: b.spi || 0, full: b.best.full, bad: b.best.t.bad, warn: b.best.t.warn, score: Math.round(b.best.score * 10) / 10,
               kind: r.it.kind, how: r.it.how ? r.it.how.get(b.s) || "" : "", why: r.it.why ? r.it.why.get(b.s) || "" : "", hs: r.rs ? r.rs.filter((q) => q.best).map((q) => q.s + "=" + q.fc + (q.best.t.bad ? "x" : "")) : [],
-              fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: b.best.init >= 1, mid: b.best.tail && b.best.tail.msug ? b.best.tail.mid : "", sur: b.best.tail && b.best.tail.ssug ? b.best.tail.sur : "", combos: b.best.combos || [] }; }) };
+              fit: Math.round(r.fit * 10) / 10, use: x.use || 0, cur: !!x.cur, coin: !!x.coin, mean: x.mean || "", style: x.style, syl: x.syl, g: isUni(x) ? "U" : x.g, comm: x.comm || "", reg: x.reg || "", fc: b.fc, fullC: b.best.fullC, sc: b.best.sc, init: b.best.init >= 1, mid: b.best.tail && b.best.tail.msug ? b.best.tail.mid : "", sur: b.best.tail && b.best.tail.ssug ? b.best.tail.sur : "", combos: b.best.combos || [] }; }) };
       },
   };
   if (/[?&]nftest\b/.test(location.search)) { window.NF_TEST = NF; NF.rvCorrect = (c) => rvCorrect(c); NF.rvCase = (i) => rvCase(i); }

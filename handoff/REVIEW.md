@@ -91,7 +91,7 @@ as proposals for you to approve.
 ## Site, data and look
 
 61. **Fixed.** Typos: "Piyanshu" in three places and "1 sections match".
-62. **Proposal.** The GitHub site's front page (index.html) is an older, unrelated "Number selector", not the studio. How to improve: make the studio the front page (this touches main, so it waits for your yes).
+62. **Decided (Dec 14).** The GitHub site's front page (index.html) is the older "Number selector", not the studio. Your answer: the front page stays as it is. No change.
 63. **Proposal.** The data is 48 MB, slow on a phone, and the app has no Hindi option or privacy line. How to improve: load data in parts, add a Hindi switch for labels and readings, and one line saying nothing leaves the device. I could not take phone screenshots here, so a check on a real phone is still needed.
 
 ## Second pass: every start letter, every target, gender on every path

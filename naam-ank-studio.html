@@ -5204,12 +5204,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (!KB.length) { $("kbInfo").textContent = "The notes did not load."; return; }
     if (!KB[kbCh] || KB[kbCh].lv !== 2) kbCh = KB.find((s) => s.lv === 2).i;
     renderKbToc();
-    const q = kbQ.value.trim().toLowerCase();
+    // Moolank, Mulank and Raj Yog, Rajyoga, Raj Yoga find the same notes
+    const kbNorm = (t) => t.toLowerCase().replace(/\b(moolank|mulank|moolang|mulaank)\b/g, "mulank").replace(/\b(bhagyank|bhagyaank|bhagyang)\b/g, "bhagyank")
+      .replace(/\braj\s*yoga?\b/g, "rajyog").replace(/\bdasha?\b/g, "dasha").replace(/\bkundli\b/g, "kundali");
+    const q = kbNorm(kbQ.value.trim());
     if (q) {
       const toks = q.split(/\s+/).filter(Boolean).slice(0, 8);
       const res = toks.map((t) => /^\d+$/.test(t) ? new RegExp("(^|\\D)" + t + "(\\D|$)") : new RegExp("(^|[^a-z0-9])" + escRe(t), "i"));
-      const hits = KB.filter((s) => s.lv >= 2 && res.every((r) => r.test(s.title + "\n" + s.lines.join("\n"))));
-      $("kbInfo").textContent = hits.length ? hits.length + " section" + (hits.length > 1 ? "s" : "") + " match “" + kbQ.value.trim() + "”" + (hits.length > 80 ? " (first 80 shown)" : "") + "." : "Nothing in the notes matches “" + kbQ.value.trim() + "”.";
+      const hits = KB.filter((s) => s.lv >= 2 && res.every((r) => r.test(s._n || (s._n = kbNorm(s.title + "\n" + s.lines.join("\n"))))));
+      $("kbInfo").textContent = hits.length ? hits.length + (hits.length > 1 ? " sections match “" : " section matches “") + kbQ.value.trim() + "”" + (hits.length > 80 ? " (first 80 shown)" : "") + "." : "Nothing in the notes matches “" + kbQ.value.trim() + "”.";
       hits.slice(0, 80).forEach((s) => {
         const hit = el("div", "hit");
         const crumb = [s.h2 ? s.h2.title : "", s.h3 ? s.h3.title : ""].filter(Boolean).join(" › ");

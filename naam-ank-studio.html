@@ -760,7 +760,7 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="fhero">
         <div>
           <h2>Name correction</h2>
-          <p class="note">Keeps how the name is said and changes its spelling here and there (a / aa, i / ee, t / th, a silent H …) so that more of it is positive by your notes, your pair ratings and the name dasha running at the person's age. It uses the name, date of birth and master numbers in the person card above. When spelling can't clear the ✕, it suggests names that keep part of the sound, like Anshul for Piyanshu, and other surnames.</p>
+          <p class="note">Keeps how the name is said and changes its spelling here and there (a / aa, i / ee, t / th, a silent H …) so that more of it is positive by your notes, your pair ratings and the name dasha running at the person's age. It uses the name, date of birth and master numbers in the person card above. When spelling can't clear the ✕, it suggests names that keep part of the sound, like Anshul for Priyanshu, and other surnames.</p>
         </div>
       </div>
       <div class="fstep">
@@ -848,7 +848,7 @@ details.kbd .kb { font-size: 13.5px; }
         <p class="note">Compare: type two card numbers (0 is the name as typed, 1, 2 … the spellings, S1 … the similar names, N1 … the surnames) or any full names. The table shows both side by side with the difference, and below it which ✕ and ! go, stay and come new.</p>
         <p class="note">Name dasha: the running alphabet of the full name is worked out at the person's age (from the date of birth). A favourable letter running now adds 4 to the score, a mixed one takes away 1, a challenging one (C, H, L, O, Q) takes away 6. The next letter counts half of that when it starts within 5 years, a fifth otherwise. Among the middle-name options the one that gives the better dasha is picked.</p>
         <p class="note">Score: the same as the Name finder. A compound exactly on a master number adds 8, on the same single digit 4. Compound verdicts from your notes add 3 or take away 2 or 6. Your two-letter pair ratings add up. Each ✕ takes away 10 and each ! takes away 1.5. Spellings that need more changes rank a little lower.</p>
-        <p class="note">Similar names: names from the name lists that share at least four sounds in a row with the name (Anshul, Anshuman and Priyansh share “ansh” with Piyanshu), plus a few made from that shared part with a common ending, marked invented. Each is scored the same way, with its own best spelling.</p>
+        <p class="note">Similar names: names from the name lists that share at least four sounds in a row with the name (Anshul, Anshuman and Priyansh share “ansh” with Priyanshu), plus a few made from that shared part with a common ending, marked invented. Each is scored the same way, with its own best spelling.</p>
       </details>
     </div>
   </section>
@@ -4312,6 +4312,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     let d, m, y, mm = s.match(/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$/);
     if (mm) { d = +mm[1]; m = +mm[2]; y = +mm[3]; }
     else if ((mm = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) { y = +mm[1]; m = +mm[2]; d = +mm[3]; }
+    else if ((mm = s.match(/^(\d{2})(\d{2})(\d{4})$/))) { d = +mm[1]; m = +mm[2]; y = +mm[3]; }
     else return { error: "Type the date as DD-MM-YYYY, for example 23-10-1987." };
     const t = new Date(y, m - 1, d);
     if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) return { error: "That date does not exist on the calendar." };
@@ -5221,7 +5222,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       return;
     }
     const ch = KB[kbCh], kids = kbBlock(ch).filter((s) => s.lv === 3);
-    $("kbInfo").textContent = ch.title + " · " + (kids.length ? kids.length + " sections. Click a section to open it." : "");
+    $("kbInfo").textContent = ch.title + " · " + (kids.length ? kids.length + (kids.length === 1 ? " section" : " sections") + ". Click a section to open it." : "");
     const h = el("h2", "", ch.title); out.appendChild(h);
     out.appendChild(renderMd(ch.lines));
     if (kids.length > 1) { const all = el("button", "kbbtn", "Open all sections"); all.type = "button"; all.addEventListener("click", () => out.querySelectorAll("details.kbd").forEach((d) => { d.open = true; })); out.appendChild(all); }
@@ -6496,6 +6497,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         if (multi) { if (v === "") FST[key] = []; else { const a = FST[key], i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { a.push(v); if (key === "theme" && a.length > 4) a.shift(); } } }
         else FST[key] = v;
         if (key === "gender") FST.gAuto = fFirst();
+        if (key === "comm") FST.cAuto = fSurWord();
         segPaint(id, key, multi); fSave(); fModeView();
       });
       box.appendChild(b);
@@ -6504,6 +6506,19 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   }
   // the gender follows the person's own first name (Niharika: girl) until you pick one for that name yourself
   const fFirst = () => ((nameIn.value.trim().split(/\s+/)[0] || "").replace(/[^A-Za-z]/g, "")).toLowerCase();
+  // a baby's community follows the family surname (Khan: Muslim names; Iyer: Hindu, Sikh, Jain or Buddhist names) until you pick one for that surname
+  const HINDU_SUR = new Set("sharma verma varma gupta iyer iyengar nair menon pillai reddy rao naidu patel joshi mishra pandey tiwari tripathi trivedi chaturvedi dwivedi dubey shukla srivastava saxena mathur kulkarni deshpande deshmukh patil jadhav pawar chatterjee banerjee mukherjee bhattacharya chakraborty ghosh bose sen das dutta agarwal aggarwal bansal goel mittal yadav chauhan rathore thakur bhatt bhat desai nayak hegde shetty kamath acharya chaudhary choudhary sinha jha prasad pathak upadhyay bajpai awasthi tyagi rawat negi bisht kapoor khanna malhotra mehra arora chopra bhatia sethi tandon ahuja singh".split(" "));
+  const fSurWord = () => { const l = listOf($("fSur").value); const w = l.length ? l[0] : (nameIn.value.trim().split(/\s+/).length > 1 ? nameIn.value.trim().split(/\s+/).pop() : ""); return (w || "").toLowerCase().replace(/[^a-z']/g, ""); };
+  function fCommAuto() {
+    if (FST.for !== "baby") return;
+    const s = fSurWord();
+    if (!s || FST.cAuto === s) return;
+    FST.cAuto = s;
+    const c = SUR_COMM.get(s) || (HINDU_SUR.has(s) ? "h" : "");
+    if (!c) return;
+    const want = [...(CX_COMPAT[c] || c)].filter((q) => COMM_LAB[q]);
+    if (want.join("") !== FST.comm.join("")) { FST.comm = want; segPaint("fComm", "comm", true); fSave(); }
+  }
   function fGenderAuto() {
     const w = fFirst();
     if (!w || FST.gAuto === w || !FD.dir) return;
@@ -6572,6 +6587,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         if (FOR_OPTS.some((f) => f[0] === o.st.for)) FST.for = o.st.for;
         if (["M", "F", ""].includes(o.st.gender)) FST.gender = o.st.gender;
         if (typeof o.st.gAuto === "string") FST.gAuto = o.st.gAuto.slice(0, 40);
+        if (typeof o.st.cAuto === "string") FST.cAuto = o.st.cAuto.slice(0, 40);
         if (["2", "3", "4", "9"].includes(o.st.syl)) FST.syl = o.st.syl;
         ["style", "comm", "mean"].forEach((k) => { if (Array.isArray(o.st[k])) FST[k] = o.st[k].filter((v) => typeof v === "string" && v.length === 1).slice(0, 20); });
         if (Array.isArray(o.st.theme)) FST.theme = o.st.theme.filter((v) => typeof v === "string" && /^[a-z]{2,12}$/.test(v)).slice(0, 4);
@@ -7114,7 +7130,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         raw.push({ w: cap(w), g: "M" });
       }))));
       const knownT = new Set(FD.dir.flatMap((x) => x.sp.map((s) => s.toLowerCase())));
+      // at most two coined tags per ending, so the list is not Zharzar, Zurzar, Zukzar, Zhirzar …
+      const perEnd = new Map();
       bestOf(raw.filter((n) => !knownT.has(n.w.toLowerCase()) && okSpell(n.w) && startClean(n.w, c)), c.tails, 280).forEach((n) => {
+        const end = FIERCE.find((e) => e.length > 1 && n.w.toLowerCase().endsWith(e)) || n.w.slice(-1).toLowerCase();
+        if ((perEnd.get(end) || 0) >= 2) return;
+        perEnd.set(end, (perEnd.get(end) || 0) + 1);
         const key = "tag|" + n.w.toLowerCase();
         if (taken.has(n.w.toUpperCase() + (FST.gender || "M")) || (OV.hide[key] && !c.showHidden)) return;
         taken.add(n.w.toUpperCase() + (FST.gender || "M"));
@@ -7137,6 +7158,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 
   // ---- one spelling: its first-name compound, then each surname / middle name
   // the four boxes: the 1st or 2nd letter is an enemy of the Moolank or the Bhagyank (Name Numerology chart)
+  const NEG_MEAN = /\b(bad|dangerous|evil|wicked|poison|poisonous|sorrow|grief|disease|ugly|foolish|fool|thief|sinful|death|dead|corpse|enemy of|misfortune|unlucky|curse|cursed)\b/i;
   function letterBan(s, base, ban) {
     const Ls = s.toUpperCase().replace(/[^A-Z]/g, "");
     const tests = [[0, base.M, "Moolank"], [0, base.B, "Bhagyank"], [1, base.M, "Moolank"], [1, base.B, "Bhagyank"]];
@@ -7323,7 +7345,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (!P.k) { prog.hidden = true; info.textContent = P.dobErr ? "Date of birth: " + P.dobErr : "Enter the date of birth (DD-MM-YYYY) in the person card at the top, then press Find names."; dobIn.focus(); return; }
     info.textContent = "Loading the names…";
     try { await loadFinder(); } catch (e) { info.textContent = "The name data did not load, so nothing can be suggested. Press “Try loading again”."; return; }
-    fGenderAuto();
+    fGenderAuto(); fCommAuto();
     if (run !== fRun) return;
     const f = FST.for, base = Object.assign({}, P), dob = dobAnalysis(P.k);
     const mF = parseMasters($("fMastF").value), mL = parseMasters($("fMastL").value);
@@ -7334,7 +7356,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // no surname: a stage surname or a gamer-tag ending chosen to fit, one set per spelling
     const genPool = f === "pen" && $("fGenSur").checked && !listOf($("fSur").value).length ? PEN_SURNAMES
       : f === "stage" && $("fGenSur").checked && !listOf($("fSur").value).length ? FD.cr.stage_surnames
-      : f === "gamer" && $("fGenSur").checked && !surs.length ? FD.cr.gamer_ends : null;
+      : f === "gamer" && $("fGenSur").checked && !surs.length ? (FST.gender === "F" ? FD.cr.gamer_ends.filter((e) => !/^(King|God|Boss)$/.test(e)).concat(["Queen"]) : FD.cr.gamer_ends) : null;
     const genJoin = f === "gamer" ? "" : " ";
     const mids = f === "baby" ? listOf($("fMid").value) : [];
     const midOpts = mids.length ? ($("fNoMid").checked ? [""].concat(mids) : mids) : [""];
@@ -7435,9 +7457,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         const cnt0 = FD.cnt && FD.cnt.get(best.s.toLowerCase()), share0 = x0 && x0.use ? (cnt0 ? mGc(cnt0, x0.g || "M") : 0) / x0.use : 1;
         const sndPen = best.s.toLowerCase() !== main0.toLowerCase() && skel(best.s) !== skel(main0) ? (share0 < 0.05 ? 7 : 2) : 0;
         // your rule: real names before invented ones
-        const newPen = it.kind !== "name" ? 0 : x0 && x0.coin ? 14 : x0 && x0.gen ? 5 : 0;
+        const newPen = it.kind === "tag" && /^Coined/.test(it.mean || "") ? 14 : it.kind !== "name" ? 0 : x0 && x0.coin ? 14 : x0 && x0.gen ? 5 : 0;
+        // a name whose meaning is unkind (Agh: bad, dangerous) is not one to give, whatever its numbers
+        const negPen = NEG_MEAN.test(it.mean || (x0 && x0.mean) || "") ? 40 : 0;
+        // a gamer tag is short and easy to say: long dictionary words nobody is called (Meghavasas, Devalokapala) come later
+        const tagPen = FST.for !== "gamer" || it.kind !== "name" ? 0 : (best.s.length > 9 ? 5 : best.s.length > 7 ? 2 : 0) + (x0 && !inUse ? 6 : 0);
         const fit = 0.8 * best.best.score - 7 * best.best.init + (best.adj ? (best.att ? -1 : best.fix ? -3 : -4) : 0) + (longEnd && !best.att ? -5 : 0)
-          - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen - sndPen - newPen
+          - (best.att ? 0.5 : 1.5) * best.spi + nameQuality(x0, pop) + (inUse ? 1 : 0) - gPen - sndPen - newPen - negPen - tagPen
           // the person's own name first when it passes (most real accounts, and a quarter of stage and pen names, keep it)
           + pqOf(best) - (it.how && madeUp(best.s, it.how.get(best.s)) ? 8 : 0) + (x0 && (x0.own || c.ownName && x0.sp && x0.sp[0].toLowerCase() === c.ownName) || /^creator\|me\|/.test(it.key) ? 4 : 0);
         res.push({ it, rs: ok.concat(rs.filter((r) => !r.best && !r.adj)), best, fit, sel: 0 });
@@ -7802,7 +7828,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // ======================= name correction =======================
   // Same sound, better spelling: changes that keep how the first name is said, tried one, two and three at a
   // time and scored like the Name finder. When spelling alone can't clear the ✕, names that keep part of the
-  // sound are suggested (Piyanshu → Anshul).
+  // sound are suggested (Priyanshu → Anshul).
   // [from, to, tier (1 = said the same, 2 = close), where ("end" = only at the end)]
   const CX_RULES = [
     ["aa", "a", 1], ["a", "aa", 1], ["ee", "i", 1], ["i", "ee", 1], ["oo", "u", 1], ["u", "oo", 1],
@@ -8604,7 +8630,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // stage surnames of the person's own community (no Qureshi for Priyanshu Singh, no Kapoor for Zoya Ali)
     // English stage surnames (Stone, Grey, Rain) only for Christian and Western names; Singh, Kumar and the boys' names (Dev, Raj, Veer) only for a boy
     const myComm = cxCommOf(k.word, k.sur), west = /[cw]/.test(myComm || "") && !/[hsjbmip]/.test(myComm || "");
-    const surOk = (s) => { const q = SUR_COMM.get(s.toLowerCase().replace(/[^a-z']/g, ""));
+    const surOk = (s) => { const s0 = s.toLowerCase().replace(/[^a-z']/g, ""), q = SUR_COMM.get(s0) || (HINDU_SUR.has(s0) ? "h" : "");
       if (!west && /^(Stone|Rose|Blake|Knight|Wolf|Cole|Grey|Lane|Star|Rain|Sky)$/.test(s)) return false;
       if (g === "F" && /^(Singh|Kumar|Dev|Raj|Veer|Jai|Ved|Neel)$/.test(s)) return false;
       return !q || !myComm || cxOwn(myComm, { comm: q }) > 0; };
@@ -8732,7 +8758,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       // one finder run for a person: { name, dob, gender, style, syl, comm, reg, sur, mid, masters, mastF, mastL, match, adjust }
       async run(o) {
         nameIn.value = o.name || ""; dobIn.value = o.dob; masterIn.value = o.masters || "";
-        FST.for = o.for || "baby"; FST.gender = o.gender || ""; FST.gAuto = (o.name || "").split(/\s+/)[0].replace(/[^A-Za-z]/g, "").toLowerCase(); FST.style = o.style || ["m", "c"]; FST.syl = String(o.syl || "3");
+        FST.for = o.for || "baby"; FST.gender = o.gender || ""; FST.gAuto = (o.name || "").split(/\s+/)[0].replace(/[^A-Za-z]/g, "").toLowerCase(); FST.cAuto = o.comm ? ((o.sur || "").split(",")[0].trim() || ((o.name || "").trim().split(/\s+/).length > 1 ? (o.name || "").trim().split(/\s+/).pop() : "")).toLowerCase().replace(/[^a-z']/g, "") : ""; FST.style = o.style || ["m", "c"]; FST.syl = String(o.syl || "3");
         if (FST.for === "creator") { FST.theme = o.theme || ["gaming"]; FST.pat = o.pat || ["real", "title", "mine", "z0", "rep", "two"]; FST.where = o.where || "creator"; ["fMine", "fLike", "fEnd", "fCrStart"].forEach((id) => { $(id).value = o[id] || ""; }); }
         $("fGenSur").checked = o.genSur !== false;
         // the test matrix judges first names: an empty surname stays empty unless asked (keepSur: false)

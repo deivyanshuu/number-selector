@@ -8110,7 +8110,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return out;
   }
   // surnames that tell the community on their own (Zoya Ali gets Fatima or Khatoon as a middle name, not Kumari)
-  const SUR_COMM = (() => { const m = new Map(); [["m", "ali khan ahmed ahmad shaikh sheikh qureshi quraishi ansari siddiqui siddiqi syed sayyed hussain husain rahman rehman mirza pathan baig beg khatun khatoon begum rizvi naqvi hashmi farooqui faruqui jafri zaidi abbasi usmani alam ansar haque hoque haq islam uddin akhtar mansuri"],
+  const SUR_COMM = (() => { const m = new Map(); [["m", "ali khan ahmed ahmad shaikh sheikh qureshi quraishi ansari siddiqui siddiqi syed sayyed hussain husain rahman rehman mirza pathan baig beg khatun khatoon begum rizvi naqvi hashmi farooqui faruqui jafri zaidi abbasi usmani alam ansar haque hoque haq islam uddin akhtar mansuri jabbar malik sayed bukhari chishti kazmi khwaja memon ghori farooqi nadwi rizwi"],
     ["c", "dsouza d'souza souza fernandes fernandez pereira rodrigues rodricks gomes gomez lobo pinto dcosta d'costa costa dsilva d'silva silva varghese kurian dmello d'mello mascarenhas noronha monteiro sequeira coutinho saldanha menezes almeida lewis"],
     ["s", "kaur gill sandhu sidhu dhillon grewal bajwa brar sekhon randhawa cheema virk aulakh bains chahal"]]
     .forEach(([c, t]) => t.split(" ").forEach((x) => m.set(x, c))); return m; })();
@@ -8589,6 +8589,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     });
     // sounds like it: the same opening sounds (Thakur → Thakkar, Thakore), not just a shared middle (Kurup)
     if (mode === "sim") list = list.filter((c) => (c.pre >= Math.min(3, ks.length) && c.sim >= 0.5) || (c.pre >= 2 && c.n >= 4 && c.sim >= 0.6));
+    // words that are not family names (Bhai, Ben, Devi, Kumari), and surnames of another faith (Jabbar for Priyanshu Singh)
+    { const myC = cxCommOf(k.word, k.sur), sc = (w) => { const q0 = w.toLowerCase().replace(/[^a-z']/g, ""); return SUR_COMM.get(q0) || (HINDU_SUR.has(q0) ? "h" : ""); };
+      list = list.filter((c) => !/^(bhai|ben|bai|devi|kumari|begum|khatoon|khatun|bibi|rani|kunwar|sahab|saheb|ji)$/i.test(c.x) && (sc(c.x) ? cxOwn(myC, { comm: sc(c.x) }) > 0 : !/^[mcpe]+$/.test(myC))); }
     const regTxt = reg ? " from the " + REG_LAB[reg] : "";
     if (pool && !list.length) { out.appendChild(el("p", "note", "No common Indian surnames" + regTxt + " for this name.")); return; }
     if (!list.length) { out.appendChild(el("p", "note", "No surname" + regTxt + " in the list sounds like " + k.sur + ". Choose “Any common Indian surname”" + (reg ? " or all of India." : "."))); return; }

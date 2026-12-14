@@ -4681,7 +4681,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     $("nmOf").textContent = total ? rated + " of " + total + " sounds rated (" + ps.length + " pairs, " + ls.length + " longer)" : "Type a name to see its sounds";
     // start-of-name warning (first letter theory)
     const sa = $("startAlert"); sa.textContent = "";
-    sa.appendChild(threeBlock(true));
+    const t3 = firstThree(), worst = t3 && (t3.find((c) => c.s === "bad") || t3.find((c) => c.s === "warn"));
+    if (worst) {
+      const row = el("div", "alert " + worst.s + " trow"), go = el("button", "kbbtn", "Open First letters"), tx = el("div", "", "Start of the name: " + worst.head + " ");
+      go.type = "button"; go.addEventListener("click", () => showTab("first")); tx.appendChild(go);
+      row.append(el("span", "tmark", worst.s === "bad" ? "✕" : "!"), tx); sa.appendChild(row);
+    }
   }
   document.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) goRate(g.dataset.go); });
 
@@ -5627,13 +5632,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     document.querySelectorAll(".ckbtn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ck === ckFilter)));
     groups.forEach(([title, rows]) => {
       const show = rows.filter((r) => ckFilter === "all" || r.s === "bad" || (ckFilter === "flag" && r.s === "warn"));
-      const g = el("div", "ckgrp"); g.appendChild(el("h3", "", title));
+      const g = el("div", "ckgrp"), fl = /^First alphabet|^Start of the name/.test(title); g.appendChild(el("h3", "", title));
+      if (fl && rows.length) { const go = el("button", "kbbtn", "Details in First letters"); go.type = "button"; go.addEventListener("click", () => showTab("first")); g.appendChild(go); }
       if (!rows.length) g.appendChild(el("p", "note", title === "Phone number" ? "Type a phone number above." : /master/.test(title) ? "Enter master numbers above (several allowed, e.g. 5, 6, 23)." : /Date/.test(title) ? "Enter a date of birth above." : "Type a name above."));
       else if (!show.length) g.appendChild(el("p", "note", "Nothing flagged here."));
       show.forEach((r) => {
         const row = el("div", "ckrow " + r.s);
         row.appendChild(el("span", "tmark", r.s === "bad" ? "✕" : r.s === "warn" ? "!" : r.s === "good" ? "✓" : "·"));
-        const body = el("div"); body.append(el("div", "ckt", r.t)); if (r.d) body.appendChild(el("div", "ckd", r.d));
+        const body = el("div"); body.append(el("div", "ckt", r.t)); if (r.d && !fl) body.appendChild(el("div", "ckd", r.d));
         row.appendChild(body);
         row.appendChild(r.q ? kbBtn(r.q) : el("span"));
         g.appendChild(row);

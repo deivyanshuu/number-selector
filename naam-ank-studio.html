@@ -746,7 +746,7 @@ details.kbd .kb { font-size: 13.5px; }
                 <label class="check"><input type="checkbox" id="fBan2M"> 2nd letter against M</label>
                 <label class="check"><input type="checkbox" id="fBan2B"> 2nd letter against B</label>
               </fieldset>
-              <label class="check"><input type="checkbox" id="fStrictB"> Bhagyank clash in the first two letters is a ✕ (your notes: Bhagyank is secondary, the Moolank compulsory, so by default it is a !)</label>
+              <label class="check"><input type="checkbox" id="fStrictB"> Bhagyank clash with the first letter is a ✕ (your notes: Bhagyank is secondary, the Moolank compulsory, so by default it is a !)</label>
               <label class="check"><input type="checkbox" id="fStrictPairs"> Every negative-rated pair is a ✕ (by default only the opening pair and a negative sound score are; other negative pairs are a ! and lower the rank: “minimize negative combinations”)</label>
             </div>
           </details>
@@ -912,7 +912,6 @@ details.kbd .kb { font-size: 13.5px; }
 
   <!-- SOUNDS -->
   <section class="pane" id="pane-sounds" role="tabpanel">
-    <div id="startAlert"></div>
     <div class="cols">
       <div class="panel">
         <h2>Sounds in this name</h2>
@@ -1014,7 +1013,7 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="panel">
         <h2>First letter theory</h2>
         <div id="flOut"></div>
-        <p class="note">Rule: each of the first two letters of the first name must be friendly or at least neutral with the Moolank (M) and the Bhagyank (B), looked at both ways. If the first two letters are in conflict with each other (enemies), the name should not start with them; otherwise the start is fine. Letters use Chaldean numbers (P = 8, D = 4, A = 1). Uses the Name Numerology compatibility chart, as your notes say to for names.</p>
+        <p class="note">Rule: the first letter of the first name must be friendly or at least neutral with the Moolank (M) and the Bhagyank (B), looked at both ways. The 2nd letter has no special start check: it is judged with every other letter in Placements. Letters use Chaldean numbers (P = 8, D = 4, A = 1). Uses the Name Numerology compatibility chart, as your notes say to for names.</p>
       </div>
       <div class="panel">
         <h2>First alphabet theory</h2>
@@ -4740,14 +4739,6 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const total = ps.length + ls.length;
     $("nmScore").textContent = (score > 0 ? "+" : "") + score;
     $("nmOf").textContent = total ? rated + " of " + total + " sounds rated (" + ps.length + " pairs, " + ls.length + " longer)" : "Type a name to see its sounds";
-    // start-of-name warning (first letter theory)
-    const sa = $("startAlert"); sa.textContent = "";
-    const t3 = firstThree(), worst = t3 && (t3.find((c) => c.s === "bad") || t3.find((c) => c.s === "warn"));
-    if (worst) {
-      const row = el("div", "alert " + worst.s + " trow"), go = el("button", "kbbtn", "Open First letters"), tx = el("div", "", "Start of the name: " + worst.head + " ");
-      go.type = "button"; go.addEventListener("click", () => showTab("first")); tx.appendChild(go);
-      row.append(el("span", "tmark", worst.s === "bad" ? "✕" : "!"), tx); sa.appendChild(row);
-    }
   }
   document.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) goRate(g.dataset.go); });
 
@@ -5057,74 +5048,22 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 
   // ======================= first letters tab =======================
   const relPill = (r) => el("span", "rel " + r, r === "none" ? "not listed" : r);
-  // The three start-of-name checks: s = "bad" | "warn" | "ok"
+
   // how hard two rules bite (Ratings & notes and Name finder): by default as the notes rank them
-  //  - Bhagyank in the first two letters: "Bhagyank and Zodiac compatibility desirable but secondary …
+  //  - Bhagyank against the first letter: "Bhagyank and Zodiac compatibility desirable but secondary …
   //    If no common alphabet, DOB Mulank takes priority" → a Bhagyank clash is a caution (!), the Moolank stays compulsory (✕)
   //  - negative pairs after the start: "minimize negative combinations" → a caution (!); the start pair and a negative sound score stay ✕
   const strictB = () => lsGet("lpv-strict-b") === "1";
   const strictPairs = () => lsGet("lpv-strict-pairs") === "1";
-  function firstThree() {
-    const f = P.first; if (!f) return null;
-    const pair = f.l1 + f.l2, v = ratings[pair];
-    const dirTxt = (c, a, b) => a + "→" + b + " " + (c.ab === "none" ? "not listed" : c.ab) + ", " + b + "→" + a + " " + (c.ba === "none" ? "not listed" : c.ba);
-    // 1. negative combo in the first two places
-    let c1;
-    if (v !== undefined && v < 0) c1 = { s: "bad", head: pair + " is a negative combination", items: [pair + " is rated " + NAMES[String(v)].toLowerCase() + " as a sound, and it sits in the first two places of the name."] };
-    else if (v === undefined && SLIDE_NEG.includes(pair)) c1 = { s: "bad", head: pair + " is a negative combination", items: [pair + " is on the course negative list (you haven't rated it yet)."] };
-    else if (v === undefined) c1 = { s: "warn", head: pair + " is not rated yet", items: ["Rate " + pair + " in Ratings & notes to complete this check."] };
-    else c1 = { s: "ok", head: pair + " is not a negative combination", items: [pair + " is rated " + NAMES[String(v)].toLowerCase() + "."] };
-    // 2. first two letters vs the chart (M, B, master)
-    let c2;
-    if (!f.hasTargets) c2 = { s: "warn", head: "Letters vs Moolank / Bhagyank: needs date of birth", items: ["Enter a date of birth to check " + f.l1 + " and " + f.l2 + " against the Moolank and Bhagyank."] };
-    else {
-      // A and H as the first letter: "special balancing alphabets, usable irrespective of DOB Mulank" (a caution, not a ✕)
-      const ahFree = (c) => c.l === f.l1 && (c.l === "A" || c.l === "H") && c === f.checks.find((x) => x.l === c.l && x.ts === c.ts);
-      const ah = f.checks.filter((c) => c.v === "enemy" && ahFree(c));
-      const bad = f.checks.filter((c) => c.v === "enemy" && !ahFree(c)), unk = f.checks.filter((c) => c.v === "unknown");
-      const line = (c) => c.l + " (" + c.n + ") with " + c.tn + " " + c.t + ": " + (c.v === "enemy" ? "enemies" : "not in chart") + " (" + dirTxt(c, c.n, c.t) + ")";
-      const badLs = [...new Set(bad.map((c) => c.l + " (" + c.n + ")"))];
-      const onlyB = bad.length && bad.every((c) => c.ts === "B") && !strictB();
-      if (onlyB) c2 = { s: "warn", head: "Bhagyank only: " + badLs.join(" and ") + (badLs.length > 1 ? " clash with " : " clashes with ") + "Bhagyank " + P.B + " (Moolank fine)", items: bad.concat(unk).map(line).concat(["Your notes: the DOB Mulank is compulsory; Bhagyank and Zodiac are desirable but secondary, and if no alphabet suits both, the DOB Mulank takes priority. (Name finder → More number options → “Bhagyank clash in the first two letters is a ✕” makes this strict.)"]) };
-      else if (bad.length) c2 = { s: "bad", head: "Not as per chart: " + badLs.join(" and ") + (badLs.length > 1 ? " clash with " : " clashes with ") + [...new Set(bad.map((c) => c.tn + " " + c.t))].join(", "), items: bad.concat(unk).map(line) };
-      else if (unk.length) c2 = { s: "warn", head: "Letters vs chart: some pairs are not listed", items: unk.map(line) };
-      else if (ah.length) c2 = { s: "warn", head: f.l1 + " (" + f.n1 + ") clashes with " + [...new Set(ah.map((c) => c.tn + " " + c.t))].join(", ") + ", but " + f.l1 + " is a special balancing alphabet", items: ah.map(line).concat(["Your notes: A and H are special balancing alphabets, usable irrespective of the DOB Mulank."]) };
-      else c2 = { s: "ok", head: "As per chart: " + f.l1 + " (" + f.n1 + ") and " + f.l2 + " (" + f.n2 + ") are friendly or neutral with " + [P.M ? "Moolank " + P.M : "", P.B ? "Bhagyank " + P.B : ""].filter(Boolean).join(", "), items: [] };
-    }
-    // 3. conflict between the two letters
-    const b = f.between, bl = f.l1 + " (" + f.n1 + ") and " + f.l2 + " (" + f.n2 + ")";
-    let c3;
-    const yourNote = notes[pair] ? ["Your note on " + pair + ": " + notes[pair].trim()] : [];
-    if (b.v === "enemy") c3 = { s: "bad", head: "Conflict: " + bl + " are enemies, so not suited to start a name", items: [dirTxt(b, f.n1, f.n2) + "." + (v !== undefined && v > 0 ? " " + pair + " is rated " + NAMES[String(v)].toLowerCase() + " as a sound, but it is made of enemies, so it should not come at the start." : "")].concat(yourNote) };
-    else if (b.v === "unknown") c3 = { s: "warn", head: bl + ": not in the chart", items: [dirTxt(b, f.n1, f.n2)].concat(yourNote) };
-    else c3 = { s: "ok", head: "No conflict: " + bl + " are " + (b.v === "friend" ? "friends" : "friendly/neutral") + ", so the start is fine", items: yourNote };
-    return [c1, c2, c3];
-  }
-  function threeBlock(compact) {
-    const t = firstThree(), box = el("div", "three");
-    if (!t) return box;
-    const titles = ["1. Negative combination in the first two places", "2. First two letters vs the chart (M, B)", "3. Conflict between the first two letters"];
-    t.forEach((c, i) => {
-      if (compact && c.s === "ok") return;
-      const row = el("div", "alert " + (c.s === "ok" ? "good" : c.s) + " trow");
-      row.append(el("span", "tmark", c.s === "ok" ? "✓" : c.s === "bad" ? "✕" : "!"));
-      const body = el("div");
-      body.append(el("div", "ttl", titles[i]), el("b", "", c.head));
-      if (c.items.length) { const ul = el("ul"); c.items.forEach((x) => ul.appendChild(el("li", "", x))); body.appendChild(ul); }
-      row.appendChild(body); box.appendChild(row);
-    });
-    return box;
-  }
   function renderFirst() {
     const out = $("flOut"); out.textContent = "";
     const f = P.first;
     if (!f) { out.appendChild(el("p", "note", "Type a first name of at least two letters.")); renderPlanetChart(); return; }
     const fl = el("div", "fl");
-    [[f.l1, f.n1, "1st letter"], [f.l2, f.n2, "2nd letter"]].forEach(([l, n, cap]) => { const b = el("div", "flb"); b.append(el("b", "", l), el("span", "", n + " · " + cap)); fl.appendChild(b); });
+    [[f.l1, f.n1, "1st letter"]].forEach(([l, n, cap]) => { const b = el("div", "flb"); b.append(el("b", "", l), el("span", "", n + " · " + cap)); fl.appendChild(b); });
     if (P.M) { const b = el("div", "flb"); b.append(el("b", "t-M", P.M), el("span", "", "Moolank M")); fl.appendChild(b); }
     if (P.B) { const b = el("div", "flb"); b.append(el("b", "t-B", P.B), el("span", "", "Bhagyank B")); fl.appendChild(b); }
     out.appendChild(fl);
-    out.appendChild(threeBlock(false));
     const tw = el("div", "scroll"), t = el("table", "tbl");
     const hr = el("tr"); ["Letter", "With", "Letter sees it", "It sees letter", "Result"].forEach((h) => hr.appendChild(el("th", "", h))); t.appendChild(hr);
     const addRow = (lab, withLab, pv) => {
@@ -5133,13 +5072,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const c3 = el("td"); c3.appendChild(el("span", "rel " + (pv.v === "enemy" ? "enemy" : pv.v === "unknown" ? "none" : pv.v === "friend" ? "friend" : "neutral"), pv.v === "enemy" ? "enemy" : pv.v === "unknown" ? "check" : "OK"));
       tr.append(c1, c2, c3); t.appendChild(tr);
     };
-    f.checks.forEach((c) => addRow(c.l + " (" + c.n + ")", c.tn + " " + c.t, c));
-    addRow(f.l1 + " (" + f.n1 + ")", f.l2 + " (" + f.n2 + ")", f.between);
+    // only the first letter is read against the Moolank and Bhagyank; the 2nd letter is judged in Placements
+    f.checks.slice(0, (P.M ? 1 : 0) + (P.B ? 1 : 0)).forEach((c) => addRow(c.l + " (" + c.n + ")", c.tn + " " + c.t, c));
     tw.appendChild(t); out.appendChild(tw);
     renderPlanetChart();
   }
   function renderPlanetChart() {
-    const hiSet = new Set([P.M, P.B, P.first ? P.first.n1 : null, P.first ? P.first.n2 : null].filter(Boolean));
+    const hiSet = new Set([P.M, P.B, P.first ? P.first.n1 : null].filter(Boolean));
     [["pcTable", NAMECH, "No."], ["pcTable2", PLANET, "Planet no."]].forEach(([id, chart, h0]) => {
       const t = $(id); t.textContent = "";
       const hr = el("tr"); [h0, "Friend", "Enemy", "Neutral"].forEach((h) => hr.appendChild(el("th", "", h))); t.appendChild(hr);
@@ -5746,7 +5685,6 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const dob = P.k ? dobAnalysis(P.k) : null;
     return [
       ["First alphabet (first letter theory)", firstAlphaRows(dob)],
-      ["Start of the name (three checks)", (firstThree() || []).map((c, i) => ({ s: c.s, t: ["1. ", "2. ", "3. "][i] + c.head, d: c.items.join(" ") }))],
       ["Letter placements (placement theory)", placementRows()],
       ["Name compounds (Chaldean)", compoundRows(dob)],
       ["Balancing on master numbers", masterRows()],
@@ -5812,16 +5750,6 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const cur = currentDasha(nameIn.value, P.ageObj.age);
       k.appendChild(kc("", "Running dasha", cur ? cur.l : "—", "age " + fmtAge(P.ageObj.age) + (cur ? " · " + fmtAge(cur.end - P.ageObj.age) + " left" : "")));
       const f = P.first;
-      const t3 = firstThree();
-      if (f && t3) {
-        const cls = (s) => s === "ok" ? "good" : s;
-        const pv = ratings[f.l1 + f.l2];
-        k.appendChild(kc(cls(t3[0].s), "1 · Start combo " + f.l1 + f.l2, t3[0].s === "bad" ? "Negative" : t3[0].s === "ok" ? "OK" : "Not rated", pv !== undefined ? NAMES[String(pv)] : SLIDE_NEG.includes(f.l1 + f.l2) ? "course negative" : "rate it"));
-        const badL = f.checks.filter((c) => c.v === "enemy");
-        k.appendChild(kc(cls(t3[1].s), "2 · Letters vs chart", t3[1].s === "bad" ? [...new Set(badL.map((c) => c.l))].join(" ") + " ✕" : t3[1].s === "ok" ? "OK" : badL.length ? "Bhagyank !" : "Check",
-          badL.length ? [...new Set(badL.map((c) => c.l + "(" + c.n + ")✕" + c.ts + c.t))].join(", ") : f.hasTargets ? "M, B" : "needs DOB"));
-        k.appendChild(kc(cls(t3[2].s), "3 · " + f.l1 + " vs " + f.l2, t3[2].s === "bad" ? "Conflict" : t3[2].s === "ok" ? "OK" : "Check", f.n1 + "–" + f.n2 + (f.between.v === "enemy" ? " enemies" : "")));
-      }
       const sc = soundScore(nameIn.value);
       k.appendChild(kc(sc < 0 ? "bad" : sc > 0 ? "good" : "", "Sound score", (sc > 0 ? "+" : "") + sc, "two-letter pairs"));
       const nc = nameCombos();
@@ -5869,13 +5797,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const top = el("div", "prow");
     if (P.k) top.appendChild(kGridEl(P.k)); top.appendChild(t); pin.appendChild(top);
     if (P.k) { const ks = $("kOut").querySelector(".ksum"); if (ks) pin.appendChild(el("p", "", ks.textContent)); }
-    const t3 = firstThree();
-    if (t3) {
-      pin.appendChild(el("h3", "", "Start of the name"));
-      const ul = el("ul"); t3.forEach((c) => ul.appendChild(el("li", "", (c.s === "ok" ? "✓ " : c.s === "bad" ? "✕ " : "! ") + c.head))); pin.appendChild(ul);
-    }
     const flags = [];
-    allChecks().forEach(([title, rows]) => { if (/^Start of the name/.test(title)) return; rows.forEach((r) => { if (r.s === "bad" || r.s === "warn") flags.push((r.s === "bad" ? "✕ " : "! ") + r.t); }); });
+    allChecks().forEach(([title, rows]) => { rows.forEach((r) => { if (r.s === "bad" || r.s === "warn") flags.push((r.s === "bad" ? "✕ " : "! ") + r.t); }); });
     flags.sort((a, b) => (a[0] === "✕" ? 0 : 1) - (b[0] === "✕" ? 0 : 1));
     pin.appendChild(el("h3", "", "From the notes"));
     const ul = el("ul"); flags.slice(0, 14).forEach((f) => ul.appendChild(el("li", "", f)));
@@ -6322,11 +6245,22 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   }
   // before the full checks: keep the variants whose numbers fit best, two of each style first
   // the first-letter and start-of-name checks depend only on how a handle starts: one look per start
+  // Placement theory, early: the 1st and 2nd letters "must suit the Name Number". The full name is not known yet,
+  // so a start is dropped only when a hard (✕) placement clashes with every Name Number the full name may land on.
+  function placeStartOk(L, c) {
+    const nums = [...new Set((c.mastL || []).map(reduce1))];
+    if (!nums.length) return true;
+    return [0, 1].every((i) => {
+      const ch = L[i], n = ch && CHALDEAN[ch];
+      if (!n || !PL_HARD[plMode()].includes(i) || !PLACE[i][1].some(([w, k]) => w === "N" && k === "must")) return true;
+      return nums.some((t) => n === t || pairVerdict(n, t).v !== "enemy");
+    });
+  }
   function startClean(h, c) {
     const L = h.toUpperCase().replace(/[^A-Z]/g, ""), k = L.slice(0, 3) + (L.length < 4 ? "|" + L.length : "");
     if (!c.startMemo.has(k)) {
       const g = candidateChecks(h, c.base, c.dob);
-      c.startMemo.set(k, !g[0][1].concat(g[1][1]).some((r) => r.s === "bad"));
+      c.startMemo.set(k, !grpOf(g, /^First alphabet/).some((r) => r.s === "bad") && placeStartOk(L, c));
     }
     return c.startMemo.get(k);
   }
@@ -6795,7 +6729,6 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     try {
       const groups = [
         ["First alphabet (first letter theory)", firstAlphaRows(dob)],
-        ["Start of the name (three checks)", (firstThree() || []).map((c, i) => ({ s: c.s, t: ["1. ", "2. ", "3. "][i] + c.head, d: c.items.join(" ") }))],
         ["Name compounds (Chaldean)", compoundRows(dob)],
         ["Sounds (your ratings)", soundRows()],
         ["Multiplication (same letter twice in a row)", multRows(dob)],
@@ -6807,14 +6740,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       // sounds and multiplication that sit only in the surname / middle name are the same for every
       // suggestion: they are shown, but don't count against the first name
       const w = P.words, firstU = w[0] + (across.checked && w[1] ? w[1][0] : "");
+      const grp = (re) => (groups.find(([t]) => re.test(t)) || [0, []])[1];
       if (w.length > 1) {
-        groups[3][1].forEach((r) => { const k = r.t.split(":")[0]; if (/^[A-Z]{2,8}$/.test(k) && !firstU.includes(k)) r.fixed = true; });
-        groups[4][1].forEach((r) => { const m = r.t.match(/ in ([A-Z]+)/); if (m && m[1] !== w[0]) r.fixed = true; });
+        grp(/^Sounds/).forEach((r) => { const k = r.t.split(":")[0]; if (/^[A-Z]{2,8}$/.test(k) && !firstU.includes(k)) r.fixed = true; });
+        grp(/^Multiplication/).forEach((r) => { const m = r.t.match(/ in ([A-Z]+)/); if (m && m[1] !== w[0]) r.fixed = true; });
         // a count rule the surname / middle name sets off on its own (Chatterjee has three E's) is the same for
         // every first name too
         P = personFor(name.split(/\s+/).slice(1).join(" "), base);
         const restQ = new Set(countRows().filter((r) => r.s === "bad" || r.s === "warn").map((r) => r.q));
-        groups[5][1].forEach((r) => { if (restQ.has(r.q)) r.fixed = true; });
+        grp(/^Letter counts/).forEach((r) => { if (restQ.has(r.q)) r.fixed = true; });
       }
       return groups;
     } finally { P = keep; }
@@ -6834,6 +6768,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const w = PL_W.order, pw = r.s === "bad" ? w.must : w.should;
     return Object.assign({}, r, { s: "warn", pw, d: (r.d ? r.d + " · " : "") + "In suggestions this counts as a small minus, not a ✕ (" + (r.s === "bad" ? "a must clash" : "a should clash") + ")." });
   }
+  function grpOf(groups, re) { return (groups.find(([t]) => re.test(t)) || [0, []])[1]; }
   function tallyOf(groups) { let bad = 0, warn = 0, pw = 0; groups.forEach(([, rows]) => rows.forEach((r) => { if (r.fixed) return; if (r.pw) { pw += r.pw; return; } if (r.s === "bad") bad++; else if (r.s === "warn") warn++; })); return { bad, warn, pw }; }
   function firstBad(groups) { for (const [, rows] of groups) for (const x of rows) if (x.s === "bad" && !x.fixed) return "✕ " + x.t; return "✕ from your notes"; }
   // the masters a compound lands on: lvl 2 = exactly (a single-digit master takes any compound of that digit),
@@ -8407,10 +8342,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     for (let i = 0; i < k0.length; i++) if ((FD.delIdx.get(k0.slice(0, i) + k0.slice(i + 1)) || 0) >= 5 * Math.max(u, 1)) return true;
     return false;
   }
-  // a Bhagyank clash in the first two letters is only a “!” for a name, but a new name can avoid it: those rank lower
+  // a first letter that clashes with the Bhagyank is only a “!” for a name, but a new name can avoid it: those rank lower
   function cxStartWarn(h, k) {
     const L = h.toUpperCase().replace(/[^A-Z]/g, ""), key = "w" + L.slice(0, 3) + (L.length < 4 ? "|" + L.length : "");
-    if (!k.startMemo.has(key)) { const g = candidateChecks(h, k.base, k.dob); k.startMemo.set(key, g[0][1].some((r) => r.s === "warn" && / vs Bhagyank /.test(r.t)) || g[1][1].some((r) => r.s === "warn" && /Bhagyank only/.test(r.t))); }
+    if (!k.startMemo.has(key)) { const g = candidateChecks(h, k.base, k.dob); k.startMemo.set(key, grpOf(g, /^First alphabet/).some((r) => r.s === "warn" && / vs Bhagyank /.test(r.t))); }
     return k.startMemo.get(key);
   }
   async function cxSimilar(k, o, run, prog, origV) {
@@ -9307,7 +9242,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       age: P.ageObj ? P.ageObj.age : null, tails: [], tF, tL, hasT: tF.length + tL.length > 0, memo: new Map() };
     $("cmpInfo").textContent = (!$("cmpDob").value.trim() ? "Date of birth from the person card: " + dobIn.value.trim() + " · " : "") + "Moolank " + P.M + " · Bhagyank " + P.B + " · age " + fmtAge(P.ageObj.age) + (tF.length || tL.length ? " · targets: first " + (tF.join("/") || "—") + ", full " + (tL.join("/") || "—") : "") + (badT ? " · a target must be a number from 1 to 99, so it was left out" : "") + (sym.length ? " · only letters count, so symbols and digits in " + sym.join(", ") + " were left out" : "") + (notName.length ? " · " + notName.length + (notName.length > 1 ? " lines don't" : " line doesn't") + " look like a name and " + (notName.length > 1 ? "were" : "was") + " left out" : "") + ". The surname's own sounds don't count in the score, as in the Name finder.";
     const tb = el("table", "cmpt"), hr = el("tr");
-    ["Name", "First name", "Full name", "Start checks", "Combinations", "Sound", "✕", "!", "Dasha now", "Target", "Score /100", "Δ vs first", ""].forEach((h) => hr.appendChild(el("th", "", h)));
+    ["Name", "First name", "Full name", "First letter", "Combinations", "Sound", "✕", "!", "Dasha now", "Target", "Score /100", "Δ vs first", ""].forEach((h) => hr.appendChild(el("th", "", h)));
     tb.appendChild(hr);
     let first = null;
     names.forEach((nm) => {
@@ -9315,7 +9250,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const sfix = toks.length > 1 ? soundScore(toks[toks.length - 1]) : 0;
       const v = cxEval(toks[0], k, [{ t: rest, c: rest ? sumChald(rest) : 0, mid: "", from: "", sfix }]);
       const s100 = score100(v.nscore), g = candidateChecks(v.full, k.base, k.dob);
-      const start = (g[1][1] || []).map((r) => r.s === "bad" ? "✕" : r.s === "warn" ? "!" : "✓").join(" ");
+      const start = grpOf(g, /^First alphabet/).map((r) => r.s === "bad" ? "✕" : r.s === "warn" ? "!" : "✓").join(" ");
       const ci = (n) => n > 9 ? n + " → " + reduce1(n) + " · " + (cpInfo(n) || {}).name + " (" + ({ good: "good", ok: "neutral", warn: "caution", bad: "avoid" }[(cpInfo(n) || {}).v] || "") + ")" : n + (is48(n) ? " (4/8)" : "");
       const tOk = (tF.length ? (v.okF ? "first ✓ " : "first ✗ ") : "") + (tL.length ? (v.okL ? "full ✓" : "full ✗") : "") || "—";
       const isFirst = first === null;

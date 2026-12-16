@@ -86,8 +86,10 @@ course notes where they conflict.
 - **Silent letters** (Hr as in Hrithik, Rh as in Rhea) are valid same-sound respellings, but only letters that are
   *recognised* as silent; you may not call any letter silent. Spellings must look like ones a family would write
   (no "Hreieta").
-- **Start of name:** if the first two letters are enemies (Name compatibility chart) the name should not start with
-  them. Moolank (DOB day number) is compulsory; Bhagyank (life path) is secondary: a Bhagyank-only clash is a "!".
+- **Start of name:** the special "Start of the name (three checks)" on the first two letters was REMOVED by the owner
+  on 2026-12-16 ("it checks placements two times"). Letters are judged only by Placement theory, place by place.
+  The first letter is still read against the Moolank (compulsory) and Bhagyank (secondary, a "!") in First alphabet.
+  The finder's early start filter (`placeStartOk`) uses the 1st/2nd-letter placement rule against the target Name Number.
   **A and H as the first letter are exempt** ("special balancing alphabets, usable irrespective of DOB Mulank") —
   confirmed again by the owner on 2026-12-14 for the new letter boxes.
 - Negative pairs after the opening pair are "!" ("minimize negative combinations"). Switches under

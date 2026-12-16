@@ -1244,6 +1244,19 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 | 7 | 6,9 | 1,2,4,8 | 3,5 |
 | 8 | 4,5,6 | 1,2,7,9 | 3 |
 | 9 | 1,3,7 | 4,5 | 2,6,8 |
+- COMPATIBILITY TABLE (slide "The Real Purpose of Name Numerology", added 16 Dec 2026). Purpose of name numerology: not merely to change the spelling, but to create harmony between the Date of Birth, natural personality, destiny and the name vibration.
+| No | Planet | Attribute | Friends | Enemy | Neutral |
+|---|---|---|---|---|---|
+| 1 | Sun | Father / King | 2,3,9 | 4,6,7,8 | 1,5 |
+| 2 | Moon | Mother / Queen | 1,5 | nil | 2,3,4,6,7,8,9 |
+| 3 | Jupiter | Teacher / King's Right Hand | 9,2,1 | 5,6 | 3,4,7,8 |
+| 4 | Rahu | Arrogant / Illusion | 6,8 | 9,2,1 | 3,4,5,7 |
+| 5 | Mercury | Impulsive / Prince | 1,6 | 2 | 5,4,3,7,8,9 |
+| 6 | Venus | Teacher / Devils | 4,5,7,8 | 1,2 | 9,3,6 |
+| 7 | Ketu | Shadow | 6,9 | 1,2,4,8 | 3,5,7 |
+| 8 | Saturn | Judge / Admin | 4,5,6 | 1,2,7,9 | 3,8 |
+| 9 | Mars | Chief of Army | 1,3,7 | 4,5 | 2,6,8,9 |
+- Added from this table: each number is neutral with itself; 2 is neutral with 9. It differs from the chart above in two places: 2's enemies (nil here, 4,8 above) and 4 with itself (neutral here, friend above). The app keeps the chart above for those two; 4 and 8 see 2 as an enemy in both tables, so 2–4 and 2–8 stay enemies either way.
 - Mulank of DOB (foundation of DOB, cannot be changed) vs Mulank of Name (foundation of name, can be changed/balanced). Both analysed together.
 - Four checks for first alphabet: (1) Moon Sign (Chandra Rashi) — Moon's strength and its zodiac alphabets [traditional approach]; (2) DOB Mulank vs Name Mulank; (3) Zodiac Number (Sun sign); (4) DOB Bhagyank. PRIMARY CHECKPOINT: DOB Mulank compatibility is COMPULSORY.
 - Friendly → Preferred; Neutral → Acceptable; Enemy → Avoid. Same Mulank for DOB and name acceptable. Compound numbers must also be examined. Neutral = no concern. Enemy requires correction. Bhagyank and Zodiac compatibility desirable but secondary.

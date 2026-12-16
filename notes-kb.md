@@ -2847,4 +2847,58 @@ Word for word from the course slides (JyotirVastu Academy, Pairing Combination T
 Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-8, 1-2-3-4-5-7-8, 1-2-3-4-6-7-8, 1-2-3-5-6-7-8, 1-2-4-5-6-7-8, 1-3-4-5-6-7-8, 2-3-4-5-6-7-8, 1-2-3-4-5-6-7-8
 <!--PAIR-SLIDES-END-->
 
+## PLACEMENT THEORY (class 33, 13 Dec 2026)
+- Each letter of the name has a placement: 1st, 2nd, 3rd … 12th letter, counted through the name with the spaces left out (the class wrote PUJA S RAJ as one row of letters). Each placement shows one area of life and has its own compatibility requirement. Letters use Chaldean numbers. Compatibility is read with the Name Numerology compatibility chart (see FIRST ALPHABET THEORY).
+- Whiteboard examples: SWATI = 3 6 1 4 1: the 1st and 2nd letters (3 and 6) are unfriendly (crossed), and letters 3 to 5 (1 4 1) are crossed too, written as "Health issues + relationships". ADITI = 1 4 1 4 1: the 1st and 2nd letters (1 and 4) are crossed (unfriendly).
+
+### 1st alphabet — Personality, status, mindset (the engine of life)
+- Significance: Personality; Status; Happiness; Nature; Mindset; Reputation; Health; What a person will receive in life; Overall life journey.
+- "The first alphabet is the most important placement. It acts as the engine of a person's life."
+- Compatibility: MUST be friendly with the Birth Number. MUST be friendly with the Name Number. SHOULD also be friendly with the Zodiac Number.
+
+### 2nd alphabet — Emotions, earnings, relationships
+- Significance: Emotions and feelings; Capacity to handle emotions; Financial status and earning potential; Relationships; Social skills; Emotional well-being; How much a person will earn; Overall life journey.
+- "The second placement represents a person's feelings and emotional world."
+- Compatibility: MUST be friendly with the Name Number. If it is unfriendly with the Name Number, the person may remain unsatisfied despite having everything in life.
+
+### 3rd alphabet — Communication, effort, stress
+- Significance: Communication skills; Ability to understand things; Way of speaking and expressing oneself; Level of effort a person puts into things; Stress-handling capacity; Eating habits.
+- Compatibility: SHOULD be friendly with the Name Number.
+
+### 4th alphabet — Family, spouse, home, property
+- Significance: Relationship with family and spouse; Domestic peace and happiness; Mental peace; Whether a person will settle at their birthplace or live elsewhere; Efforts put into domestic life; Comforts and luxuries; Assets and properties.
+- Compatibility: SHOULD be friendly with the First alphabet.
+
+### 5th alphabet — Social life, creativity, people management
+- Significance: How will be one's social life; Creativity; People management skills; Mental strength; Self-expression.
+- Compatibility: SHOULD be friendly with the Name Number.
+
+### 6th alphabet — Daily struggles, colleagues, competitors
+- Significance: Day-to-day struggles and challenges; Misunderstandings; Relationships with team members and office colleagues; Office atmosphere; Ability to deal with everyday challenges; Personal weaknesses and shortcomings; Challenges, litigations, fights, arguments and disputes; Ability to fight competitors and opponents; Capacity to dominate competitors and opponents.
+- Compatibility: SHOULD be compatible with both the Name Number and the First alphabet. Its compatibility and inclination is observed to be stronger towards the First alphabet of the name.
+
+### 7th alphabet — Public life, marriage, business partners
+- Significance: Public life; Marriage; Business relationships; Foreign travel; Fashion.
+- Compatibility: SHOULD be friendly with the First alphabet.
+
+### 8th alphabet — Disappointments, legal issues, losses
+- Significance: Disappointments; Challenges and struggles; Court cases and legal issues; Losses; Success in speculation (especially the stock market); Hard work; Chronic diseases.
+- Compatibility: should be examined with the First alphabet.
+
+### 9th alphabet — Luck, higher education, intuition
+- Significance: Success and luck in life; Academic qualifications; Higher education; Intuition power; Foreign travel; Overall direction and broader journey of life.
+- Compatibility: MUST be friendly with the First alphabet.
+
+### 10th alphabet — Lifestyle, fame, power, business
+- Significance: Lifestyle; Name and fame; Power and position; Success in business; Popularity in life; Overall growth and progress in life.
+- Compatibility: SHOULD be friendly with the Name Number.
+
+### 11th alphabet — Gains, support, fulfilment of desires
+- Significance: Support from society; Fulfilment of desires; Profits and gains; How a person achieves success; Financial success and gains; Attitude after achieving success; Benefits received from other people; Overall achievements.
+- Compatibility: SHOULD be friendly with the Name Number. If a person is not seeing success in career, job, name, fame or achievements, the eleventh placement can be made friendly to improve these.
+
+### 12th alphabet — Subconscious, occult, health, sleep
+- Significance: Subconscious mind; Journey in occult sciences; Health issues; Sleeping habits.
+- Compatibility: SHOULD be friendly with the Name Number.
+
 === END OF NOTES (images 1–657 all transcribed) ===

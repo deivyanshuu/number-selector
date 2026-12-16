@@ -1018,6 +1018,11 @@ details.kbd .kb { font-size: 13.5px; }
         <div id="faOut"></div>
       </div>
     </div>
+    <div class="panel">
+      <h2>Letter placement theory</h2>
+      <p class="note">From class 33 (Placement Theory, 13 Dec 2026). Each of the first 12 letters of the full name, counted with the spaces left out, stands for one area of life and has to suit a number: the Birth Number (Moolank), the Name Number (full name, Chaldean, reduced), the Zodiac number or the first letter. Read with the Name Numerology compatibility chart, both ways. "Must" from the slide: an enemy is ✕. "Should": an enemy is !. Neutral or the same number is acceptable.</p>
+      <div id="plOut"></div>
+    </div>
     <div class="cols">
       <div class="panel">
         <h2>Name Numerology compatibility chart</h2>
@@ -4017,6 +4022,60 @@ Word for word from the course slides (JyotirVastu Academy, Pairing Combination T
 Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-8, 1-2-3-4-5-7-8, 1-2-3-4-6-7-8, 1-2-3-5-6-7-8, 1-2-4-5-6-7-8, 1-3-4-5-6-7-8, 2-3-4-5-6-7-8, 1-2-3-4-5-6-7-8
 <!--PAIR-SLIDES-END-->
 
+## PLACEMENT THEORY (class 33, 13 Dec 2026)
+- Each letter of the name has a placement: 1st, 2nd, 3rd … 12th letter, counted through the name with the spaces left out (the class wrote PUJA S RAJ as one row of letters). Each placement shows one area of life and has its own compatibility requirement. Letters use Chaldean numbers. Compatibility is read with the Name Numerology compatibility chart (see FIRST ALPHABET THEORY).
+- Whiteboard examples: SWATI = 3 6 1 4 1: the 1st and 2nd letters (3 and 6) are unfriendly (crossed), and letters 3 to 5 (1 4 1) are crossed too, written as "Health issues + relationships". ADITI = 1 4 1 4 1: the 1st and 2nd letters (1 and 4) are crossed (unfriendly).
+
+### 1st alphabet — Personality, status, mindset (the engine of life)
+- Significance: Personality; Status; Happiness; Nature; Mindset; Reputation; Health; What a person will receive in life; Overall life journey.
+- "The first alphabet is the most important placement. It acts as the engine of a person's life."
+- Compatibility: MUST be friendly with the Birth Number. MUST be friendly with the Name Number. SHOULD also be friendly with the Zodiac Number.
+
+### 2nd alphabet — Emotions, earnings, relationships
+- Significance: Emotions and feelings; Capacity to handle emotions; Financial status and earning potential; Relationships; Social skills; Emotional well-being; How much a person will earn; Overall life journey.
+- "The second placement represents a person's feelings and emotional world."
+- Compatibility: MUST be friendly with the Name Number. If it is unfriendly with the Name Number, the person may remain unsatisfied despite having everything in life.
+
+### 3rd alphabet — Communication, effort, stress
+- Significance: Communication skills; Ability to understand things; Way of speaking and expressing oneself; Level of effort a person puts into things; Stress-handling capacity; Eating habits.
+- Compatibility: SHOULD be friendly with the Name Number.
+
+### 4th alphabet — Family, spouse, home, property
+- Significance: Relationship with family and spouse; Domestic peace and happiness; Mental peace; Whether a person will settle at their birthplace or live elsewhere; Efforts put into domestic life; Comforts and luxuries; Assets and properties.
+- Compatibility: SHOULD be friendly with the First alphabet.
+
+### 5th alphabet — Social life, creativity, people management
+- Significance: How will be one's social life; Creativity; People management skills; Mental strength; Self-expression.
+- Compatibility: SHOULD be friendly with the Name Number.
+
+### 6th alphabet — Daily struggles, colleagues, competitors
+- Significance: Day-to-day struggles and challenges; Misunderstandings; Relationships with team members and office colleagues; Office atmosphere; Ability to deal with everyday challenges; Personal weaknesses and shortcomings; Challenges, litigations, fights, arguments and disputes; Ability to fight competitors and opponents; Capacity to dominate competitors and opponents.
+- Compatibility: SHOULD be compatible with both the Name Number and the First alphabet. Its compatibility and inclination is observed to be stronger towards the First alphabet of the name.
+
+### 7th alphabet — Public life, marriage, business partners
+- Significance: Public life; Marriage; Business relationships; Foreign travel; Fashion.
+- Compatibility: SHOULD be friendly with the First alphabet.
+
+### 8th alphabet — Disappointments, legal issues, losses
+- Significance: Disappointments; Challenges and struggles; Court cases and legal issues; Losses; Success in speculation (especially the stock market); Hard work; Chronic diseases.
+- Compatibility: should be examined with the First alphabet.
+
+### 9th alphabet — Luck, higher education, intuition
+- Significance: Success and luck in life; Academic qualifications; Higher education; Intuition power; Foreign travel; Overall direction and broader journey of life.
+- Compatibility: MUST be friendly with the First alphabet.
+
+### 10th alphabet — Lifestyle, fame, power, business
+- Significance: Lifestyle; Name and fame; Power and position; Success in business; Popularity in life; Overall growth and progress in life.
+- Compatibility: SHOULD be friendly with the Name Number.
+
+### 11th alphabet — Gains, support, fulfilment of desires
+- Significance: Support from society; Fulfilment of desires; Profits and gains; How a person achieves success; Financial success and gains; Attitude after achieving success; Benefits received from other people; Overall achievements.
+- Compatibility: SHOULD be friendly with the Name Number. If a person is not seeing success in career, job, name, fame or achievements, the eleventh placement can be made friendly to improve these.
+
+### 12th alphabet — Subconscious, occult, health, sleep
+- Significance: Subconscious mind; Journey in occult sciences; Health issues; Sleeping habits.
+- Compatibility: SHOULD be friendly with the Name Number.
+
 === END OF NOTES (images 1–657 all transcribed) ===
 <!--KB-END-->
 </script>
@@ -5618,6 +5677,75 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return groups;
   }
 
+  // ---------- letter placement theory (class 33, 13 Dec 2026) ----------
+  // k: "must" (enemy = ✕), "should" (enemy = !), "exam" (should be examined: enemy = !). t: what the letter is checked with
+  const PLACE = [
+    ["Personality, status, mindset, health (the engine of life)", [["M", "must"], ["N", "must"], ["Z", "should"]]],
+    ["Emotions, earnings, relationships", [["N", "must"]], "If unfriendly with the Name Number, the person may stay unsatisfied despite having everything."],
+    ["Communication, effort, stress, eating habits", [["N", "should"]]],
+    ["Family, spouse, home, property, mental peace", [["F", "should"]]],
+    ["Social life, creativity, people management", [["N", "should"]]],
+    ["Daily struggles, colleagues, competitors, disputes", [["F", "should"], ["N", "should"]], "The pull towards the first letter is stronger."],
+    ["Public life, marriage, business partners, foreign travel", [["F", "should"]]],
+    ["Disappointments, legal issues, losses, speculation, chronic illness", [["F", "exam"]]],
+    ["Luck, higher education, intuition, life direction", [["F", "must"]]],
+    ["Lifestyle, name and fame, power, business success", [["N", "should"]]],
+    ["Gains, support, fulfilment of desires", [["N", "should"]], "If career or fame is not coming, making this letter friendly can help."],
+    ["Subconscious mind, occult, health, sleep", [["N", "should"]]],
+  ];
+  const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"];
+  function placementList() {
+    const all = P.words.join("").split(""); if (!all.length) return null;
+    const nameNo = P.fullCh ? reduce1(P.fullCh) : null, f = CHALDEAN[all[0]];
+    const tgt = { M: P.M ? ["Moolank", P.M] : null, N: nameNo ? ["Name Number", nameNo] : null, Z: P.k ? ["Zodiac " + P.k.sign, P.k.z] : null, F: ["first letter " + all[0], f] };
+    return all.slice(0, 12).map((L, i) => {
+      const n = CHALDEAN[L], [area, need, extra] = PLACE[i];
+      const checks = need.map(([w, k]) => {
+        const t = tgt[w];
+        if (!t) return { w, k, miss: true, lab: w === "M" ? "Moolank" : w === "Z" ? "Zodiac" : "Name Number" };
+        const pv = n === t[1] ? { v: "same" } : pairVerdict(n, t[1]);
+        const special = i === 0 && w === "M" && (L === "A" || L === "H");
+        const s = pv.v === "enemy" ? (k === "must" && !special ? "bad" : "warn") : pv.v === "friend" ? "good" : "ok";
+        return { w, k, lab: t[0], t: t[1], v: pv.v, s, special };
+      });
+      const s = checks.some((c) => c.s === "bad") ? "bad" : checks.some((c) => c.s === "warn") ? "warn" : checks.every((c) => c.s === "good") ? "good" : "ok";
+      return { pos: i, L, n, area, extra, checks, s };
+    });
+  }
+  const PLWORD = { friend: "friend", ok: "neutral", same: "same number", enemy: "enemy", unknown: "not listed" };
+  function placementRows() {
+    const pl = placementList(); if (!pl) return [];
+    // the 1st letter against the Moolank is already in "First alphabet": left out here so it is not counted twice
+    return pl.map((x) => {
+      const cs = x.pos === 0 ? x.checks.filter((c) => c.w !== "M") : x.checks;
+      const s = cs.some((c) => c.s === "bad") ? "bad" : cs.some((c) => c.s === "warn") ? "warn" : cs.every((c) => c.s === "good") ? "good" : "ok";
+      return Object.assign({}, x, { checks: cs, s });
+    }).map((x) => {
+      const parts = x.checks.map((c) => c.miss ? c.lab + ": needs a date of birth" : (c.k === "must" ? "must suit " : c.k === "exam" ? "examined with " : "should suit ") + c.lab + " " + c.t + ": " + PLWORD[c.v] + (c.special ? " (A and H are exempt from the Moolank)" : ""));
+      return { s: x.s, t: ORD[x.pos] + " letter " + x.L + " (" + x.n + ") · " + x.area + ": " + parts.join("; "), d: x.extra || "", q: "PLACEMENT THEORY" };
+    });
+  }
+  function renderPlacement() {
+    const out = $("plOut"); if (!out) return; out.textContent = "";
+    const pl = placementList();
+    if (!pl) { out.appendChild(el("p", "note", "Type a name to see what each letter's place says.")); return; }
+    const nameNo = P.fullCh ? reduce1(P.fullCh) : null;
+    out.appendChild(el("p", "", "Name Number " + (nameNo ? nameNo + " (full name " + P.fullCh + ")" : "—") + " · Moolank " + (P.M || "— (needs a date of birth)") + (P.k ? " · Zodiac " + P.k.sign + " " + P.k.z : "") + " · first letter " + pl[0].L + " " + pl[0].n));
+    const tw = el("div", "scroll"), t = el("table", "tbl");
+    const hr = el("tr"); ["Place", "Letter", "Shows", "Checked with", "Result"].forEach((x) => hr.appendChild(el("th", "", x))); t.appendChild(hr);
+    pl.forEach((x) => {
+      const tr = el("tr"); tr.append(el("td", "mono", ORD[x.pos]), el("td", "mono", x.L + " (" + x.n + ")"));
+      const a = el("td", "", x.area); if (x.extra) a.appendChild(el("div", "note", x.extra)); tr.appendChild(a);
+      const c = el("td");
+      x.checks.forEach((k) => { const d = el("div"); d.appendChild(el("span", "", (k.k === "must" ? "Must: " : k.k === "exam" ? "Examine: " : "Should: ") + (k.miss ? k.lab + " (needs a date of birth)" : k.lab + " " + k.t + " "))); if (!k.miss) d.appendChild(el("span", "rel " + (k.v === "enemy" ? "enemy" : k.v === "friend" ? "friend" : k.v === "unknown" ? "none" : "neutral"), PLWORD[k.v])); c.appendChild(d); });
+      tr.appendChild(c);
+      tr.appendChild(el("td", "", x.s === "bad" ? "✕" : x.s === "warn" ? "!" : x.s === "good" ? "✓" : "OK"));
+      t.appendChild(tr);
+    });
+    tw.appendChild(t); out.appendChild(tw);
+    const ks = KB.find((s) => s.lv === 2 && /^PLACEMENT THEORY/.test(s.title)); if (ks) out.appendChild(kbDetails("Placement theory (full notes)", ks));
+  }
+
   // ---------- checks tab ----------
   let ckFilter = lsGet("lpv-ck") || "all";
   function allChecks() {
@@ -5625,6 +5753,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return [
       ["First alphabet (first letter theory)", firstAlphaRows(dob)],
       ["Start of the name (three checks)", (firstThree() || []).map((c, i) => ({ s: c.s, t: ["1. ", "2. ", "3. "][i] + c.head, d: c.items.join(" ") }))],
+      ["Letter placements (placement theory)", placementRows()],
       ["Name compounds (Chaldean)", compoundRows(dob)],
       ["Balancing on master numbers", masterRows()],
       ["Sounds (your ratings)", soundRows()],
@@ -6062,7 +6191,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   function renderPerson() {
     computePerson();
     ckTotals = renderChecks();
-    renderAgeBox(); renderKeys(); renderSounds(); renderCombosTab(); renderCompound(); renderDasha(); renderKundali(); renderKFront(); renderFirst(); renderFirstAlpha();
+    renderAgeBox(); renderKeys(); renderSounds(); renderCombosTab(); renderCompound(); renderDasha(); renderKundali(); renderKFront(); renderFirst(); renderFirstAlpha(); renderPlacement();
     if (savedReady) renderSaved();
     if (!$("pane-life").hidden) renderLife();
   }

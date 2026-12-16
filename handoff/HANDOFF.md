@@ -230,6 +230,14 @@ filters. That is the main reason the owner finds the name list too small.
 
 ## 9. History (from git, newest first)
 
+- 12-16 Class 33 (Placement Theory, 13 Dec 2026) added: notes section "PLACEMENT THEORY" in notes-kb.md, a
+  "Letter placement theory" panel on the First letters tab and a "Letter placements" group in Checks
+  (`PLACE`, `placementList`, `placementRows`, `renderPlacement`). Letters 1-12 of the full name (spaces left out)
+  are checked with the Name Numerology compatibility chart, both ways, against the Moolank, the Name Number (full
+  name Chaldean, reduced), the Zodiac number or the first letter, as each slide says. "Must" enemy = ✕, "should"
+  enemy = !. Display only: the finder's scoring (`candidateChecks`) does not use it yet (ask the owner first).
+  Class 33 taught none of the 12 missing pairing combinations.
+
 - 12-14 Bigger name list (USA, UK, more India birth counts) merged into the finder; no-meaning names shown from
   1,000 people in the rolls or 500 babies abroad; other-gender spellings dropped (Noah for a girl); popular names
   that break a rule are respelt (same sound, up to two changes, first letter kept) and kept as suggestions

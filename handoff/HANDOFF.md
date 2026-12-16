@@ -180,16 +180,24 @@ course notes where they conflict.
   closest → other good compounds, each middle letter tried separately); similar names to 10 (real before
   invented, own community first, loose last). Results are cached per case with a version number (`v: 5`): bump
   it when the list logic changes or old cached lists will show.
+- **Life reading (beta tab)** (`lifeReading` → `renderLife`, asked 2026-12-14): a reading of the person in the
+  person card, in sections (nature, career, money, relationships, health tendencies, challenges, periods,
+  combinations, what to work on, supports). It only re-arranges what the notes library (`#kbSrc`), the app's tables
+  (C2, LINES3, PAIRING, RUN, CP) and the pairing combination slides (`PSL`) already say; every line shows its slide
+  and opens those notes. `lrFromKb` cuts notes bullets into items and routes each by its label and by keyword
+  (`LR_RE`, `LR_LABEL`); `LR_SKIP` drops class remarks and name-giving advice. Where nothing applies it says so
+  under "Not covered yet". Not on the live site yet.
 
 ## 6. Data and sources
 
 | File | Size | What |
 |---|---|---|
 | `data/directory.json` | 5.1 MB | **31,532 name records** used by the finder. Each row: `[name, "Sp1|Sp2|…", gender M/F, communities (letters h m s c j b p e i w), style m/c/t, cats (P person, S stage, G gamer, D …), syllables, meaning, source text, people count in India, meaning groups, sacred, IAST, current-use flag, regions]` |
-| `data/surnames.json` | 0.25 MB | ~5,900 Indian surnames with regions (voter-roll surname counts, cleaned) |
+| `data/names-more.json` (+ .js twin) | 4.3 MB | **97,668 spellings with birth counts by gender**: India voter rolls (naampy, 31 states and territories), USA SSA 1880–2017, UK (England & Wales, Scotland, N. Ireland). Columns `spelling, inF, inM, usF, usM, ukF, ukM, recent %, community guess, sound key`. Loaded with the directory; `mergeMore()` adds the spellings families write to each directory name (same sound key, 20+ people, mostly this gender), gives each name `wuse` (babies abroad) and `gshare` (share of people with its spellings who are this gender), and adds names in use that the directory lacked (`more: true`, never used by the review cases). Built by `Divine Names/scripts/build_more_names.py` from `Divine Names/sources/us_ssa/babynames.rda`, `uk_babynames/ukbabynames.rda` (CC0 R packages; ONS/NRS/NISRA under OGL) and two files from https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/WZGJBM (CC0) in `Divine Names/sources/india_rolls/`: `in_rolls_state_year_fn_naampy_x100.csv.gz` (117 MB, 31 states) and `in_rolls_state_year_native_fn_naampy_x10_en.csv.gz` (68 MB). **Machine spellings:** in x100 the 16 states whose rolls are printed in their own script were turned into Latin letters by machine (Sangeeta = "Samgeethaa", Pankaj = "Pamkaj", Mangilal = "Maamgeelaal"). x10_en spells 10 of them as people do (UP, Bihar, MP, Rajasthan, Maharashtra, Jharkhand, Haryana, Uttarakhand, Himachal, Chandigarh) and replaces x100 for them; the other 6 (Gujarat, Odisha, Punjab, Karnataka, Assam, Tripura) only add people to spellings already known, after undoing the machine's habits. India minimum 300 people. **Surnames kept out:** some rolls put the surname in the first-name box (Gupta, Mishra, Thakur, Gaddala); a spelling found at least as often as a surname as a first name in India, rare abroad and not in the directory, is left out (surname counts: `Divine Names/sources/india_surnames/lastname_langs_india.csv`, the open file of instate doi:10.7910/DVN/ZXMVTJ, CC0, covering about a third of the rolls, so its counts are taken three times). First names were always counted on their own; the rolls hold first names only. **Not in any published data:** Tamil Nadu, West Bengal, Chhattisgarh, Ladakh, Lakshadweep (naampy's own v3 with full coverage is private). Telangana may sit inside "andhra" (2017 rolls), not checked. |
+| `data/surnames.json` | 0.3 MB | **7,400 Indian surnames.** First 5,899: found 1,500+ times in the full instate table, with regions and top states (`india_surnames.py`; needs the parquet from Hugging Face gojiberries/instate, which now answers "Invalid username or password" without an account, and work/india_clean.json, not in the repo). Then 1,501 more, fifth field `"p"`: found at least 300 times in the open `lastname_langs_india` file (Dataverse doi:10.7910/DVN/ZXMVTJ, CC0, about a third of the rolls), so their count is a lower bound and the app says "Found at least"; no regions. Built by `india_surnames_more.py` (rerun safe): other spellings of a listed surname, machine spellings, one-letter slips of a surname 10x commoner, first names, Southern given names, and two hand-read drop lists are taken out. Surnames found 300 to about 900 times in all India are mostly still missing; the full table would add them. |
 | `data/brands.json`, `data/creator.json` | small | words for brand names and creator handles (themes, curated leading words) |
 | `data/names-exp.json`, `names-indic.json`, `names-world.json`, `tags.json` (+ .js twins) | ~11 MB | older (4 Dec) data still in the repo but **not loaded by the studio** |
-| `Divine Names/` | | the divine-name lists (60 Sahasranāma / Aṣṭottara lists → 13,558 names) with README, master workbook and CSVs; `scripts/` builds everything (`build_directory.py` makes data/directory.json; `india_names.py` reads the voter rolls; `india_surnames.py` builds surnames.json; `world_names.py`, `modern.py`, `usage.py` …) |
+| `Divine Names/` | | the divine-name lists (60 Sahasranāma / Aṣṭottara lists → 13,558 names) with README, master workbook and CSVs; `scripts/` builds everything (`build_directory.py` makes data/directory.json; `india_names.py` reads the voter rolls; `india_surnames.py` and `india_surnames_more.py` build surnames.json; `world_names.py`, `modern.py`, `usage.py` …) |
 | `Divine Names/sources/india_rolls/in_rolls_state_year_fn_naampy_x100.csv.gz` | 118 MB (not in zip) | naampy electoral-roll first-name counts (CC0, aggregate). **197,344 distinct first names**, 40,612 with 1,000+ people, 6,862 with 10,000+. Lacks Tamil Nadu, West Bengal, Telangana, Chhattisgarh, Ladakh, Lakshadweep. Columns: state, birth_year, first_name, n_female, n_male, n_third_gender, prop_female |
 | `Divine Names/sources/india_surnames/` | 21 MB (not in zip) | instate surname table (Hugging Face gojiberries/instate) |
 | `Divine Names/sources/modern/` | 28 MB (not in zip) | UK ONS baby names (2017–2020 xls) and Ontario (Canada) baby names |
@@ -221,6 +229,21 @@ filters. That is the main reason the owner finds the name list too small.
   `RV[i].sugg.v === n` check together.
 
 ## 9. History (from git, newest first)
+
+- 12-16 Class 33 (Placement Theory, 13 Dec 2026) added: notes section "PLACEMENT THEORY" in notes-kb.md, a
+  "Letter placement theory" panel on the First letters tab and a "Letter placements" group in Checks
+  (`PLACE`, `placementList`, `placementRows`, `renderPlacement`). Letters 1-12 of the full name (spaces left out)
+  are checked with the Name Numerology compatibility chart, both ways, against the Moolank, the Name Number (full
+  name Chaldean, reduced), the Zodiac number or the first letter, as each slide says. "Must" enemy = ✕, "should"
+  enemy = !. Also in `candidateChecks`, so every name feature (finder, similar names, name ideas, creative, surname/middle, review) uses it; the Report and Checks show it in full. Owner's words: "Everything / All features". Owner's rule (Dec 16): "1,2, and 9 must not clash. Even if they do, 1 and 2 should not." So in suggestions (finder setting `fPlace`, default `key`) a "must" clash on the 1st, 2nd or 9th letter is ✕ and the name is left out; every other clash only decides the order (0.3 per must, 0.1 per should). Other settings: `key12` (only 1 and 2 hard), `order` (none hard), `strict` (every must is ✕). 63-case test, cases under 10 names at 60+ with no ✕: before placement 28, order 38, key 44, key12 43, strict 60. Good names in total 1546 before, 678 with key; the top names stay real (Gaurav Prasad Sharma, Hetvi Rai, Harun N Khan).
+  Class 33 taught none of the 12 missing pairing combinations.
+
+- 12-14 Bigger name list (USA, UK, more India birth counts) merged into the finder; no-meaning names shown from
+  1,000 people in the rolls or 500 babies abroad; other-gender spellings dropped (Noah for a girl); popular names
+  that break a rule are respelt (same sound, up to two changes, first letter kept) and kept as suggestions
+  ("respelt" on the card); plain full names rank well above middle initials; spellings families write rank above
+  invented ones. Test (24 cases, every community): popular names with no ✕ and no initial went from a median of
+  29 to 102 per case, 7 to 23 of the top 30; middle initials in the top 30 from 23 to 6.
 
 - 12-14 Letter boxes: A and H as the first letter stay allowed.
 - 12-09 Name finder: four boxes to leave out names whose 1st or 2nd letter is against the Moolank or Bhagyank.

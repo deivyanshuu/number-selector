@@ -748,7 +748,7 @@ details.kbd .kb { font-size: 13.5px; }
               <label class="check"><input type="checkbox" id="fExact"> Exact master compound only (not just the same single digit)</label>
               <label class="check"><input type="checkbox" id="fFlags"> Also show spellings with ✕ from your notes (marked)</label>
               <label>Letter placement rules (class 33) in suggestions
-                <select id="fPlace"><option value="order">Order only: decides between names that are otherwise close</option><option value="light">A small minus for each clash</option><option value="strict">Strict: a “must” clash is ✕, so the name is left out</option></select></label>
+                <select id="fPlace"><option value="key">Places 1, 2 and 9 must not clash; the rest decide the order</option><option value="key12">Places 1 and 2 must not clash; the rest decide the order</option><option value="order">Order only: decides between names that are otherwise close</option><option value="strict">Strict: every “must” clash is ✕</option></select></label>
               <fieldset class="fban"><legend>Leave out names whose letters are enemies of the Moolank (M) or Bhagyank (B). A and H as the first letter are always allowed.</legend>
                 <label class="check"><input type="checkbox" id="fBan1M"> 1st letter against M</label>
                 <label class="check"><input type="checkbox" id="fBan1B"> 1st letter against B</label>
@@ -5724,7 +5724,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       return Object.assign({}, x, { checks: cs, s });
     }).map((x) => {
       const parts = x.checks.map((c) => c.miss ? c.lab + ": needs a date of birth" : (c.k === "must" ? "must suit " : c.k === "exam" ? "examined with " : "should suit ") + c.lab + " " + c.t + ": " + PLWORD[c.v] + (c.special ? " (A and H are exempt from the Moolank)" : ""));
-      return { s: x.s, t: ORD[x.pos] + " letter " + x.L + " (" + x.n + ") · " + x.area + ": " + parts.join("; "), d: x.extra || "", q: "PLACEMENT THEORY" };
+      return { s: x.s, pos: x.pos, t: ORD[x.pos] + " letter " + x.L + " (" + x.n + ") · " + x.area + ": " + parts.join("; "), d: x.extra || "", q: "PLACEMENT THEORY" };
     });
   }
   function renderPlacement() {
@@ -7068,7 +7068,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         ["Letter counts in the full name", countRows()],
         ["Letter-number combinations (full name)", noCombos ? [] : nameComboRows()],
         // letter placements read the full name (its Name Number and letters 1-12), so not the first name alone
-        ["Letter placements (placement theory)", noCombos ? [] : plMode() === "strict" ? placementRows() : placementRows().map(softPlacement)],
+        ["Letter placements (placement theory)", noCombos ? [] : placementRows().map(softPlacement)],
       ];
       // sounds and multiplication that sit only in the surname / middle name are the same for every
       // suggestion: they are shown, but don't count against the first name
@@ -7085,15 +7085,19 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       return groups;
     } finally { P = keep; }
   }
-  // Letter placement in suggestions, set in the finder (fPlace). Counted strictly ("must" clash = ✕, "should" = !),
-  // it left fewer than 10 names at 60+ with no ✕ in 60 of 63 test cases (Dec 16), so the owner chooses:
-  // light: a "must" clash costs 1.5 and a "should"/"examine" clash 0.5 on the raw score; order (default): 0.3 and 0.1.
-  // 63-case test, cases under 10 names at 60+: before 28, order 38, light 51, strict 60.
-  const PL_W = { light: { must: 1.5, should: 0.5 }, order: { must: 0.3, should: 0.1 } };
-  const plMode = () => { const e = $("fPlace"); return e && PL_W[e.value] ? e.value : e && e.value === "strict" ? "strict" : "order"; };
+  // Letter placement in suggestions, set in the finder (fPlace). Counted strictly (every "must" clash = ✕) it left
+  // fewer than 10 names at 60+ with no ✕ in 60 of 63 test cases (Dec 16; before placement 28, order only 38).
+  // Owner, Dec 16: "1,2, and 9 must not clash. Even if they do, 1 and 2 should not." So by default a "must" clash on
+  // the 1st, 2nd or 9th letter is ✕ (the name is left out); key12 keeps only the 1st and 2nd as ✕. Every other clash
+  // only decides the order (0.3 for a must, 0.1 for a should or examine).
+  const PL_HARD = { key: [0, 1, 8], key12: [0, 1], order: [], strict: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
+  const PL_W = { order: { must: 0.3, should: 0.1 } };
+  const plMode = () => { const e = $("fPlace"); return e && PL_HARD[e.value] ? e.value : "key"; };
   function softPlacement(r) {
     if (r.s !== "bad" && r.s !== "warn") return r;
-    const w = PL_W[plMode()] || PL_W.order, pw = r.s === "bad" ? w.must : w.should;
+    if (r.s === "bad" && PL_HARD[plMode()].includes(r.pos)) return r;
+    if (plMode() === "strict") return r;
+    const w = PL_W.order, pw = r.s === "bad" ? w.must : w.should;
     return Object.assign({}, r, { s: "warn", pw, d: (r.d ? r.d + " · " : "") + "In suggestions this counts as a small minus, not a ✕ (" + (r.s === "bad" ? "a must clash" : "a should clash") + ")." });
   }
   function tallyOf(groups) { let bad = 0, warn = 0, pw = 0; groups.forEach(([, rows]) => rows.forEach((r) => { if (r.fixed) return; if (r.pw) { pw += r.pw; return; } if (r.s === "bad") bad++; else if (r.s === "warn") warn++; })); return { bad, warn, pw }; }
@@ -9350,7 +9354,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         Object.entries(v).forEach(([id, val]) => { if ($(id)) $(id).value = val; });
         $("fGen").checked = o.gen !== false; $("fStageSur").checked = false;
         $("fAdjust").checked = o.adjust !== false; $("fFlags").checked = false; $("fExact").checked = !!o.exact; $("fDev").checked = false;
-        $("fRepeat").value = "either"; $("fSort").value = "fit"; $("fPlace").value = o.place || "order";
+        $("fRepeat").value = "either"; $("fSort").value = "fit"; $("fPlace").value = o.place || "key";
         await loadFinder();
         const t0 = performance.now();
         finderRun();

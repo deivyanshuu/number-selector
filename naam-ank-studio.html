@@ -747,6 +747,8 @@ details.kbd .kb { font-size: 13.5px; }
             <div class="fopts">
               <label class="check"><input type="checkbox" id="fExact"> Exact master compound only (not just the same single digit)</label>
               <label class="check"><input type="checkbox" id="fFlags"> Also show spellings with ✕ from your notes (marked)</label>
+              <label>Letter placement rules (class 33) in suggestions
+                <select id="fPlace"><option value="order">Order only: decides between names that are otherwise close</option><option value="light">A small minus for each clash</option><option value="strict">Strict: a “must” clash is ✕, so the name is left out</option></select></label>
               <fieldset class="fban"><legend>Leave out names whose letters are enemies of the Moolank (M) or Bhagyank (B). A and H as the first letter are always allowed.</legend>
                 <label class="check"><input type="checkbox" id="fBan1M"> 1st letter against M</label>
                 <label class="check"><input type="checkbox" id="fBan1B"> 1st letter against B</label>
@@ -6617,7 +6619,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // the choices on the page (buttons), kept with the text boxes in localStorage
   const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["real", "title", "mine", "z0", "rep", "two"], where: "creator", v: 2 };
   const FST_DEF = JSON.parse(JSON.stringify(FST));
-  const F_IDS = ["fSur", "fMid", "fNoMid", "fKeepMid", "fKeepSur", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fBan1M", "fBan1B", "fBan2M", "fBan2B", "fGenre", "fOwn", "fSort"];
+  const F_IDS = ["fSur", "fMid", "fNoMid", "fKeepMid", "fKeepSur", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fBan1M", "fBan1B", "fBan2M", "fBan2B", "fGenre", "fOwn", "fSort", "fPlace"];
   const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer"], ["pen", "Pen name", "writer, poet, blogger"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
     baby: "Personal names only: names people give children today in every community, plus classic and (if you pick it) traditional names. No surname tricks: the first name is the name.",
@@ -7065,6 +7067,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         ["Multiplication (same letter twice in a row)", multRows(dob)],
         ["Letter counts in the full name", countRows()],
         ["Letter-number combinations (full name)", noCombos ? [] : nameComboRows()],
+        // letter placements read the full name (its Name Number and letters 1-12), so not the first name alone
+        ["Letter placements (placement theory)", noCombos ? [] : plMode() === "strict" ? placementRows() : placementRows().map(softPlacement)],
       ];
       // sounds and multiplication that sit only in the surname / middle name are the same for every
       // suggestion: they are shown, but don't count against the first name
@@ -7081,7 +7085,18 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       return groups;
     } finally { P = keep; }
   }
-  function tallyOf(groups) { let bad = 0, warn = 0; groups.forEach(([, rows]) => rows.forEach((r) => { if (r.fixed) return; if (r.s === "bad") bad++; else if (r.s === "warn") warn++; })); return { bad, warn }; }
+  // Letter placement in suggestions, set in the finder (fPlace). Counted strictly ("must" clash = ✕, "should" = !),
+  // it left fewer than 10 names at 60+ with no ✕ in 60 of 63 test cases (Dec 16), so the owner chooses:
+  // light: a "must" clash costs 1.5 and a "should"/"examine" clash 0.5 on the raw score; order (default): 0.3 and 0.1.
+  // 63-case test, cases under 10 names at 60+: before 28, order 38, light 51, strict 60.
+  const PL_W = { light: { must: 1.5, should: 0.5 }, order: { must: 0.3, should: 0.1 } };
+  const plMode = () => { const e = $("fPlace"); return e && PL_W[e.value] ? e.value : e && e.value === "strict" ? "strict" : "order"; };
+  function softPlacement(r) {
+    if (r.s !== "bad" && r.s !== "warn") return r;
+    const w = PL_W[plMode()] || PL_W.order, pw = r.s === "bad" ? w.must : w.should;
+    return Object.assign({}, r, { s: "warn", pw, d: (r.d ? r.d + " · " : "") + "In suggestions this counts as a small minus, not a ✕ (" + (r.s === "bad" ? "a must clash" : "a should clash") + ")." });
+  }
+  function tallyOf(groups) { let bad = 0, warn = 0, pw = 0; groups.forEach(([, rows]) => rows.forEach((r) => { if (r.fixed) return; if (r.pw) { pw += r.pw; return; } if (r.s === "bad") bad++; else if (r.s === "warn") warn++; })); return { bad, warn, pw }; }
   function firstBad(groups) { for (const [, rows] of groups) for (const x of rows) if (x.s === "bad" && !x.fixed) return "✕ " + x.t; return "✕ from your notes"; }
   // the masters a compound lands on: lvl 2 = exactly (a single-digit master takes any compound of that digit),
   // 1 = the same single digit, 0 = none
@@ -7628,7 +7643,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       // the sound score is averaged per pair (five pairs, a usual first name, as the unit), so long names don't win on length
       const np = Math.max(1, pairsOf(full).length - (tl.sfix && tl.t ? pairsOf(tl.t.split(" ").pop()).length : 0));
       const sc = Math.round((soundScore(full) - (tl.sfix || 0)) / np * 5 * 10) / 10;
-      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t || tl.whole ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc + 1.5 * cmbGood - 10 * t.bad - 1.5 * t.warn;
+      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t || tl.whole ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc + 1.5 * cmbGood - 10 * t.bad - 1.5 * t.warn - (t.pw || 0);
       // a middle initial is allowed by your notes, so the score doesn't charge for it; plain names still rank first
       r.fits.push({ full, fullC, hF, t, sc, score, init: tl.init ? (typeof tl.init === "number" ? tl.init : 1) : 0, tail: tl, combos: cmb.filter((x) => x.s !== "ok").map((x) => (x.s === "good" ? "✓" : x.s === "bad" ? "✕" : "!") + x.q), same: hf.ms.filter((m) => hF.ms.includes(m)) });
     };
@@ -9335,7 +9350,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         Object.entries(v).forEach(([id, val]) => { if ($(id)) $(id).value = val; });
         $("fGen").checked = o.gen !== false; $("fStageSur").checked = false;
         $("fAdjust").checked = o.adjust !== false; $("fFlags").checked = false; $("fExact").checked = !!o.exact; $("fDev").checked = false;
-        $("fRepeat").value = "either"; $("fSort").value = "fit";
+        $("fRepeat").value = "either"; $("fSort").value = "fit"; $("fPlace").value = o.place || "order";
         await loadFinder();
         const t0 = performance.now();
         finderRun();

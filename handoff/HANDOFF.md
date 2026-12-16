@@ -235,7 +235,7 @@ filters. That is the main reason the owner finds the name list too small.
   (`PLACE`, `placementList`, `placementRows`, `renderPlacement`). Letters 1-12 of the full name (spaces left out)
   are checked with the Name Numerology compatibility chart, both ways, against the Moolank, the Name Number (full
   name Chaldean, reduced), the Zodiac number or the first letter, as each slide says. "Must" enemy = ✕, "should"
-  enemy = !. Display only: the finder's scoring (`candidateChecks`) does not use it yet (ask the owner first).
+  enemy = !. Also in `candidateChecks`, so every name feature (finder, similar names, name ideas, creative, surname/middle, review) uses it; the Report and Checks show it in full. Owner's words: "Everything / All features". How strongly it counts in suggestions is the finder setting `fPlace`: order only (default, 0.3 per must clash, 0.1 per should), light (1.5 / 0.5) or strict (must = ✕, should = !). 63-case test, cases under 10 names at 60+ with no ✕: before 28, order 38, light 51, strict 60, because most names clash on about 3–4 of the 12 places (most often 1st and 2nd letter vs Name Number, 9th vs first letter). Owner to choose the level.
   Class 33 taught none of the 12 missing pairing combinations.
 
 - 12-14 Bigger name list (USA, UK, more India birth counts) merged into the finder; no-meaning names shown from

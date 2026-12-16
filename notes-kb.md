@@ -2873,6 +2873,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 - Significance: Emotions and feelings; Capacity to handle emotions; Financial status and earning potential; Relationships; Social skills; Emotional well-being; How much a person will earn; Overall life journey.
 - "The second placement represents a person's feelings and emotional world."
 - Compatibility: MUST be friendly with the Name Number. If it is unfriendly with the Name Number, the person may remain unsatisfied despite having everything in life.
+- My note (16 Dec): the 2nd letter MUST also be compatible with the 1st letter.
 
 ### 3rd alphabet — Communication, effort, stress
 - Significance: Communication skills; Ability to understand things; Way of speaking and expressing oneself; Level of effort a person puts into things; Stress-handling capacity; Eating habits.

@@ -4037,6 +4037,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 - Significance: Emotions and feelings; Capacity to handle emotions; Financial status and earning potential; Relationships; Social skills; Emotional well-being; How much a person will earn; Overall life journey.
 - "The second placement represents a person's feelings and emotional world."
 - Compatibility: MUST be friendly with the Name Number. If it is unfriendly with the Name Number, the person may remain unsatisfied despite having everything in life.
+- My note (16 Dec): the 2nd letter MUST also be compatible with the 1st letter.
 
 ### 3rd alphabet — Communication, effort, stress
 - Significance: Communication skills; Ability to understand things; Way of speaking and expressing oneself; Level of effort a person puts into things; Stress-handling capacity; Eating habits.
@@ -5627,7 +5628,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // k: "must" (enemy = ✕), "should" (enemy = !), "exam" (should be examined: enemy = !). t: what the letter is checked with
   const PLACE = [
     ["Personality, status, mindset, health (the engine of life)", [["M", "must"], ["N", "must"], ["Z", "should"]]],
-    ["Emotions, earnings, relationships", [["N", "must"]], "If unfriendly with the Name Number, the person may stay unsatisfied despite having everything."],
+    ["Emotions, earnings, relationships", [["F", "must"], ["N", "must"]], "If unfriendly with the Name Number, the person may stay unsatisfied despite having everything."],
     ["Communication, effort, stress, eating habits", [["N", "should"]]],
     ["Family, spouse, home, property, mental peace", [["F", "should"]]],
     ["Social life, creativity, people management", [["N", "should"]]],
@@ -6266,6 +6267,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // so a start is dropped only when a hard (✕) placement clashes with every Name Number the full name may land on.
   function placeStartOk(L, c) {
     const nums = [...new Set((c.mastL || []).map(reduce1))];
+    const f = CHALDEAN[L[0]], n2 = L[1] && CHALDEAN[L[1]];
+    // the 2nd letter must suit the first letter (owner, Dec 16): known from the start alone
+    if (n2 && PL_HARD[plMode()].includes(1) && n2 !== f && pairVerdict(n2, f).v === "enemy") return false;
     if (!nums.length) return true;
     return [0, 1].every((i) => {
       const ch = L[i], n = ch && CHALDEAN[ch];

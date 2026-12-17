@@ -2902,6 +2902,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 ### 9th alphabet — Luck, higher education, intuition
 - Significance: Success and luck in life; Academic qualifications; Higher education; Intuition power; Foreign travel; Overall direction and broader journey of life.
 - Compatibility: MUST be friendly with the First alphabet.
+- My note (17 Dec): 1st and 9th letters: SAME number is best, friend is fine, neutral is average, enemy is not allowed.
 
 ### 10th alphabet — Lifestyle, fame, power, business
 - Significance: Lifestyle; Name and fame; Power and position; Success in business; Popularity in life; Overall growth and progress in life.

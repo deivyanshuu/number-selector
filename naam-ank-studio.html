@@ -4066,6 +4066,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 ### 9th alphabet — Luck, higher education, intuition
 - Significance: Success and luck in life; Academic qualifications; Higher education; Intuition power; Foreign travel; Overall direction and broader journey of life.
 - Compatibility: MUST be friendly with the First alphabet.
+- My note (17 Dec): 1st and 9th letters: SAME number is best, friend is fine, neutral is average, enemy is not allowed.
 
 ### 10th alphabet — Lifestyle, fame, power, business
 - Significance: Lifestyle; Name and fame; Power and position; Success in business; Popularity in life; Overall growth and progress in life.
@@ -5653,7 +5654,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         if (!t) return { w, k, miss: true, lab: w === "M" ? "Moolank" : w === "Z" ? "Zodiac" : "Name Number" };
         const pv = n === t[1] ? { v: "same" } : pairVerdict(n, t[1]);
         const special = i === 0 && w === "M" && (L === "A" || L === "H");
-        const s = pv.v === "enemy" ? (k === "must" && !special ? "bad" : "warn") : pv.v === "friend" ? "good" : "ok";
+        // 1st and 9th letters (owner, Dec 17): same number is best, friend is fine, neutral is average, enemy is a ✕
+        const s = pv.v === "enemy" ? (k === "must" && !special ? "bad" : "warn") : pv.v === "friend" || (pv.v === "same" && i === 8 && w === "F") ? "good" : "ok";
         return { w, k, lab: t[0], t: t[1], v: pv.v, s, special };
       });
       const s = checks.some((c) => c.s === "bad") ? "bad" : checks.some((c) => c.s === "warn") ? "warn" : checks.every((c) => c.s === "good") ? "good" : "ok";
@@ -5669,8 +5671,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const s = cs.some((c) => c.s === "bad") ? "bad" : cs.some((c) => c.s === "warn") ? "warn" : cs.every((c) => c.s === "good") ? "good" : "ok";
       return Object.assign({}, x, { checks: cs, s });
     }).map((x) => {
-      const parts = x.checks.map((c) => c.miss ? c.lab + ": needs a date of birth" : (c.k === "must" ? "must suit " : c.k === "exam" ? "examined with " : "should suit ") + c.lab + " " + c.t + ": " + PLWORD[c.v] + (c.special ? " (A and H are exempt from the Moolank)" : ""));
-      return { s: x.s, pos: x.pos, t: ORD[x.pos] + " letter " + x.L + " (" + x.n + ") · " + x.area + ": " + parts.join("; "), d: x.extra || "", q: "PLACEMENT THEORY" };
+      const parts = x.checks.map((c) => c.miss ? c.lab + ": needs a date of birth" : (c.k === "must" ? "must suit " : c.k === "exam" ? "examined with " : "should suit ") + c.lab + " " + c.t + ": " + PLWORD[c.v] + (c.v === "same" && x.pos === 8 && c.w === "F" ? " (best)" : "") + (c.special ? " (A and H are exempt from the Moolank)" : ""));
+      const f9 = x.pos === 8 ? (x.checks.find((c) => c.w === "F") || {}).v : null;
+      return { s: x.s, pos: x.pos, f9, t: ORD[x.pos] + " letter " + x.L + " (" + x.n + ") · " + x.area + ": " + parts.join("; "), d: x.extra || "", q: "PLACEMENT THEORY" };
     });
   }
   function renderPlacement() {
@@ -7332,13 +7335,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (!c.needOn(hf, hF)) { if (!r.why) { r.why = "full name " + full + " = " + fullC + " is not on a master"; r.r = "master"; } return; }
       if (!c.repeatOk(hf, hF)) { if (!r.why) { r.why = "first and full name are not on " + (c.repeat === "yes" ? "the same" : "different") + " masters"; r.r = "repeat"; } return; }
       const gs = tl.t ? candidateChecks(full, c.base, c.dob) : hasRest ? candidateChecks(s, c.base, c.dob) : g1, t = tallyOf(gs); r.checked++;
-      const cmb = (gs.find((g) => /^Letter-number/.test(g[0])) || [0, []])[1], cmbGood = cmb.filter((x) => x.s === "good").length;
+      const cmb = (gs.find((g) => /^Letter-number/.test(g[0])) || [0, []])[1], cmbGood = cmb.filter((x) => x.s === "good").length,
+        f9 = ((gs.find((g) => /^Letter placements/.test(g[0])) || [0, []])[1].find((x) => x.pos === 8) || {}).f9, f9pts = f9 === "same" ? 2 : f9 === "friend" ? 1 : 0;
       if (t.bad && !c.showFlags) { if (!r.why) { r.why = firstBad(gs); r.r = "flag"; } return; }
       // the surname's own pairs are the same for every suggestion: not counted, like its ✕ and !
       // the sound score is averaged per pair (five pairs, a usual first name, as the unit), so long names don't win on length
       const np = Math.max(1, pairsOf(full).length - (tl.sfix && tl.t ? pairsOf(tl.t.split(" ").pop()).length : 0));
       const sc = Math.round((soundScore(full) - (tl.sfix || 0)) / np * 5 * 10) / 10;
-      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t || tl.whole ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc + 1.5 * cmbGood - 10 * t.bad - 1.5 * t.warn - (t.pw || 0);
+      const score = (hf.lvl === 2 ? 8 : hf.lvl ? 4 : 0) + (tl.t || tl.whole ? (hF.lvl === 2 ? 8 : hF.lvl ? 4 : 0) + cpScore(fullC) : 0) + cpScore(fc) + sc + 1.5 * cmbGood + f9pts - 10 * t.bad - 1.5 * t.warn - (t.pw || 0);
       // a middle initial is allowed by your notes, so the score doesn't charge for it; plain names still rank first
       r.fits.push({ full, fullC, hF, t, sc, score, init: tl.init ? (typeof tl.init === "number" ? tl.init : 1) : 0, tail: tl, combos: cmb.filter((x) => x.s !== "ok").map((x) => (x.s === "good" ? "✓" : x.s === "bad" ? "✕" : "!") + x.q), same: hf.ms.filter((m) => hF.ms.includes(m)) });
     };

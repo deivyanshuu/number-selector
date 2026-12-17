@@ -2864,6 +2864,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 - Each letter of the name has a placement: 1st, 2nd, 3rd … 12th letter, counted through the name with the spaces left out (the class wrote PUJA S RAJ as one row of letters). Each placement shows one area of life and has its own compatibility requirement. Letters use Chaldean numbers. Compatibility is read with the Name Numerology compatibility chart (see FIRST ALPHABET THEORY).
 - Whiteboard examples: SWATI = 3 6 1 4 1: the 1st and 2nd letters (3 and 6) are unfriendly (crossed), and letters 3 to 5 (1 4 1) are crossed too, written as "Health issues + relationships". ADITI = 1 4 1 4 1: the 1st and 2nd letters (1 and 4) are crossed (unfriendly).
 
+- My note (17 Dec): a name shorter than 12 letters is counted round again. A 5-letter name: places 6-10 are letters 1-5 again, the 11th is letter 1 and the 12th is letter 2 (so the 9th place is the 4th letter, the 10th is the 5th).
+
 ### 1st alphabet — Personality, status, mindset (the engine of life)
 - Significance: Personality; Status; Happiness; Nature; Mindset; Reputation; Health; What a person will receive in life; Overall life journey.
 - "The first alphabet is the most important placement. It acts as the engine of a person's life."

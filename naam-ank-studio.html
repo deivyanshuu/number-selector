@@ -4028,6 +4028,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 - Each letter of the name has a placement: 1st, 2nd, 3rd … 12th letter, counted through the name with the spaces left out (the class wrote PUJA S RAJ as one row of letters). Each placement shows one area of life and has its own compatibility requirement. Letters use Chaldean numbers. Compatibility is read with the Name Numerology compatibility chart (see FIRST ALPHABET THEORY).
 - Whiteboard examples: SWATI = 3 6 1 4 1: the 1st and 2nd letters (3 and 6) are unfriendly (crossed), and letters 3 to 5 (1 4 1) are crossed too, written as "Health issues + relationships". ADITI = 1 4 1 4 1: the 1st and 2nd letters (1 and 4) are crossed (unfriendly).
 
+- My note (17 Dec): a name shorter than 12 letters is counted round again. A 5-letter name: places 6-10 are letters 1-5 again, the 11th is letter 1 and the 12th is letter 2 (so the 9th place is the 4th letter, the 10th is the 5th).
+
 ### 1st alphabet — Personality, status, mindset (the engine of life)
 - Significance: Personality; Status; Happiness; Nature; Mindset; Reputation; Health; What a person will receive in life; Overall life journey.
 - "The first alphabet is the most important placement. It acts as the engine of a person's life."
@@ -5647,8 +5649,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const all = P.words.join("").split(""); if (!all.length) return null;
     const nameNo = P.fullCh ? reduce1(P.fullCh) : null, f = CHALDEAN[all[0]];
     const tgt = { M: P.M ? ["Moolank", P.M] : null, N: nameNo ? ["Name Number", nameNo] : null, Z: P.k ? ["Zodiac " + P.k.sign, P.k.z] : null, F: ["first letter " + all[0], f] };
-    return all.slice(0, 12).map((L, i) => {
-      const n = CHALDEAN[L], [area, need, extra] = PLACE[i];
+    // a name shorter than 12 letters is counted round again from its first letter (owner, Dec 17): in a 5-letter
+    // name the 6th place is letter 1, the 9th is letter 4, the 10th is letter 5 and the 12th is letter 2
+    return Array.from({ length: 12 }, (_, i) => all[i % all.length]).map((L, i) => {
+      const n = CHALDEAN[L], [area, need, extra] = PLACE[i], from = i >= all.length ? (i % all.length) + 1 : 0;
       const checks = need.map(([w, k]) => {
         const t = tgt[w];
         if (!t) return { w, k, miss: true, lab: w === "M" ? "Moolank" : w === "Z" ? "Zodiac" : "Name Number" };
@@ -5659,7 +5663,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         return { w, k, lab: t[0], t: t[1], v: pv.v, s, special };
       });
       const s = checks.some((c) => c.s === "bad") ? "bad" : checks.some((c) => c.s === "warn") ? "warn" : checks.every((c) => c.s === "good") ? "good" : "ok";
-      return { pos: i, L, n, area, extra, checks, s };
+      return { pos: i, L, n, area, extra, checks, s, from };
     });
   }
   const PLWORD = { friend: "friend", ok: "neutral", same: "same number", enemy: "enemy", unknown: "not listed" };
@@ -5673,7 +5677,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     }).map((x) => {
       const parts = x.checks.map((c) => c.miss ? c.lab + ": needs a date of birth" : (c.k === "must" ? "must suit " : c.k === "exam" ? "examined with " : "should suit ") + c.lab + " " + c.t + ": " + PLWORD[c.v] + (c.v === "same" && x.pos === 8 && c.w === "F" ? " (best)" : "") + (c.special ? " (A and H are exempt from the Moolank)" : ""));
       const f9 = x.pos === 8 ? (x.checks.find((c) => c.w === "F") || {}).v : null;
-      return { s: x.s, pos: x.pos, f9, t: ORD[x.pos] + " letter " + x.L + " (" + x.n + ") · " + x.area + ": " + parts.join("; "), d: x.extra || "", q: "PLACEMENT THEORY" };
+      return { s: x.s, pos: x.pos, f9, t: ORD[x.pos] + " letter " + x.L + " (" + x.n + ")" + (x.from ? " [letter " + x.from + " again]" : "") + " · " + x.area + ": " + parts.join("; "), d: x.extra || "", q: "PLACEMENT THEORY" };
     });
   }
   function renderPlacement() {
@@ -5683,13 +5687,16 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (!pl) { sc.textContent = "—"; of.textContent = ""; out.appendChild(el("p", "note", "Type a name to see what each letter's place says.")); return; }
     const nb = pl.filter((x) => x.s === "bad").length, nw = pl.filter((x) => x.s === "warn").length;
     sc.textContent = nb || nw ? nb + " ✕ · " + nw + " !" : "All suit";
-    of.textContent = pl.length + " of 12 places checked" + (pl.some((x) => x.checks.some((c) => c.miss)) ? " · add a date of birth for the Moolank and Zodiac checks" : "");
+    const nl = P.words.join("").length;
+    of.textContent = "12 of 12 places checked" + (nl < 12 ? " · the name has " + nl + " letters, so it is counted round again from the first letter" : "") + (pl.some((x) => x.checks.some((c) => c.miss)) ? " · add a date of birth for the Moolank and Zodiac checks" : "");
     const nameNo = P.fullCh ? reduce1(P.fullCh) : null;
     out.appendChild(el("p", "", "Name Number " + (nameNo ? nameNo + " (full name " + P.fullCh + ")" : "—") + " · Moolank " + (P.M || "— (needs a date of birth)") + (P.k ? " · Zodiac " + P.k.sign + " " + P.k.z : "") + " · first letter " + pl[0].L + " " + pl[0].n));
     const tw = el("div", "scroll"), t = el("table", "tbl");
     const hr = el("tr"); ["Place", "Letter", "Shows", "Checked with", "Result"].forEach((x) => hr.appendChild(el("th", "", x))); t.appendChild(hr);
     pl.forEach((x) => {
-      const tr = el("tr"); tr.append(el("td", "mono", ORD[x.pos]), el("td", "mono", x.L + " (" + x.n + ")"));
+      const tr = el("tr"), lt = el("td", "mono", x.L + " (" + x.n + ")");
+      if (x.from) lt.appendChild(el("div", "note", "letter " + x.from + " again"));
+      tr.append(el("td", "mono", ORD[x.pos]), lt);
       const a = el("td", "", x.area); if (x.extra) a.appendChild(el("div", "note", x.extra)); tr.appendChild(a);
       const c = el("td");
       x.checks.forEach((k) => { const d = el("div"); d.appendChild(el("span", "", (k.k === "must" ? "Must: " : k.k === "exam" ? "Examine: " : "Should: ") + (k.miss ? k.lab + " (needs a date of birth)" : k.lab + " " + k.t + " "))); if (!k.miss) d.appendChild(el("span", "rel " + (k.v === "enemy" ? "enemy" : k.v === "friend" ? "friend" : k.v === "unknown" ? "none" : "neutral"), PLWORD[k.v])); c.appendChild(d); });

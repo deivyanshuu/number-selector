@@ -134,10 +134,12 @@ course notes where they conflict.
 - **Name compatibility chart** (`relation(a, b)` ~line 2788): friend / neutral / enemy between numbers.
 - **Ank Kundali** = Lo Shu grid of the DOB digits (`kundali()` ~line 2821): missing/repeated numbers, planes,
   number of distinct numbers (5 ideal, 4 fine, 3 or less needs help).
-- **Score out of 100:** `score100(raw) = clamp(round(45 + 1.3 × raw))`. raw = master hits (8 exact / 4 same digit,
-  first and full) + compound score of first and full (good +3, ok 0, warn −2, bad −6) + sound score (first-name
-  pairs from the owner's ratings; the surname's own pairs excluded) + 1.5 × good letter-number combinations
-  − 10 × each ✕ − 1.5 × each !. A middle-initial penalty (−2) applies only in ranking, not in the score.
+- **Score out of 100 (remade 2026-12-17, `ruleScore`):** compounds on the masters 30 (first 15 + full 15; off-master or
+  a compound to avoid = 0 and a deal-breaker), the 1st/2nd/9th letters 25 (1st 10 vs Moolank and Name Number, 2nd 8 vs
+  the 1st letter and Name Number, 9th 7 vs the 1st letter: same best, friend fine, neutral average, enemy a deal-breaker),
+  combinations 20 (any negative combination = 0 and a deal-breaker), name dasha 15 (7 for the letter running now, 8 for
+  the next five years weighted by time), everything else 10 (−2 per ✕, −0.5 per !). A deal-breaker caps the score at 49.
+  The finder keeps the old raw scale internally (raw = (score − 45) / 1.3) so its other ranking terms stay balanced.
 - **Checks** come from `candidateChecks(name, base, dob, noCombos)` (~line 4723), in groups: First alphabet,
   Start of the name (three checks), Name compounds, Sounds (your ratings), Multiplication, Letter counts,
   Letter-number combinations, DOB (Ank Kundali). Rules set by the DOB/surname are the same for every name of a

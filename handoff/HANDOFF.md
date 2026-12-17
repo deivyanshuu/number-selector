@@ -98,7 +98,7 @@ course notes where they conflict.
 - **Compound 22 is NOT recommended** (it is a compound of 4, and a name is never balanced on 4). It is "bad".
 - **Letter-number combinations** (added 2026-12-07): in the full name, numbers that occur the same number of times
   form a combination (1-5, 2-4-5 …). They are judged with the Combination Theory table: strongly negative (1-4,
-  1-8, 4-5, 4-8, 4-9, the 2-8-4 Kaal Sarp line) = ✕, negative = !, positive (1-5 Raj Yog, 3-7, 5-6 …) adds to the
+  1-8, 4-5, 4-8, 4-9, the 2-8-4 Kaal Sarp line) = ✕, and since 2026-12-17 EVERY negative combination is a ✕ too (owner: "any negative combination is a cross"), as is a pairing combination with a negative course score; positive (1-5 Raj Yog, 3-7, 5-6 …) adds to the
   score. They apply to the full name.
 - "Sahasranama count" means names drawn from the Sahasranāma and other divine name lists; it is NOT a DOB counting
   method.

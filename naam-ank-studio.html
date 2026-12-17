@@ -5459,11 +5459,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     combos.forEach(({ f, ns }) => {
       const tag = ns.join("-") + " (each ×" + f + ")";
       const ps = PSL["#" + ns.join("")];
-      if (ps) add("ok", "Pairing combination " + ns.join("-") + " in the name (each ×" + f + "), course score " + pslScore("#" + ns.join("")) + " of ±2", ps.p.join(" "), ns.join("-"));
+      // any negative combination is a ✕ (owner, Dec 17: "any negative combination is a cross")
+      if (ps) add(ps.sc < 0 ? "bad" : "ok", "Pairing combination " + ns.join("-") + " in the name (each ×" + f + "), course score " + pslScore("#" + ns.join("")) + " of ±2", ps.p.join(" "), ns.join("-"));
       for (let a = 0; a < ns.length; a++) for (let b = a + 1; b < ns.length; b++) {
         const k = ns[a] + "-" + ns[b], c2 = C2[k];
         if (!c2) continue;
-        const sev = /highly negative|very negative/i.test(c2[1]) ? "bad" : /negative|not favourable/i.test(c2[1]) ? "warn" : c2[2] === "good" ? "good" : "ok";
+        const sev = /neutral to negative/i.test(c2[1]) ? "warn" : /negative|not favourable/i.test(c2[1]) ? "bad" : c2[2] === "good" ? "good" : "ok";
         add(sev, "Combination " + k + " in the name" + (ns.length > 2 ? " (part of " + tag + ")" : " (each ×" + f + ")") + ": " + c2[1], c2[3], k);
       }
       if (ns.length === 3) {

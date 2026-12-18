@@ -5934,10 +5934,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const out = $("ckOut"); out.textContent = "";
     const groups = allChecks();
     let bad = 0, warn = 0;
-    groups.forEach(([, rows]) => rows.forEach((r) => { if (r.s === "bad") bad++; else if (r.s === "warn") warn++; }));
+    // the name's flags only: the date of birth (Ank Kundali) and the phone are shown in their own section, not counted
+    const sep = (t) => /^Date of birth|^Phone number/.test(t);
+    groups.forEach(([t, rows]) => { if (sep(t)) return; rows.forEach((r) => { if (r.s === "bad") bad++; else if (r.s === "warn") warn++; }); });
     $("checksCount").textContent = bad ? "(" + bad + " ✕)" : "";
     document.querySelectorAll(".ckbtn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ck === ckFilter)));
+    let sepShown = false;
     groups.forEach(([title, rows]) => {
+      if (sep(title) && !sepShown) { sepShown = true; const h = el("div", "ckgrp"); h.appendChild(el("h2", "", "Date of birth and phone (not counted in the name's flags)")); h.appendChild(el("p", "note", "These come from the date of birth itself (Ank Kundali) or the phone number. The name cannot change them, so they are kept apart from the name's ✕ and ! count above.")); out.appendChild(h); }
       const show = rows.filter((r) => ckFilter === "all" || r.s === "bad" || (ckFilter === "flag" && r.s === "warn"));
       const g = el("div", "ckgrp"), fl = /^First alphabet|^Start of the name/.test(title); g.appendChild(el("h3", "", title));
       if (fl && rows.length) { const go = el("button", "kbbtn", "Details in First letters"); go.type = "button"; go.addEventListener("click", () => showTab("first")); g.appendChild(go); }
@@ -6040,13 +6044,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (P.k) top.appendChild(kGridEl(P.k)); top.appendChild(t); pin.appendChild(top);
     if (P.k) { const ks = $("kOut").querySelector(".ksum"); if (ks) pin.appendChild(el("p", "", ks.textContent)); }
     const flags = [];
-    allChecks().forEach(([title, rows]) => { rows.forEach((r) => { if (r.s === "bad" || r.s === "warn") flags.push((r.s === "bad" ? "✕ " : "! ") + r.t); }); });
+    const dobFlags = [];
+    allChecks().forEach(([title, rows]) => { if (/^Date of birth|^Phone number/.test(title)) { rows.forEach((r) => { if (r.s === "bad" || r.s === "warn") dobFlags.push((r.s === "bad" ? "✕ " : "! ") + r.t); }); return; } rows.forEach((r) => { if (r.s === "bad" || r.s === "warn") flags.push((r.s === "bad" ? "✕ " : "! ") + r.t); }); });
     flags.sort((a, b) => (a[0] === "✕" ? 0 : 1) - (b[0] === "✕" ? 0 : 1));
     pin.appendChild(el("h3", "", "From the notes"));
     const ul = el("ul"); flags.slice(0, 14).forEach((f) => ul.appendChild(el("li", "", f)));
     if (!flags.length) ul.appendChild(el("li", "", "✓ Nothing goes against the notes."));
     if (flags.length > 14) ul.appendChild(el("li", "note", "and " + (flags.length - 14) + " more in Checks"));
     pin.appendChild(ul);
+    if (dobFlags.length) { pin.appendChild(el("h3", "", "Date of birth (Ank Kundali), not counted in the name")); const ud = el("ul"); dobFlags.forEach((f) => ud.appendChild(el("li", "", f))); pin.appendChild(ud); }
     document.body.appendChild(box); pr.focus();
   }
   $("repBtn").addEventListener("click", openReport);

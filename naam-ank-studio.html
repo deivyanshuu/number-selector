@@ -887,7 +887,7 @@ details.kbd .kb { font-size: 13.5px; }
       </div></div>
       <div class="frow">
         <div class="field wide"><label for="cmpNames">Names (one per line)</label><textarea id="cmpNames" rows="5" spellcheck="false" placeholder="Riya Sharma&#10;Riyaa Sharma&#10;Riya K Sharma"></textarea></div>
-        <div class="field"><label for="cmpDob">Date of birth</label><input type="text" id="cmpDob" class="mono" placeholder="from the person card" autocomplete="off"></div>
+        <div class="field"><label for="cmpDob">Date of birth</label><input type="text" id="cmpDob" class="mono" placeholder="from the person card" inputmode="numeric" autocomplete="off"></div>
         <div class="field"><label for="cmpTF">Target: first name</label><input type="text" id="cmpTF" class="mono" placeholder="e.g. 23 or 5" autocomplete="off"></div>
         <div class="field"><label for="cmpTL">Target: full name</label><input type="text" id="cmpTL" class="mono" placeholder="e.g. 41 or 5" autocomplete="off"></div>
       </div>
@@ -957,7 +957,7 @@ details.kbd .kb { font-size: 13.5px; }
     <div class="panel">
       <h2>Raj Yogas in this name</h2>
       <div class="score"><span class="big" id="ryScore">—</span><span class="of" id="ryOf"></span></div>
-      <div class="field" style="max-width:260px;margin:6px 0 10px"><label for="lakIn">Lakshmi Ank Number (for Rajyog 7)</label><input type="text" id="lakIn" class="mono" placeholder="e.g. 33" autocomplete="off"></div>
+      <div class="field" style="max-width:260px;margin:6px 0 10px"><label for="lakIn">Lakshmi Ank Number (for Rajyog 7)</label><input type="text" id="lakIn" class="mono" placeholder="from the date of birth" inputmode="numeric" autocomplete="off" title="Worked out from the date of birth. Type a number only to override it."></div>
       <div id="ryOut"></div>
       <p class="note">From the Rajyog class (Advanced Name Numerology). Rajyog relates to material success only: name, fame, recognition, wealth, power. BN Birth Number · DN Destiny Number · IN Impression/Soul (vowels) · EN Expression (consonants) · FN First name · NN Name Number (full name) · PN Pyramid · HN Habit (letters).</p>
     </div>
@@ -2376,7 +2376,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (18 Dec): if the number is already overpowered in the chart, it is still a Golden Rajyog, but not recommended (the app reads overpowered numbers from the grid, or from the "Overpowered numbers" field in the person card when filled). No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
 - Rajyog 5 – Silver Rajyog (Ashta Lakshmi Yog): when any two compound numbers of the name are the same, it is considered a Silver Rajyog. Only compounds derived from the name are considered; Birth Number (BN) & Destiny Number (DN) compounds are excluded. (App: soul, expression, first name, full name, habit and pyramid; a one-word name's first and full compound are the same number and are not counted as a pair; no Raj Yoga on a karmic or struggling compound.)
 - Rajyog 6 – Bronze Rajyog: created when the Good Compound Theory is followed across all the compounds of the name: 1. Soul / Impression Number (IN), 2. Expression Number (EN), 3. First Name Number (FN), 4. Full Name Number (NN), 5. Pyramid Number (PN), 6. Habit Number (HN). (App: each of the six gets a tick if it is a good compound, not karmic or semi-karmic and not marked avoid or caution; a single digit passes. My note: even 5 of 6 good can be taken as Bronze, so the app shows the ticks and leaves the reading to me.)
-- Rajyog 7 – Lakshmi Lock Rajyog: when any of the following name compounds is balanced on the compound of the Lakshmi Ank Number, it creates a Lakshmi Lock Rajyog: 1. First Name compound (FN); 2. Name Number compound (NN); 3. Soul Number (Impression Number) compound (IN); 4. Expression Number compound (EN). Condition: the Name Mulank and Name Bhagyank must be friendly to each other (Rajyog 1). (How the Lakshmi Ank Number is worked out: still to come; for now it is typed in the Raj Yoga tab. See also "CC (33) = Laxmi Lock" in Safe letters.)
+- Rajyog 7 – Lakshmi Lock Rajyog: when any of the following name compounds is balanced on the compound of the Lakshmi Ank Number, it creates a Lakshmi Lock Rajyog: 1. First Name compound (FN); 2. Name Number compound (NN); 3. Soul Number (Impression Number) compound (IN); 4. Expression Number compound (EN). Condition: the Name Mulank and Name Bhagyank must be friendly to each other (Rajyog 1). Lakshmi Ank Number (my note, 18 Dec): calculated from the date of birth. Write it with its zeros (23/03/1988 → 23031988), make a pyramid of it (each pair added and reduced to one digit), and read the second-last row as one number: 2 3 0 3 1 9 8 8 → 5 3 3 4 1 8 7 → 8 6 7 5 9 6 → 5 4 3 5 6 → 9 7 8 2 → 7 6 1 → 4 7, so the Lakshmi Ank Number is 47. (See also "CC (33) = Laxmi Lock" in Safe letters.)
 - Solved example from class (18 Dec): A R RAHMAN, born 6/1/1967. Vowels marked 1 above each A (A, A, A); consonants underlined (R, R, H, M, N). BN = 6, DN = 30, IN = 3, EN = 18, FN = 3 (AR), NN = 21, PN = 12, HN = 8. IN = 3 and FN = 3 are circled and linked: the same number, so a Silver Rajyog (Ashta Lakshmi Yog). A single-digit match counts.
 - (More Rajyog forms to come in later classes.)
 
@@ -5662,6 +5662,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return groups;
   }
 
+  // Lakshmi Ank Number (owner, Dec 18): the date written DDMMYYYY with its zeros (23/03/1988 → 23031988), made into a
+  // pyramid the same way as the name's (each pair added and reduced to one digit); the second-last row read as one number
+  function lakshmiAnk(dob) {
+    if (!dob || !dob.d) return null;
+    let row = (p2(dob.d) + p2(dob.m) + String(dob.y)).split("").map(Number);
+    const rows = [row.slice()];
+    while (row.length > 2) { row = row.slice(1).map((x, i) => reduce1(row[i] + x)); rows.push(row); }
+    return { rows, c: row[0] * 10 + row[1], apex: reduce1(row[0] + row[1]) };
+  }
   // Pyramid number: the letters' numbers in a row, each pair beside each other added and reduced to one digit
   // (8 + 6 = 14 → 5), row after row; the second-last row, two numbers read as one (1 and 5 → 15), is the Pyramid compound (owner, Dec 18)
   function namePyramid(L) {
@@ -5759,14 +5768,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // that Rajyog 1 is formed (Name Mulank and Name Bhagyank friendly). The Lakshmi Ank Number is typed in the Raj Yoga tab
     // until its method comes from the class; a single digit matches by the reduced number.
     {
-      const lk = parseInt((($("lakIn") || {}).value || "").replace(/[^0-9]/g, ""), 10);
+      const lkTyped = parseInt((($("lakIn") || {}).value || "").replace(/[^0-9]/g, ""), 10), la = lakshmiAnk(P.dob);
+      const lk = lkTyped || (la ? la.c : 0);
       const vw = LL.split("").filter((c) => "AEIOU".includes(c)).reduce((t, c) => t + CHALDEAN[c], 0), cn = LL.split("").filter((c) => !"AEIOU".includes(c)).reduce((t, c) => t + CHALDEAN[c], 0);
       const four = [["FN", P.firstC], ["NN", P.fullCh], ["IN", vw], ["EN", cn]];
       const r1ok = r1 === "same" || r1 === "friend";
-      if (!lk) add("ok", "Lakshmi Lock Rajyog 7: type the Lakshmi Ank Number above to check it", "FN " + P.firstC + ", NN " + P.fullCh + ", IN " + vw + ", EN " + cn + ". Condition: Rajyog 1 (Name Mulank and Name Bhagyank friendly).", "RAJYOG");
+      if (!lk) add("ok", "Lakshmi Lock Rajyog 7: needs a date of birth (or a Lakshmi Ank Number typed above)", "FN " + P.firstC + ", NN " + P.fullCh + ", IN " + vw + ", EN " + cn + ". Condition: Rajyog 1 (Name Mulank and Name Bhagyank friendly).", "RAJYOG");
       else {
         const hit = four.filter(([, n]) => lk > 9 ? n === lk : reduce1(n) === lk);
-        if (hit.length && r1ok) add("good", "Lakshmi Lock Rajyog 7: " + hit.map(([lab, n]) => lab + " " + n).join(", ") + " on the Lakshmi Ank " + lk, "Condition met: Rajyog 1 is formed.", "RAJYOG");
+        if (hit.length && r1ok) add("good", "Lakshmi Lock Rajyog 7: " + hit.map(([lab, n]) => lab + " " + n).join(", ") + " on the Lakshmi Ank " + lk + (lkTyped ? " (typed)" : " (from the date of birth)"), "Condition met: Rajyog 1 is formed.", "RAJYOG");
         else if (hit.length) add("warn", "Lakshmi Lock Rajyog 7 not formed: " + hit.map(([lab, n]) => lab + " " + n).join(", ") + " is on the Lakshmi Ank " + lk + ", but Rajyog 1 is missing", "Condition: the Name Mulank and Name Bhagyank must be friendly to each other.", "RAJYOG");
         else add("ok", "Lakshmi Lock Rajyog 7 not formed: none of FN " + P.firstC + ", NN " + P.fullCh + ", IN " + vw + ", EN " + cn + " is on the Lakshmi Ank " + lk, "", "RAJYOG");
       }
@@ -5836,7 +5846,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const sumL = (a) => a.reduce((t, c) => t + CHALDEAN[c], 0), pyr = namePyramid(LL);
     const goodC = (n) => n < 10 ? "single digit" : KARMIC_N[n] ? "karmic" : SEMI_N[n] ? "semi-karmic" : ((cpInfo(n) || {}).v || "ok");
     const cname = (n) => n >= 10 && cpInfo(n) ? cpInfo(n).name : "";
-    const nums = [["BN", "Birth Number", P.dob ? P.dob.d : null, false], ["DN", "Destiny Number", P.k ? P.k.bsum : null, false],
+    const la = lakshmiAnk(P.dob);
+    const nums = [["BN", "Birth Number", P.dob ? P.dob.d : null, false], ["DN", "Destiny Number", P.k ? P.k.bsum : null, false], ["LA", "Lakshmi Ank (date pyramid)", la ? la.c : null, false],
       ["IN", "Impression / Soul (vowels " + vs.join(" ") + ")", sumL(vs), true], ["EN", "Expression (consonants)", sumL(cs), true],
       ["FN", "First name", P.firstC, true], ["NN", "Name Number (full name)", P.fullCh, true], ["PN", "Pyramid (second-last row)", pyr.c, true], ["HN", "Habit (letters)", LL.length, true]];
     const nt = el("table", "tbl"), nh = el("tr"); ["", "Number", "Value", "Compound", "Bronze"].forEach((x) => nh.appendChild(el("th", "", x))); nt.appendChild(nh);
@@ -5853,6 +5864,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (pyr.rows.length && pyr.rows[pyr.rows.length - 1].length === 2) { const last = pyr.rows[pyr.rows.length - 1]; lines.push(String(reduce1(last[0] + last[1]))); }
     const pre = el("pre", "pyr", lines.map((ln, i) => " ".repeat(i === 0 ? 0 : Math.max(0, i - 1)) + ln + (i === lines.length - 2 && lines.length > 2 ? "     ← PN " + pyr.c : i === lines.length - 1 && lines.length > 2 ? "      ← apex" : "")).join("\n"));
     out.appendChild(pre);
+    if (la) {
+      out.appendChild(el("h3", "", "Lakshmi Ank pyramid (date of birth)"));
+      const dl = [la.rows[0].join(" ")].concat(la.rows.slice(1).map((r) => r.join(" ")), [String(la.apex)]);
+      out.appendChild(el("pre", "pyr", dl.map((ln, i) => " ".repeat(i) + ln + (i === dl.length - 2 ? "     ← Lakshmi Ank " + la.c : i === dl.length - 1 ? "      ← apex" : "")).join("\n")));
+    }
     out.appendChild(el("h3", "", "Raj Yogas"));
     const tw = el("div", "scroll"), t = el("table", "tbl"), hr = el("tr");
     ["", "Raj Yoga", "Detail"].forEach((x) => hr.appendChild(el("th", "", x))); t.appendChild(hr);
@@ -9587,6 +9603,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   { const v = lsGet("lpv-master"); if (v !== null) masterIn.value = v; }
   { const v = lsGet("lpv-over"); if (v !== null) $("overIn").value = v; }
   { const v = lsGet("lpv-lak"); if (v !== null) $("lakIn").value = v; }
+  // phones show a number pad with no "-" or "/": typing digits fills in the dashes (23031988 → 23-03-1988)
+  ["dobIn", "cmpDob"].forEach((id) => { const inp = $(id); if (!inp) return;
+    inp.addEventListener("input", (e) => {
+      const v = inp.value; if (!/^[\d-]*$/.test(v) || (e.inputType || "").startsWith("delete")) return;
+      const d = v.replace(/-/g, "").slice(0, 8), f = d.length > 4 ? d.slice(0, 2) + "-" + d.slice(2, 4) + "-" + d.slice(4) : d.length > 2 ? d.slice(0, 2) + "-" + d.slice(2) : d;
+      if (f !== v) { inp.value = f; inp.setSelectionRange(f.length, f.length); }
+    }, true);
+  });
   $("lakIn").addEventListener("input", () => { lsSet("lpv-lak", $("lakIn").value); renderPerson(); });
   { const v = lsGet("lpv-phone"); if (v !== null) $("phoneIn").value = v; }
   try { const a = JSON.parse(lsGet("lpv-age") || "null"); if (Array.isArray(a)) { $("ageY").value = a[0]; $("ageM").value = a[1]; } } catch (e) {}

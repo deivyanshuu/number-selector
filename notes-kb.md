@@ -1197,6 +1197,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
 - My note (18 Dec): if the number is already overpowered in the chart, it is still a Golden Rajyog, but not recommended (the app reads overpowered numbers from the grid, or from the "Overpowered numbers" field in the person card when filled). No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
 - Rajyog 5 – Silver Rajyog (Ashta Lakshmi Yog): when any two compound numbers of the name are the same, it is considered a Silver Rajyog. Only compounds derived from the name are considered; Birth Number (BN) & Destiny Number (DN) compounds are excluded. (App: soul, expression, first name, full name, habit and pyramid; a one-word name's first and full compound are the same number and are not counted as a pair; no Raj Yoga on a karmic or struggling compound.)
+- Solved example from class (18 Dec): A R RAHMAN, born 6/1/1967. Vowels marked 1 above each A (A, A, A); consonants underlined (R, R, H, M, N). BN = 6, DN = 30, IN = 3, EN = 18, FN = 3 (AR), NN = 21, PN = 12, HN = 8. IN = 3 and FN = 3 are circled and linked: the same number, so a Silver Rajyog (Ashta Lakshmi Yog). A single-digit match counts.
 - (More Rajyog forms to come in later classes.)
 
 ## RAJ YOGA IN DATE OF BIRTH [523-529]

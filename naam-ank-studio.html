@@ -549,6 +549,7 @@ details.kbd .kb { font-size: 13.5px; }
 .flist .row { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
 .flist .row b { font: 500 18px var(--display); }
 .flist .row .grow { flex: 1; }
+.ry { font-weight: 600; color: var(--vp2); white-space: nowrap; margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -5726,7 +5727,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const c = el("td");
       x.checks.forEach((k) => { const d = el("div"); d.appendChild(el("span", "", (k.k === "must" ? "Must: " : k.k === "exam" ? "Examine: " : "Should: ") + (k.miss ? k.lab + " (needs a date of birth)" : k.lab + " " + k.t + " "))); if (!k.miss) d.appendChild(el("span", "rel " + (k.v === "enemy" ? "enemy" : k.v === "friend" ? "friend" : k.v === "unknown" ? "none" : "neutral"), PLWORD[k.v])); c.appendChild(d); });
       tr.appendChild(c);
-      tr.appendChild(el("td", "", x.s === "bad" ? "✕" : x.s === "warn" ? "!" : x.s === "good" ? "✓" : "OK"));
+      const res = el("td", "", x.s === "bad" ? "✕" : x.s === "warn" ? "!" : x.s === "good" ? "✓" : "OK");
+      // Raj Yogas shown on their rows: Rajyog 1 (1st letter with the Name Number), Rajyog 2 (1st with the 9th letter)
+      const ry = (r, lab) => { if (r === "same") res.appendChild(el("div", "ry", "✓✓ " + lab + " (strong: same number)")); else if (r === "friend") res.appendChild(el("div", "ry", "✓ " + lab)); };
+      if (x.pos === 0 && nameNo) ry(x.n === nameNo ? "same" : pairVerdict(x.n, nameNo).v, "Rajyog 1");
+      if (x.pos === 8) { const f = pl[0].n; ry(x.n === f ? "same" : pairVerdict(x.n, f).v, "Rajyog 2"); }
+      tr.appendChild(res);
       t.appendChild(tr);
     });
     tw.appendChild(t); out.appendChild(tw);

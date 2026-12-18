@@ -1194,7 +1194,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (18 Dec): Habit Number = the number of letters in the name.
 - My note (18 Dec): Pyramid Number: write the numbers of the name's letters in a row; add each pair side by side and reduce to one digit (8 + 6 = 14 → 5), row after row, down to the single apex; the second-last row (two numbers) read as one number is the Pyramid compound (Priyanka Chopra: second-last row 1 5 → 15, apex 6; Deivyanshuu M Singh: 9 8 → 98, apex 8).
 - My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
-- My note (18 Dec): do not make the Golden Rajyog if the grid already has that number overpowered. No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
+- My note (18 Dec): if the number is already overpowered in the chart, it is still a Golden Rajyog, but not recommended (the app reads overpowered numbers from the grid, or from the "Overpowered numbers" field in the person card when filled). No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
+- Rajyog 5 – Silver Rajyog (Ashta Lakshmi Yog): when any two compound numbers of the name are the same, it is considered a Silver Rajyog. Only compounds derived from the name are considered; Birth Number (BN) & Destiny Number (DN) compounds are excluded. (App: soul, expression, first name, full name, habit and pyramid; a one-word name's first and full compound are the same number and are not counted as a pair; no Raj Yoga on a karmic or struggling compound.)
 - (More Rajyog forms to come in later classes.)
 
 ## RAJ YOGA IN DATE OF BIRTH [523-529]

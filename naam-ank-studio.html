@@ -579,6 +579,7 @@ details.kbd .kb { font-size: 13.5px; }
         </div>
       </div>
       <div class="field"><label for="masterIn">Master numbers</label><input type="text" id="masterIn" class="mono" placeholder="e.g. 5, 6, 23" autocomplete="off"></div>
+      <div class="field"><label for="overIn">Overpowered numbers</label><input type="text" id="overIn" class="mono" placeholder="from the grid" autocomplete="off" title="Leave empty to work it out from the Ank Kundali (Moolank or Bhagyank written more than once). Type the numbers you judge overpowered (e.g. 9, 1), or none."></div>
       <div class="field"><span class="lab">&nbsp;</span><button class="btn primary" id="saveName" type="button">Save person</button> <button class="btn" id="repBtn" type="button">Report</button></div>
     </div>
     <p class="perr" id="dobErr" hidden></p>
@@ -2359,7 +2360,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (18 Dec): Habit Number = the number of letters in the name.
 - My note (18 Dec): Pyramid Number: write the numbers of the name's letters in a row; add each pair side by side and reduce to one digit (8 + 6 = 14 → 5), row after row, down to the single apex; the second-last row (two numbers) read as one number is the Pyramid compound (Priyanka Chopra: second-last row 1 5 → 15, apex 6; Deivyanshuu M Singh: 9 8 → 98, apex 8).
 - My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
-- My note (18 Dec): do not make the Golden Rajyog if the grid already has that number overpowered. No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
+- My note (18 Dec): if the number is already overpowered in the chart, it is still a Golden Rajyog, but not recommended (the app reads overpowered numbers from the grid, or from the "Overpowered numbers" field in the person card when filled). No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
+- Rajyog 5 – Silver Rajyog (Ashta Lakshmi Yog): when any two compound numbers of the name are the same, it is considered a Silver Rajyog. Only compounds derived from the name are considered; Birth Number (BN) & Destiny Number (DN) compounds are excluded. (App: soul, expression, first name, full name, habit and pyramid; a one-word name's first and full compound are the same number and are not counted as a pair; no Raj Yoga on a karmic or struggling compound.)
 - (More Rajyog forms to come in later classes.)
 
 ## RAJ YOGA IN DATE OF BIRTH [523-529]
@@ -4464,6 +4466,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (P.dob) { P.k = kundali(P.dob.d, P.dob.m, P.dob.y, incC); P.ageObj = ageFrom(P.dob); }
     else { const y = Math.min(150, Math.max(0, Math.floor(Number($("ageY").value) || 0))); const m = Math.min(11, Math.max(0, Math.floor(Number($("ageM").value) || 0))); P.ageObj = { y, m, age: y + m / 12 }; }
     P.masters = parseMasters(masterIn.value);
+    // overpowered numbers: as typed in the person card (none = no number), else worked out from the grid
+    { const ov = ($("overIn") || { value: "" }).value.trim(); P.over = !ov ? null : /^none$/i.test(ov) ? [] : [...new Set((ov.match(/[1-9]/g) || []).map(Number))]; }
     P.M = P.k ? P.k.moolank : null; P.B = P.k ? P.k.bhag : null;
     const map = cpSys === "py" ? PYTH : CHALDEAN;
     const sumW = (w) => w.split("").reduce((s, c) => s + (c >= "0" && c <= "9" ? Number(c) : map[c]), 0);
@@ -5692,13 +5696,37 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const weak = (n) => KARMIC_N[n] || SEMI_N[n] || (n >= 10 && /^(bad|warn)$/.test((cpInfo(n) || {}).v || ""));
       const m = [], skip = [];
       // and none when that number is already overpowered in the grid (the Moolank or Bhagyank written more than once)
+      // a number already overpowered still forms the Golden Rajyog, but it is not recommended (owner, Dec 18); which
+      // numbers are overpowered comes from the person card when typed there, else from the grid
       const gcount = (x) => P.k ? P.k.tokens.filter((t) => t[0] === x).length : 0;
-      const over = (d) => gcount(reduce1(d)) > 1;
-      nc.forEach(([lab, n]) => [[bn, "Birth"], [dn, "Destiny"]].forEach(([d, w]) => { if (n === d) (weak(n) ? skip : over(d) ? skip : m).push(lab + " " + n + " = " + w + " Number compound" + (!weak(n) && over(d) ? " (" + reduce1(d) + " is already overpowered in the grid, ×" + gcount(reduce1(d)) + ")" : "")); }));
+      const over = (d) => P.over ? P.over.includes(reduce1(d)) : gcount(reduce1(d)) > 1;
+      const ovWhy = (d) => P.over ? reduce1(d) + " is marked overpowered" : reduce1(d) + " is overpowered in the grid (×" + gcount(reduce1(d)) + ")";
+      const mo = [];
+      nc.forEach(([lab, n]) => [[bn, "Birth"], [dn, "Destiny"]].forEach(([d, w]) => { if (n !== d) return; const t = lab + " " + n + " = " + w + " Number compound"; if (weak(n)) skip.push(t); else if (over(d)) mo.push(t + " (" + ovWhy(d) + ")"); else m.push(t); }));
       const list = nc.map(([lab, n]) => lab + " " + n).join(", ");
-      if (!m.length && skip.length) add("warn", "Golden Rajyog 4 not counted: " + skip.join("; ") + ": a karmic or struggling compound, or a number already overpowered in the grid", "Your notes: don't create a Golden Rajyog with a struggling compound, a karmic number compound, or when the grid already has that number overpowered.", "RAJYOG");
+      if (!m.length && mo.length) add("warn", "Golden Rajyog 4 formed, but not recommended: " + mo.join("; "), "Your notes: it is still a Raj Yoga when the number is overpowered, but it is not recommended. (Overpowered numbers: set them in the person card, or leave it empty to read them from the grid.)", "RAJYOG");
+      else if (!m.length && skip.length) add("warn", "Golden Rajyog 4 not counted: " + skip.join("; ") + ": a karmic or struggling compound", "Your notes: don't create a Golden Rajyog with a struggling compound or a karmic number compound.", "RAJYOG");
       else if (m.length) add("good", "Golden Rajyog 4 (Vishnu Lakshmi Yog): " + m.join("; "), "Birth Number compound " + bn + ", Destiny Number compound " + dn + ". Name compounds: " + list + ".", "RAJYOG");
       else add("ok", "Golden Rajyog 4 not formed: Birth Number compound " + bn + " and Destiny Number compound " + dn + " match none of " + list, "", "RAJYOG");
+    }
+    // Rajyog 5, Silver Rajyog (Ashta Lakshmi Yog): any two compound numbers of the name the same. Only the name's own
+    // compounds count (soul, expression, first name, full name, habit, pyramid); BN and DN are left out. A one-word
+    // name's first and full compound are one number, so that pair is not counted; no Raj Yoga on a karmic or struggling
+    // compound (owner, Dec 18).
+    {
+      const vowS = LL.split("").filter((c) => "AEIOU".includes(c)).reduce((t, c) => t + CHALDEAN[c], 0);
+      const conS = LL.split("").filter((c) => !"AEIOU".includes(c)).reduce((t, c) => t + CHALDEAN[c], 0);
+      const one = P.words.length < 2;
+      const nc5 = [["Soul (vowels)", vowS], ["Expression (consonants)", conS], ["First name", P.firstC]].concat(one ? [] : [["Full name", P.fullCh]], [["Habit (letters in the name)", LL.length], ["Pyramid", namePyramid(LL).c]]);
+      const weak5 = (n) => KARMIC_N[n] || SEMI_N[n] || (n >= 10 && /^(bad|warn)$/.test((cpInfo(n) || {}).v || ""));
+      const by = {}; nc5.forEach(([lab, n]) => { (by[n] = by[n] || []).push(lab); });
+      const pairs = Object.entries(by).filter(([, labs]) => labs.length > 1);
+      const okP = pairs.filter(([n]) => !weak5(+n)), weakP = pairs.filter(([n]) => weak5(+n));
+      const txt = (ps) => ps.map(([n, labs]) => labs.join(" = ") + " = " + n).join("; ");
+      const list5 = nc5.map(([lab, n]) => lab + " " + n).join(", ");
+      if (okP.length) add("good", "Silver Rajyog 5 (Ashta Lakshmi Yog): " + txt(okP), "Two compound numbers of the name are the same. Name compounds: " + list5 + ".", "RAJYOG");
+      else if (weakP.length) add("warn", "Silver Rajyog 5 not counted: " + txt(weakP) + " is a karmic or struggling compound", "Your notes: no struggling Raj Yoga.", "RAJYOG");
+      else add("ok", "Silver Rajyog 5 not formed: no two name compounds are the same", "Name compounds: " + list5 + ".", "RAJYOG");
     }
     return rows;
   }
@@ -5966,9 +5994,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   }
   function renderRatings() { Object.keys(cells).forEach(paintCell); renderLong(); renderCombosList(); renderTally(); renderSel(); renderPerson(); }
   let savedReady = false;
-  [nameIn, dobIn, masterIn, $("phoneIn"), $("ageY"), $("ageM")].forEach((inp) => inp.addEventListener("input", () => {
+  [nameIn, dobIn, masterIn, $("overIn"), $("phoneIn"), $("ageY"), $("ageM")].forEach((inp) => inp.addEventListener("input", () => {
     renderPerson(); renderLong(); renderCombosList();
-    lsSet("lpv-name", nameIn.value); lsSet("lpv-dob", dobIn.value); lsSet("lpv-master", masterIn.value); lsSet("lpv-phone", $("phoneIn").value);
+    lsSet("lpv-name", nameIn.value); lsSet("lpv-dob", dobIn.value); lsSet("lpv-master", masterIn.value); lsSet("lpv-phone", $("phoneIn").value); lsSet("lpv-over", $("overIn").value);
     lsSet("lpv-age", JSON.stringify([$("ageY").value, $("ageM").value]));
   }));
   across.addEventListener("change", renderPerson);
@@ -6024,13 +6052,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if ((n.match(/[A-Za-z]/g) || []).length < 2) { if (!quiet) $("saveNameMsg").textContent = "Type a name of at least 2 letters first."; return; }
     const i = savedIndex(n);
     if (i !== -1) savedNames.splice(i, 1);
-    savedNames.unshift({ n, dob: P.dob ? p2(P.dob.d) + "-" + p2(P.dob.m) + "-" + P.dob.y : "", ph: $("phoneIn").value.replace(/[^\d+ -]/g, "").slice(0, 20), ms: P.masters.slice(), y: P.ageObj.y, m: P.ageObj.m });
+    savedNames.unshift({ n, dob: P.dob ? p2(P.dob.d) + "-" + p2(P.dob.m) + "-" + P.dob.y : "", ph: $("phoneIn").value.replace(/[^\d+ -]/g, "").slice(0, 20), ms: P.masters.slice(), ov: $("overIn").value.trim(), y: P.ageObj.y, m: P.ageObj.m });
     savedNames = savedNames.slice(0, 500);
     $("saveNameMsg").textContent = (i === -1 ? "Saved " : "Updated ") + n + ".";
     renderSaved(); persistNames();
   }
   $("saveName").addEventListener("click", () => saveCurrentName(false));
-  [nameIn, dobIn, masterIn, $("phoneIn"), $("ageY"), $("ageM")].forEach((inp) => {
+  [nameIn, dobIn, masterIn, $("overIn"), $("phoneIn"), $("ageY"), $("ageM")].forEach((inp) => {
     inp.addEventListener("change", () => { if (inp === nameIn || savedIndex(nameIn.value) !== -1) saveCurrentName(true); });
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
   });
@@ -6087,7 +6115,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (dob.d) { const kk = kundali(dob.d, dob.m, dob.y, $("incCentury").checked); mb = " · M" + kk.moolank + " B" + kk.bhag; }
       open.append(el("span", "sn", x.n), el("span", "sm", (x.dob ? x.dob + " · " : "") + "age " + fmtAge(ageObj.age) + mb + (x.ms.length ? " · master " + x.ms.join(", ") : "") + (x.ph ? " · ph " + x.ph : "") + (cur ? " · " + cur.l + " dasha" : "")));
       open.addEventListener("click", () => {
-        nameIn.value = x.n; dobIn.value = x.dob || ""; masterIn.value = x.ms.join(", "); $("phoneIn").value = x.ph || ""; lsSet("lpv-phone", x.ph || ""); $("ageY").value = x.y; $("ageM").value = x.m;
+        nameIn.value = x.n; dobIn.value = x.dob || ""; masterIn.value = x.ms.join(", "); $("overIn").value = x.ov || ""; lsSet("lpv-over", x.ov || ""); $("phoneIn").value = x.ph || ""; lsSet("lpv-phone", x.ph || ""); $("ageY").value = x.y; $("ageM").value = x.m;
         lsSet("lpv-name", x.n); lsSet("lpv-dob", x.dob || ""); lsSet("lpv-master", x.ms.join(", "));
         renderPerson(); renderLong(); renderCombosList(); showTab("sounds");
       });
@@ -9468,6 +9496,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   { const v = lsGet("lpv-name"); if (v !== null) nameIn.value = v; }
   { const v = lsGet("lpv-dob"); if (v !== null) dobIn.value = v; }
   { const v = lsGet("lpv-master"); if (v !== null) masterIn.value = v; }
+  { const v = lsGet("lpv-over"); if (v !== null) $("overIn").value = v; }
   { const v = lsGet("lpv-phone"); if (v !== null) $("phoneIn").value = v; }
   try { const a = JSON.parse(lsGet("lpv-age") || "null"); if (Array.isArray(a)) { $("ageY").value = a[0]; $("ageM").value = a[1]; } } catch (e) {}
   if (lsGet("lpv-sys") === "py") cpSys = "py";

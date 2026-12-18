@@ -2354,6 +2354,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - Formation & purpose: Rajyog can be created in a name through different forms and combinations. There should be at least one Rajyog that supports the native in fulfilling materialistic pursuits and goals.
 - Rajyog 1 – Name Mulank & Name Bhagyank: first alphabet of the name = Name Mulank; total of the full name (Name Number) = Name Bhagyank. When Name Mulank and Name Bhagyank are friendly to each other, it creates a Rajyog. "This is a mandatory Rajyog to have in a name." My note: highly recommended, most basic and highly effective.
 - Rajyog 2 – First & Ninth placements: when the first placement of a name is made friendly with the ninth placement, it creates a Rajyog. This combination enhances luck. It becomes even more powerful when both placements belong to the same number alphabet. "We should always try to incorporate this Rajyog into a name."
+- Rajyog 3 – Name Compound Number: when the compound number of the total Name Number is present in the name, it is considered a Rajyog. When it is present in reverse order in the name, it is considered a Super Rajyog. My notes: "present in the name" = letters side by side (spaces left out) whose Chaldean numbers spell the compound. Repeats (or both ways) give no more power. For 55 etc. (same both ways) take it to be a Super Rajyog with certain caveats. Examples: Deivyanshuu M Singh = 64, and U-M spell 64 (Rajyog). Puja S Raj = 23, and S-R spell 32, the reverse (Super Rajyog).
+- Rajyog 4 – Golden Rajyog (Vishnu Lakshmi Yog): calculate these compound numbers: 1. Birth Number (BN) compound; 2. Destiny Number (DN) compound; 3. Soul Number / Impression Number – total of all vowels in the name; 4. Expression Number – total of all consonants in the name; 5. First Name compound; 6. Full Name compound; 7. Pyramid Number; 8. Habit Number. If the Birth Number or Destiny Number is the same as any of the above name compounds, it creates a Golden Rajyog.
+- My note (18 Dec): Habit Number = the number of letters in the name.
 - (More Rajyog forms to come in later classes.)
 
 ## RAJ YOGA IN DATE OF BIRTH [523-529]
@@ -5652,6 +5655,30 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (r2 === "same") add("good", "Rajyog 2 formed (strong): 1st letter " + L[0] + " and 9th letter " + c9 + " are the same number (" + n1 + ")", "Enhances luck; most powerful when both placements are the same number.", "RAJYOG");
     else if (r2 === "friend") add("good", "Rajyog 2 formed: 1st letter " + L[0] + " (" + n1 + ") and 9th letter " + c9 + " (" + n9 + ") are friends", "Enhances luck.", "RAJYOG");
     else add(r2 === "enemy" ? "warn" : "warn", "Rajyog 2 not formed: 1st letter " + L[0] + " (" + n1 + ") and 9th letter " + c9 + " (" + n9 + ") are " + (r2 === "enemy" ? "enemies" : "only neutral"), "Your notes: we should always try to incorporate this Rajyog into a name.", "RAJYOG");
+
+    // Rajyog 3: the full name's compound spelt by letters side by side (spaces left out) is a Rajyog; in reverse order a
+    // Super Rajyog. Repeats, or both ways, add no more power. A compound that reads the same both ways (55) is taken
+    // as a Super Rajyog, with the owner's caveats.
+    const LL = L.toUpperCase(), cs = String(P.fullCh), rv = cs.split("").reverse().join("");
+    if (cs.length > 1) {
+      const hits = (str) => { const k = str.length, out = []; for (let i = 0; i + k <= LL.length; i++) if (LL.slice(i, i + k).split("").map((c) => CHALDEAN[c]).join("") === str) out.push(LL.slice(i, i + k)); return out; };
+      const fw = hits(cs), bw = cs === rv ? [] : hits(rv);
+      if (bw.length || (cs === rv && fw.length)) add("good", "Super Rajyog 3: " + (bw.length ? bw[0] + " spells " + rv + ", the reverse of the full name's compound " + cs : fw[0] + " spells " + cs + ", the full name's compound (the same both ways)"), "Rajyog 3: the compound of the total Name Number present in reverse order in the name." + (cs === rv ? " A compound like " + cs + " reads the same both ways: taken as a Super Rajyog, with caveats." : "") + " Repeats add no more power.", "RAJYOG");
+      else if (fw.length) add("good", "Rajyog 3: " + fw[0] + " spells " + cs + ", the full name's compound", "Rajyog 3: the compound of the total Name Number present in the name. Repeats add no more power.", "RAJYOG");
+      else add("ok", "Rajyog 3 not formed: no two letters side by side spell " + cs + " or " + rv, "", "RAJYOG");
+    }
+    // Rajyog 4, Golden Rajyog (Vishnu Lakshmi Yog): the Birth Number or Destiny Number compound equal to one of the
+    // name's compounds. The Habit number is the count of letters in the name (owner, Dec 18); the Pyramid number is not worked out yet.
+    if (P.dob) {
+      const bn = P.dob.d, dn = P.k ? P.k.bsum : 0;
+      const vow = LL.split("").filter((c) => "AEIOU".includes(c)), con = LL.split("").filter((c) => !"AEIOU".includes(c));
+      const sum = (a) => a.reduce((t, c) => t + CHALDEAN[c], 0);
+      const nc = [["Soul (vowels)", sum(vow)], ["Expression (consonants)", sum(con)], ["First name", P.firstC], ["Full name", P.fullCh], ["Habit (letters in the name)", LL.length]];
+      const m = []; nc.forEach(([lab, n]) => { if (n === bn) m.push(lab + " " + n + " = Birth Number compound"); if (n === dn) m.push(lab + " " + n + " = Destiny Number compound"); });
+      const list = nc.map(([lab, n]) => lab + " " + n).join(", ");
+      if (m.length) add("good", "Golden Rajyog 4 (Vishnu Lakshmi Yog): " + m.join("; "), "Birth Number compound " + bn + ", Destiny Number compound " + dn + ". Name compounds: " + list + ". (Pyramid number not yet calculated.)", "RAJYOG");
+      else add("ok", "Golden Rajyog 4 not formed: Birth Number compound " + bn + " and Destiny Number compound " + dn + " match none of " + list, "Pyramid number not yet calculated.", "RAJYOG");
+    }
     return rows;
   }
   // ---------- letter placement theory (class 33, 13 Dec 2026) ----------

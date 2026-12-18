@@ -2357,7 +2357,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - Rajyog 3 – Name Compound Number: when the compound number of the total Name Number is present in the name, it is considered a Rajyog. When it is present in reverse order in the name, it is considered a Super Rajyog. My notes: "present in the name" = letters side by side (spaces left out) whose Chaldean numbers spell the compound. Repeats (or both ways) give no more power. For 55 etc. (same both ways) take it to be a Super Rajyog with certain caveats. Examples: Deivyanshuu M Singh = 64, and U-M spell 64 (Rajyog). Puja S Raj = 23, and S-R spell 32, the reverse (Super Rajyog).
 - Rajyog 4 – Golden Rajyog (Vishnu Lakshmi Yog): calculate these compound numbers: 1. Birth Number (BN) compound; 2. Destiny Number (DN) compound; 3. Soul Number / Impression Number – total of all vowels in the name; 4. Expression Number – total of all consonants in the name; 5. First Name compound; 6. Full Name compound; 7. Pyramid Number; 8. Habit Number. If the Birth Number or Destiny Number is the same as any of the above name compounds, it creates a Golden Rajyog.
 - My note (18 Dec): Habit Number = the number of letters in the name.
-- My note (18 Dec): Pyramid Number: write the numbers of the name's letters in a row; add each pair side by side and reduce to one digit (8 + 6 = 14 → 5), row after row, until two numbers are left; their sum is the Pyramid compound (Deivyanshuu M Singh: last row 9 8 → 17 → 8).
+- My note (18 Dec): Pyramid Number: write the numbers of the name's letters in a row; add each pair side by side and reduce to one digit (8 + 6 = 14 → 5), row after row, down to the single apex; the second-last row (two numbers) read as one number is the Pyramid compound (Priyanka Chopra: second-last row 1 5 → 15, apex 6; Deivyanshuu M Singh: 9 8 → 98, apex 8).
 - My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
 - My note (18 Dec): do not make the Golden Rajyog if the grid already has that number overpowered. No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
 - (More Rajyog forms to come in later classes.)
@@ -5643,13 +5643,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   }
 
   // Pyramid number: the letters' numbers in a row, each pair beside each other added and reduced to one digit
-  // (8 + 6 = 14 → 5), row after row, until two are left; their sum is the Pyramid compound (owner, Dec 18)
+  // (8 + 6 = 14 → 5), row after row; the second-last row, two numbers read as one (1 and 5 → 15), is the Pyramid compound (owner, Dec 18)
   function namePyramid(L) {
     let row = L.toUpperCase().replace(/[^A-Z]/g, "").split("").map((c) => CHALDEAN[c]);
     const rows = [row.slice()];
     if (row.length < 2) return { rows, c: row[0] || 0 };
     while (row.length > 2) { row = row.slice(1).map((x, i) => reduce1(row[i] + x)); rows.push(row); }
-    return { rows, c: row[0] + row[1] };
+    return { rows, c: row[0] * 10 + row[1], apex: reduce1(row[0] + row[1]) };
   }
   // ---- Raj Yogas in the name (Advanced Name Numerology, "Rajyog" class, Dec 18) ----
   // Rajyog 1: the first alphabet (Name Mulank) and the full name's number (Name Bhagyank) friendly to each other:

@@ -811,8 +811,11 @@ details.kbd .kb { font-size: 13.5px; }
           <div class="frow">
             <div class="field"><label for="cxTF">Target compound: first name</label><input type="text" id="cxTF" class="mono" placeholder="e.g. 23 or 5" autocomplete="off"></div>
             <div class="field"><label for="cxTL">Target compound: full name</label><input type="text" id="cxTL" class="mono" placeholder="e.g. 41 or 5" autocomplete="off"></div>
+            <div class="field"><label for="cxIntent">Balance for</label>
+              <select id="cxIntent"><option value="">Overall</option><option value="ry">Raj Yogas</option><option value="emo">Emotions (2nd letter)</option><option value="rel">Relationships</option><option value="hea">Health</option><option value="car">Career and money</option></select></div>
             <div class="field wide"><label for="cxMid">Possible middle names</label><input type="text" id="cxMid" placeholder="e.g. Kumar, Raj, Prasad" autocomplete="off" spellcheck="false"></div>
           </div>
+          <p class="note">Balance for: names that suit the intention rank first. It reads the letter places from your placement chart: Emotions the 2nd letter; Relationships the 2nd, 4th and 7th; Health the 1st, 3rd, 8th and 12th; Career and money the 2nd, 9th, 10th and 11th; Raj Yogas counts Rajyog 1–5 and 7.</p>
           <p class="note">A two-digit target is that compound exactly (23 = 23 only). A single digit is any compound that adds up to it (5 = 14, 23, 32, 41, 50 …). Several are fine (23, 32, 5). Empty: the master numbers from the person card count, but are not required.</p>
           <div class="fopts">
             <label class="check"><input type="checkbox" id="cxOnly" checked> Only show spellings and names that reach the target</label>
@@ -8443,6 +8446,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       tLreach: tL.length ? (n) => masterHits(n, tL, true).lvl === 2 : null, initTails,
       keepF, keepM, keepS, g: g0,
       needFirst: false, needOn: () => true, repeatOk: () => true, age: P.ageObj ? P.ageObj.age : null, tails, word, rest, sur, mids, typedMid, tF, tL, hasT, only: hasT && $("cxOnly").checked, memo: new Map(),
+      intent: $("cxIntent").value, imemo: new Map(),
     };
     return k;
   }
@@ -8458,18 +8462,54 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     }
     return v;
   }
+  // ---- balancing with an intention (owner, Dec 18: "Raj Yogas, Health, Relationships, Emotions (2nd letter very
+  // important)"). The letter places come from the placement chart (class 33): the 2nd letter is emotions, earnings and
+  // relationships; the 4th family and spouse; the 7th marriage and partners; the 1st health; the 3rd stress and eating;
+  // the 8th chronic illness; the 12th health and sleep; the 9th luck; the 10th name, fame and business; the 11th gains.
+  // Each place is read against what the chart checks it with: same number or friend ✓, neutral ·, enemy ✕.
+  const CX_INTENT = { emo: ["Emotions", [1]], rel: ["Relationships", [1, 3, 6]], hea: ["Health", [0, 2, 7, 11]], car: ["Career and money", [1, 8, 9, 10]], ry: ["Raj Yogas"] };
+  function cxIntent(full, k) {
+    const it = CX_INTENT[k.intent]; if (!it) return null;
+    if (k.imemo.has(full)) return k.imemo.get(full);
+    const keep = P; let out;
+    P = personFor(full, k.base);
+    try {
+      if (k.intent === "ry") {
+        // Rajyog 1, 2, 3, Golden 4, Silver 5 and Lakshmi Lock 7 formed (Bronze 6 is yours to read); Rajyog 1 is mandatory
+        const rows = rajyogRows().filter((r) => r.s === "good"), num = (r) => (r.t.match(/Rajyog (\d)/) || [])[1];
+        const got = [...new Set(rows.map(num).filter(Boolean))].sort(), r1 = got.includes("1");
+        out = { pts: 2.5 * got.length - (r1 ? 0 : 8), txt: "Raj Yogas: " + (got.length ? got.join(", ") : "none") + " of 1–5, 7" + (r1 ? "" : " (Rajyog 1 missing)"), s: !r1 ? "bad" : got.length >= 3 ? "good" : "ok" };
+      } else {
+        const pl = placementList() || [], v = { same: 1, friend: 1, ok: 0.5, unknown: 0.5, enemy: 0 }, mk = { 1: "✓", 0.5: "·", 0: "✕" };
+        let sum = 0, nPl = 0, enemy = 0;
+        const parts = it[1].map((i) => {
+          const x = pl[i]; if (!x) return "";
+          // the 1st letter is read against the Name Number (Rajyog 1); its Moolank check stays in First alphabet
+          const cs = x.checks.filter((c) => !c.miss && (i !== 0 || c.w === "N"));
+          const val = cs.length ? Math.min(...cs.map((c) => v[c.v] !== undefined ? v[c.v] : 0.5)) : 0.5;
+          sum += val; nPl++; if (val === 0) enemy++;
+          return ORD[i] + " " + x.L + " " + mk[val];
+        });
+        // the 2nd letter is the heart of emotions: there it must be friendly with both the 1st letter and the Name Number
+        const w = k.intent === "emo" ? 16 : 12;
+        out = { pts: w * sum / Math.max(1, nPl) - 4 * enemy - w / 2, txt: it[0] + ": " + parts.filter(Boolean).join("  "), s: enemy ? "bad" : sum === nPl ? "good" : "ok" };
+      }
+    } finally { P = keep; }
+    k.imemo.set(full, out);
+    return out;
+  }
   // the best of a spelling's full names: the one on the target first, then the score with the dasha
   function cxPick(r, rfits, tails, k, low) {
     {
       // a full name that reaches the target comes first, then the score
       const okF = !k.tF.length || masterHits(r.fc, k.tF, true).lvl === 2;
-      const fits = rfits.map((f) => Object.assign({}, f, { okL: !k.tL.length || masterHits(f.fullC, k.tL, true).lvl === 2, ds: cxDasha(f.full, k.age) }));
-      // the surname as typed wins a near tie with its respelling
-      const sp = (f) => f.score + f.ds.pts - (f.tail && f.tail.sfrom ? 0.6 : 0);
+      const fits = rfits.map((f) => Object.assign({}, f, { okL: !k.tL.length || masterHits(f.fullC, k.tL, true).lvl === 2, ds: cxDasha(f.full, k.age), ip: cxIntent(f.full, k) }));
+      // the surname as typed wins a near tie with its respelling; the intention, when one is chosen, adds or takes away
+      const sp = (f) => f.score + f.ds.pts + (f.ip ? f.ip.pts : 0) - (f.tail && f.tail.sfrom ? 0.6 : 0);
       fits.sort((a, b) => b.okL - a.okL || sp(b) - sp(a));
       const b = fits[0];
       const tl = tails.find((t) => (t.t ? cap(low) + " " + t.t : cap(low)) === b.full) || {};
-      return { low, s: cap(low), r, b, full: b.full, nscore: b.score, ds: b.ds, score: b.score + b.ds.pts, bad: b.t.bad, warn: b.t.warn, okF, okL: b.okL, reach: okF && b.okL, tail: tl,
+      return { low, s: cap(low), r, b, full: b.full, nscore: b.score, ds: b.ds, ip: b.ip, score: b.score + b.ds.pts + (b.ip ? b.ip.pts : 0), bad: b.t.bad, warn: b.t.warn, okF, okL: b.okL, reach: okF && b.okL, tail: tl,
         tb: (k.tF.length ? (okF ? 25 : 0) : 0) + (k.tL.length ? (b.okL ? 25 : 0) : 0) };
     }
   }
@@ -8904,6 +8944,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       p.title = (RUN[v.ds.cur.l] || [, ""])[1];
       vl.appendChild(p);
     }
+    if (v.ip) vl.appendChild(vdPill(v.ip.s, v.ip.txt));
     const sc = el("span", "cxscore", "Score " + fmtS(v.score));
     if (!opt.orig) { const d = v.score - base.score; sc.appendChild(el("span", d > 0 ? "up" : d < 0 ? "down" : "", " (" + (d > 0 ? "+" : "") + fmtS(d) + ")")); }
     vl.appendChild(sc);
@@ -9070,7 +9111,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     });
   }
   // what the results depend on: a change means a fresh search
-  const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender"].map((id) => $(id).value), ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));
+  const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender", "cxIntent"].map((id) => $(id).value), ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));
   function cxTargetText(k) {
     const f = (ts) => ts.map((t) => t > 9 ? String(t) : t + " (any compound of " + t + ")").join(" or ");
     return [k.tF.length ? "first name " + f(k.tF) : "", k.tL.length ? "full name " + f(k.tL) : ""].filter(Boolean).join(", ");
@@ -9390,7 +9431,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return { i, comm, g, tone, dob: p2(d) + "-" + p2(m) + "-" + y, first, sur, name: first + " " + sur, target: pick(fit.length ? fit : RV_GOOD), mean: x.mean || "" };
   }
   // the person card, the finder's and the correction's settings are put back after a case has been worked out
-  const RV_CX = ["cxTF", "cxTL", "cxMid", "cxGender"], RV_CXC = ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"];
+  const RV_CX = ["cxTF", "cxTL", "cxMid", "cxGender", "cxIntent"], RV_CXC = ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"];
   function rvSnap() { return { name: nameIn.value, dob: dobIn.value, master: masterIn.value, fs: lsGet("lpv-finder2"), st: JSON.stringify(FST), cx: RV_CX.map((id) => $(id).value), cxc: RV_CXC.map((id) => $(id).checked) }; }
   function rvRestore(q) {
     nameIn.value = q.name; dobIn.value = q.dob; masterIn.value = q.master;

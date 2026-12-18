@@ -1184,6 +1184,13 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - Diagonal: 2-7-9; 3-7-4.
 - Example 13/4/1985: M=4, B=4 (31), ZN=9 (not present → not added), LN=4. Grid 3,1,5,8,4444. Pairs listed: 4-4, 3-1, 4-8, 1-8, 5-4, 3-4, 1-5, 5-8, 3-8.
 
+## RAJ YOGA IN THE NAME (Advanced Name Numerology, "Rajyog", presented by Puja S Raj) [added 18 Dec 2026]
+- Meaning: a Yog or supportive combination created within a name. Supports the native in achieving name, fame, recognition, wealth, power and materialistic success. Rajyog relates exclusively to materialistic aspects of life; it has no connection with health or relationship aspects (my note: nor with spiritual aspects). Slide chart: Sun–Jupiter Rajyog (Dharma-Karma Adhipati Yog), supports materialistic success and goals (career, wealth, status, authority).
+- Formation & purpose: Rajyog can be created in a name through different forms and combinations. There should be at least one Rajyog that supports the native in fulfilling materialistic pursuits and goals.
+- Rajyog 1 – Name Mulank & Name Bhagyank: first alphabet of the name = Name Mulank; total of the full name (Name Number) = Name Bhagyank. When Name Mulank and Name Bhagyank are friendly to each other, it creates a Rajyog. "This is a mandatory Rajyog to have in a name." My note: highly recommended, most basic and highly effective.
+- Rajyog 2 – First & Ninth placements: when the first placement of a name is made friendly with the ninth placement, it creates a Rajyog. This combination enhances luck. It becomes even more powerful when both placements belong to the same number alphabet. "We should always try to incorporate this Rajyog into a name."
+- (More Rajyog forms to come in later classes.)
+
 ## RAJ YOGA IN DATE OF BIRTH [523-529]
 - First level: Birth Number (Mulank) + Destiny Number (Bhagyank) form a supportive combination → first-level Rajyoga. KEY PRINCIPLE: begin with BN/DN.
 - Second level: supportive/positive combinations elsewhere in DOB give additional support.

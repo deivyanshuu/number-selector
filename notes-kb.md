@@ -1194,6 +1194,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (18 Dec): Habit Number = the number of letters in the name.
 - My note (18 Dec): Pyramid Number: write the numbers of the name's letters in a row; add each pair side by side and reduce to one digit (8 + 6 = 14 → 5), row after row, until two numbers are left; their sum is the Pyramid compound (Deivyanshuu M Singh: last row 9 8 → 17 → 8).
 - My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
+- My note (18 Dec): do not make the Golden Rajyog if the grid already has that number overpowered. No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
 - (More Rajyog forms to come in later classes.)
 
 ## RAJ YOGA IN DATE OF BIRTH [523-529]

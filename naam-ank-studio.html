@@ -2359,6 +2359,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (18 Dec): Habit Number = the number of letters in the name.
 - My note (18 Dec): Pyramid Number: write the numbers of the name's letters in a row; add each pair side by side and reduce to one digit (8 + 6 = 14 → 5), row after row, until two numbers are left; their sum is the Pyramid compound (Deivyanshuu M Singh: last row 9 8 → 17 → 8).
 - My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
+- My note (18 Dec): do not make the Golden Rajyog if the grid already has that number overpowered. No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
 - (More Rajyog forms to come in later classes.)
 
 ## RAJ YOGA IN DATE OF BIRTH [523-529]
@@ -5674,9 +5675,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (cs.length > 1) {
       const hits = (str) => { const k = str.length, out = []; for (let i = 0; i + k <= LL.length; i++) if (LL.slice(i, i + k).split("").map((c) => CHALDEAN[c]).join("") === str) out.push(LL.slice(i, i + k)); return out; };
       const fw = hits(cs), bw = cs === rv ? [] : hits(rv);
+      const fc3 = P.fullCh, weak3 = KARMIC_N[fc3] || SEMI_N[fc3] || /^(bad|warn)$/.test((cpInfo(fc3) || {}).v || "");
+      if (weak3 && (fw.length || bw.length)) { add("warn", "Rajyog 3 not counted: the full name's compound " + cs + " is a karmic or struggling compound", "Your notes: no struggling Raj Yoga.", "RAJYOG"); fw.length = 0; bw.length = 0; }
       if (bw.length || (cs === rv && fw.length)) add("good", "Super Rajyog 3: " + (bw.length ? bw[0] + " spells " + rv + ", the reverse of the full name's compound " + cs : fw[0] + " spells " + cs + ", the full name's compound (the same both ways)"), "Rajyog 3: the compound of the total Name Number present in reverse order in the name." + (cs === rv ? " A compound like " + cs + " reads the same both ways: taken as a Super Rajyog, with caveats." : "") + " Repeats add no more power.", "RAJYOG");
       else if (fw.length) add("good", "Rajyog 3: " + fw[0] + " spells " + cs + ", the full name's compound", "Rajyog 3: the compound of the total Name Number present in the name. Repeats add no more power.", "RAJYOG");
-      else add("ok", "Rajyog 3 not formed: no two letters side by side spell " + cs + " or " + rv, "", "RAJYOG");
+      else if (!weak3) add("ok", "Rajyog 3 not formed: no two letters side by side spell " + cs + " or " + rv, "", "RAJYOG");
     }
     // Rajyog 4, Golden Rajyog (Vishnu Lakshmi Yog): the Birth Number or Destiny Number compound equal to one of the
     // name's compounds. The Habit number is the count of letters in the name; the Pyramid number comes from namePyramid (owner, Dec 18).
@@ -5688,9 +5691,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       // no Golden Rajyog with a struggling compound or a karmic / semi-karmic number (owner, Dec 18)
       const weak = (n) => KARMIC_N[n] || SEMI_N[n] || (n >= 10 && /^(bad|warn)$/.test((cpInfo(n) || {}).v || ""));
       const m = [], skip = [];
-      nc.forEach(([lab, n]) => [[bn, "Birth"], [dn, "Destiny"]].forEach(([d, w]) => { if (n === d) (weak(n) ? skip : m).push(lab + " " + n + " = " + w + " Number compound"); }));
+      // and none when that number is already overpowered in the grid (the Moolank or Bhagyank written more than once)
+      const gcount = (x) => P.k ? P.k.tokens.filter((t) => t[0] === x).length : 0;
+      const over = (d) => gcount(reduce1(d)) > 1;
+      nc.forEach(([lab, n]) => [[bn, "Birth"], [dn, "Destiny"]].forEach(([d, w]) => { if (n === d) (weak(n) ? skip : over(d) ? skip : m).push(lab + " " + n + " = " + w + " Number compound" + (!weak(n) && over(d) ? " (" + reduce1(d) + " is already overpowered in the grid, ×" + gcount(reduce1(d)) + ")" : "")); }));
       const list = nc.map(([lab, n]) => lab + " " + n).join(", ");
-      if (!m.length && skip.length) add("warn", "Golden Rajyog 4 not counted: " + skip.join("; ") + ", but it is a karmic or struggling compound", "Your notes: don't create a Golden Rajyog with a struggling compound or a karmic number compound.", "RAJYOG");
+      if (!m.length && skip.length) add("warn", "Golden Rajyog 4 not counted: " + skip.join("; ") + ": a karmic or struggling compound, or a number already overpowered in the grid", "Your notes: don't create a Golden Rajyog with a struggling compound, a karmic number compound, or when the grid already has that number overpowered.", "RAJYOG");
       else if (m.length) add("good", "Golden Rajyog 4 (Vishnu Lakshmi Yog): " + m.join("; "), "Birth Number compound " + bn + ", Destiny Number compound " + dn + ". Name compounds: " + list + ".", "RAJYOG");
       else add("ok", "Golden Rajyog 4 not formed: Birth Number compound " + bn + " and Destiny Number compound " + dn + " match none of " + list, "", "RAJYOG");
     }

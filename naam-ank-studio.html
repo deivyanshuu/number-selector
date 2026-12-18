@@ -550,6 +550,7 @@ details.kbd .kb { font-size: 13.5px; }
 .flist .row b { font: 500 18px var(--display); }
 .flist .row .grow { flex: 1; }
 .ry { font-weight: 600; color: var(--vp2); white-space: nowrap; margin-top: 2px; }
+.pyr { font-family: var(--mono); font-size: 14px; line-height: 1.55; overflow-x: auto; background: var(--surface); padding: 10px 12px; border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -2373,7 +2374,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
 - My note (18 Dec): if the number is already overpowered in the chart, it is still a Golden Rajyog, but not recommended (the app reads overpowered numbers from the grid, or from the "Overpowered numbers" field in the person card when filled). No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
 - Rajyog 5 – Silver Rajyog (Ashta Lakshmi Yog): when any two compound numbers of the name are the same, it is considered a Silver Rajyog. Only compounds derived from the name are considered; Birth Number (BN) & Destiny Number (DN) compounds are excluded. (App: soul, expression, first name, full name, habit and pyramid; a one-word name's first and full compound are the same number and are not counted as a pair; no Raj Yoga on a karmic or struggling compound.)
-- Rajyog 6 – Bronze Rajyog: created when the Good Compound Theory is followed across all the compounds of the name: 1. Soul / Impression Number (IN), 2. Expression Number (EN), 3. First Name Number (FN), 4. Full Name Number (NN), 5. Pyramid Number (PN), 6. Habit Number (HN). (App: every two-digit compound must be good, not karmic or semi-karmic and not one marked avoid or caution; a single digit passes.)
+- Rajyog 6 – Bronze Rajyog: created when the Good Compound Theory is followed across all the compounds of the name: 1. Soul / Impression Number (IN), 2. Expression Number (EN), 3. First Name Number (FN), 4. Full Name Number (NN), 5. Pyramid Number (PN), 6. Habit Number (HN). (App: each of the six gets a tick if it is a good compound, not karmic or semi-karmic and not marked avoid or caution; a single digit passes. My note: even 5 of 6 good can be taken as Bronze, so the app shows the ticks and leaves the reading to me.)
+- Rajyog 7 – Lakshmi Lock Rajyog: when any of the following name compounds is balanced on the compound of the Lakshmi Ank Number, it creates a Lakshmi Lock Rajyog: 1. First Name compound (FN); 2. Name Number compound (NN); 3. Soul Number (Impression Number) compound (IN); 4. Expression Number compound (EN). Condition: the Name Mulank and Name Bhagyank must be friendly to each other (Rajyog 1). (How the Lakshmi Ank Number is worked out: still to come. See also "CC (33) = Laxmi Lock" in Safe letters.)
 - Solved example from class (18 Dec): A R RAHMAN, born 6/1/1967. Vowels marked 1 above each A (A, A, A); consonants underlined (R, R, H, M, N). BN = 6, DN = 30, IN = 3, EN = 18, FN = 3 (AR), NN = 21, PN = 12, HN = 8. IN = 3 and FN = 3 are circled and linked: the same number, so a Silver Rajyog (Ashta Lakshmi Yog). A single-digit match counts.
 - (More Rajyog forms to come in later classes.)
 
@@ -5748,8 +5750,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         const verdict6 = (n) => n < 10 ? "single" : KARMIC_N[n] ? "karmic" : SEMI_N[n] ? "semi-karmic" : ((cpInfo(n) || {}).v || "ok");
         const bad6 = six.filter(([, n]) => /^(karmic|semi-karmic|bad|warn)$/.test(verdict6(n)));
         const show = six.map(([lab, n]) => lab + " " + n + (n >= 10 ? " (" + ((cpInfo(n) || {}).name || verdict6(n)) + ")" : "")).join(", ");
-        if (!bad6.length) add("good", "Bronze Rajyog 6: every name compound follows the Good Compound Theory", show + ".", "RAJYOG");
-        else add("ok", "Bronze Rajyog 6 not formed: " + bad6.map(([lab, n]) => lab + " " + n + " is " + ({ karmic: "karmic", "semi-karmic": "semi-karmic", bad: "a compound to avoid", warn: "a caution compound" }[verdict6(n)])).join("; "), "Bronze Rajyog needs the Good Compound Theory across IN, EN, FN, NN, PN and HN. " + show + ".", "RAJYOG");
+        // the owner judges Bronze (5 of 6 good can still be taken as Bronze): ticks per compound, no verdict
+        add("ok", "Bronze Rajyog 6: " + (6 - bad6.length) + " of 6 name compounds good · " + six.map(([lab, n]) => (bad6.some(([l]) => l === lab) ? "✕ " : "✓ ") + lab).join("  "), "Good Compound Theory across IN, EN, FN, NN, PN and HN; the reading is yours. " + bad6.map(([lab, n]) => lab + " " + n + " is " + ({ karmic: "karmic", "semi-karmic": "semi-karmic", bad: "a compound to avoid", warn: "a caution compound" }[verdict6(n)])).join("; "), "RAJYOG");
       }
     }
     return rows;
@@ -5811,7 +5813,30 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const rows = rajyogRows(), sc = $("ryScore"), of = $("ryOf");
     if (!rows.length) { sc.textContent = "—"; of.textContent = ""; out.appendChild(el("p", "note", "Type a name to see its Raj Yogas.")); return; }
     const formed = rows.filter((r) => r.s === "good").length;
-    sc.textContent = formed + " of 6"; of.textContent = "Raj Yogas formed" + (P.dob ? "" : " · add a date of birth for Golden Rajyog 4");
+    sc.textContent = formed + " of 5"; of.textContent = "Raj Yogas formed (1–5); Bronze 6 is shown as ticks for you to judge" + (P.dob ? "" : " · add a date of birth for Golden Rajyog 4");
+    // the numbers, one per line
+    const LL = P.words.join(""), vs = LL.split("").filter((c) => "AEIOU".includes(c)), cs = LL.split("").filter((c) => !"AEIOU".includes(c));
+    const sumL = (a) => a.reduce((t, c) => t + CHALDEAN[c], 0), pyr = namePyramid(LL);
+    const goodC = (n) => n < 10 ? "single digit" : KARMIC_N[n] ? "karmic" : SEMI_N[n] ? "semi-karmic" : ((cpInfo(n) || {}).v || "ok");
+    const cname = (n) => n >= 10 && cpInfo(n) ? cpInfo(n).name : "";
+    const nums = [["BN", "Birth Number", P.dob ? P.dob.d : null, false], ["DN", "Destiny Number", P.k ? P.k.bsum : null, false],
+      ["IN", "Impression / Soul (vowels " + vs.join(" ") + ")", sumL(vs), true], ["EN", "Expression (consonants)", sumL(cs), true],
+      ["FN", "First name", P.firstC, true], ["NN", "Name Number (full name)", P.fullCh, true], ["PN", "Pyramid (second-last row)", pyr.c, true], ["HN", "Habit (letters)", LL.length, true]];
+    const nt = el("table", "tbl"), nh = el("tr"); ["", "Number", "Value", "Compound", "Bronze"].forEach((x) => nh.appendChild(el("th", "", x))); nt.appendChild(nh);
+    nums.forEach(([ab, lab, n, br]) => {
+      const tr = el("tr"), g = n == null ? "" : goodC(n), ok = !/^(karmic|semi-karmic|bad|warn)$/.test(g);
+      tr.append(el("td", "mono", ab), el("td", "", lab), el("td", "mono", n == null ? "—" : n + (n > 9 ? " → " + reduce1(n) : "")), el("td", "note", n == null ? "needs a date of birth" : cname(n) || (g === "single digit" ? "single digit" : g)), el("td", "", br && n != null ? (ok ? "✓" : "✕ " + (g === "bad" ? "avoid" : g === "warn" ? "caution" : g)) : ""));
+      nt.appendChild(tr);
+    });
+    out.appendChild(el("h3", "", "The numbers"));
+    const nw = el("div", "scroll"); nw.appendChild(nt); out.appendChild(nw);
+    // the whole pyramid
+    out.appendChild(el("h3", "", "Pyramid"));
+    const W = pyr.rows[0].length, lines = [LL.toUpperCase().split("").join(" ")].concat(pyr.rows.map((r) => r.join(" ")));
+    if (pyr.rows.length && pyr.rows[pyr.rows.length - 1].length === 2) { const last = pyr.rows[pyr.rows.length - 1]; lines.push(String(reduce1(last[0] + last[1]))); }
+    const pre = el("pre", "pyr", lines.map((ln, i) => " ".repeat(i === 0 ? 0 : Math.max(0, i - 1)) + ln + (i === lines.length - 2 && lines.length > 2 ? "     ← PN " + pyr.c : i === lines.length - 1 && lines.length > 2 ? "      ← apex" : "")).join("\n"));
+    out.appendChild(pre);
+    out.appendChild(el("h3", "", "Raj Yogas"));
     const tw = el("div", "scroll"), t = el("table", "tbl"), hr = el("tr");
     ["", "Raj Yoga", "Detail"].forEach((x) => hr.appendChild(el("th", "", x))); t.appendChild(hr);
     rows.forEach((r) => {
@@ -5941,7 +5966,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       }
       { const rr = rajyogRows(); if (rr.length) {
         const nf = rr.filter((x) => x.s === "good").length, r1 = rr.find((x) => /^Rajyog 1/.test(x.t));
-        const rc = kc(r1 && r1.s === "bad" ? "bad" : nf ? "good" : "", "Raj Yogas", nf + " of 6", r1 && r1.s === "bad" ? "Rajyog 1 missing · open" : "open Raj Yoga");
+        const rc = kc(r1 && r1.s === "bad" ? "bad" : nf ? "good" : "", "Raj Yogas", nf + " of 5", r1 && r1.s === "bad" ? "Rajyog 1 missing · open" : "open Raj Yoga");
         rc.style.cursor = "pointer"; rc.tabIndex = 0; rc.setAttribute("role", "button");
         rc.addEventListener("click", () => showTab("rajyog"));
         rc.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTab("rajyog"); } });

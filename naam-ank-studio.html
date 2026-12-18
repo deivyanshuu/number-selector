@@ -2356,6 +2356,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - Rajyog 1 – Name Mulank & Name Bhagyank: first alphabet of the name = Name Mulank; total of the full name (Name Number) = Name Bhagyank. When Name Mulank and Name Bhagyank are friendly to each other, it creates a Rajyog. "This is a mandatory Rajyog to have in a name." My note: highly recommended, most basic and highly effective.
 - Rajyog 2 – First & Ninth placements: when the first placement of a name is made friendly with the ninth placement, it creates a Rajyog. This combination enhances luck. It becomes even more powerful when both placements belong to the same number alphabet. "We should always try to incorporate this Rajyog into a name."
 - Rajyog 3 – Name Compound Number: when the compound number of the total Name Number is present in the name, it is considered a Rajyog. When it is present in reverse order in the name, it is considered a Super Rajyog. My notes: "present in the name" = letters side by side (spaces left out) whose Chaldean numbers spell the compound. Repeats (or both ways) give no more power. For 55 etc. (same both ways) take it to be a Super Rajyog with certain caveats. Examples: Deivyanshuu M Singh = 64, and U-M spell 64 (Rajyog). Puja S Raj = 23, and S-R spell 32, the reverse (Super Rajyog).
+- Notation (my notes): BN = Birth Number, DN = Destiny Number, IN = Impression / Soul Number (vowels), EN = Expression Number (consonants), FN = First Name compound, NN = Name Number (full name compound), PN = Pyramid Number, HN = Habit Number (letters in the name).
 - Rajyog 4 – Golden Rajyog (Vishnu Lakshmi Yog): calculate these compound numbers: 1. Birth Number (BN) compound; 2. Destiny Number (DN) compound; 3. Soul Number / Impression Number – total of all vowels in the name; 4. Expression Number – total of all consonants in the name; 5. First Name compound; 6. Full Name compound; 7. Pyramid Number; 8. Habit Number. If the Birth Number or Destiny Number is the same as any of the above name compounds, it creates a Golden Rajyog.
 - My note (18 Dec): Habit Number = the number of letters in the name.
 - My note (18 Dec): Pyramid Number: write the numbers of the name's letters in a row; add each pair side by side and reduce to one digit (8 + 6 = 14 → 5), row after row, down to the single apex; the second-last row (two numbers) read as one number is the Pyramid compound (Priyanka Chopra: second-last row 1 5 → 15, apex 6; Deivyanshuu M Singh: 9 8 → 98, apex 8).
@@ -5691,7 +5692,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const bn = P.dob.d, dn = P.k ? P.k.bsum : 0;
       const vow = LL.split("").filter((c) => "AEIOU".includes(c)), con = LL.split("").filter((c) => !"AEIOU".includes(c));
       const sum = (a) => a.reduce((t, c) => t + CHALDEAN[c], 0);
-      const nc = [["Soul (vowels)", sum(vow)], ["Expression (consonants)", sum(con)], ["First name", P.firstC], ["Full name", P.fullCh], ["Habit (letters in the name)", LL.length], ["Pyramid", namePyramid(LL).c]];
+      const nc = [["IN", sum(vow)], ["EN", sum(con)], ["FN", P.firstC], ["NN", P.fullCh], ["HN", LL.length], ["PN", namePyramid(LL).c]];
       // no Golden Rajyog with a struggling compound or a karmic / semi-karmic number (owner, Dec 18)
       const weak = (n) => KARMIC_N[n] || SEMI_N[n] || (n >= 10 && /^(bad|warn)$/.test((cpInfo(n) || {}).v || ""));
       const m = [], skip = [];
@@ -5702,12 +5703,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const over = (d) => P.over ? P.over.includes(reduce1(d)) : gcount(reduce1(d)) > 1;
       const ovWhy = (d) => P.over ? reduce1(d) + " is marked overpowered" : reduce1(d) + " is overpowered in the grid (×" + gcount(reduce1(d)) + ")";
       const mo = [];
-      nc.forEach(([lab, n]) => [[bn, "Birth"], [dn, "Destiny"]].forEach(([d, w]) => { if (n !== d) return; const t = lab + " " + n + " = " + w + " Number compound"; if (weak(n)) skip.push(t); else if (over(d)) mo.push(t + " (" + ovWhy(d) + ")"); else m.push(t); }));
+      nc.forEach(([lab, n]) => [[bn, "BN"], [dn, "DN"]].forEach(([d, w]) => { if (n !== d) return; const t = lab + " " + n + " = " + w; if (weak(n)) skip.push(t); else if (over(d)) mo.push(t + " (" + ovWhy(d) + ")"); else m.push(t); }));
       const list = nc.map(([lab, n]) => lab + " " + n).join(", ");
       if (!m.length && mo.length) add("warn", "Golden Rajyog 4 formed, but not recommended: " + mo.join("; "), "Your notes: it is still a Raj Yoga when the number is overpowered, but it is not recommended. (Overpowered numbers: set them in the person card, or leave it empty to read them from the grid.)", "RAJYOG");
       else if (!m.length && skip.length) add("warn", "Golden Rajyog 4 not counted: " + skip.join("; ") + ": a karmic or struggling compound", "Your notes: don't create a Golden Rajyog with a struggling compound or a karmic number compound.", "RAJYOG");
-      else if (m.length) add("good", "Golden Rajyog 4 (Vishnu Lakshmi Yog): " + m.join("; "), "Birth Number compound " + bn + ", Destiny Number compound " + dn + ". Name compounds: " + list + ".", "RAJYOG");
-      else add("ok", "Golden Rajyog 4 not formed: Birth Number compound " + bn + " and Destiny Number compound " + dn + " match none of " + list, "", "RAJYOG");
+      else if (m.length) add("good", "Golden Rajyog 4 (Vishnu Lakshmi Yog): " + m.join("; "), "BN " + bn + ", DN " + dn + ". Name compounds: " + list + ". (IN = Impression/Soul, vowels · EN = Expression, consonants · FN = First name · NN = Name Number, full name · HN = Habit, letters · PN = Pyramid)", "RAJYOG");
+      else add("ok", "Golden Rajyog 4 not formed: BN " + bn + " and DN " + dn + " match none of " + list, "", "RAJYOG");
     }
     // Rajyog 5, Silver Rajyog (Ashta Lakshmi Yog): any two compound numbers of the name the same. Only the name's own
     // compounds count (soul, expression, first name, full name, habit, pyramid); BN and DN are left out. A one-word
@@ -5717,14 +5718,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const vowS = LL.split("").filter((c) => "AEIOU".includes(c)).reduce((t, c) => t + CHALDEAN[c], 0);
       const conS = LL.split("").filter((c) => !"AEIOU".includes(c)).reduce((t, c) => t + CHALDEAN[c], 0);
       const one = P.words.length < 2;
-      const nc5 = [["Soul (vowels)", vowS], ["Expression (consonants)", conS], ["First name", P.firstC]].concat(one ? [] : [["Full name", P.fullCh]], [["Habit (letters in the name)", LL.length], ["Pyramid", namePyramid(LL).c]]);
+      const nc5 = [["IN", vowS], ["EN", conS], ["FN", P.firstC]].concat(one ? [] : [["NN", P.fullCh]], [["HN", LL.length], ["PN", namePyramid(LL).c]]);
       const weak5 = (n) => KARMIC_N[n] || SEMI_N[n] || (n >= 10 && /^(bad|warn)$/.test((cpInfo(n) || {}).v || ""));
       const by = {}; nc5.forEach(([lab, n]) => { (by[n] = by[n] || []).push(lab); });
       const pairs = Object.entries(by).filter(([, labs]) => labs.length > 1);
       const okP = pairs.filter(([n]) => !weak5(+n)), weakP = pairs.filter(([n]) => weak5(+n));
       const txt = (ps) => ps.map(([n, labs]) => labs.join(" = ") + " = " + n).join("; ");
       const list5 = nc5.map(([lab, n]) => lab + " " + n).join(", ");
-      if (okP.length) add("good", "Silver Rajyog 5 (Ashta Lakshmi Yog): " + txt(okP), "Two compound numbers of the name are the same. Name compounds: " + list5 + ".", "RAJYOG");
+      if (okP.length) add("good", "Silver Rajyog 5 (Ashta Lakshmi Yog): " + txt(okP), "Two compound numbers of the name are the same (BN and DN not counted). Name compounds: " + list5 + ".", "RAJYOG");
       else if (weakP.length) add("warn", "Silver Rajyog 5 not counted: " + txt(weakP) + " is a karmic or struggling compound", "Your notes: no struggling Raj Yoga.", "RAJYOG");
       else add("ok", "Silver Rajyog 5 not formed: no two name compounds are the same", "Name compounds: " + list5 + ".", "RAJYOG");
     }

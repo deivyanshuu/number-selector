@@ -2357,6 +2357,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - Rajyog 3 – Name Compound Number: when the compound number of the total Name Number is present in the name, it is considered a Rajyog. When it is present in reverse order in the name, it is considered a Super Rajyog. My notes: "present in the name" = letters side by side (spaces left out) whose Chaldean numbers spell the compound. Repeats (or both ways) give no more power. For 55 etc. (same both ways) take it to be a Super Rajyog with certain caveats. Examples: Deivyanshuu M Singh = 64, and U-M spell 64 (Rajyog). Puja S Raj = 23, and S-R spell 32, the reverse (Super Rajyog).
 - Rajyog 4 – Golden Rajyog (Vishnu Lakshmi Yog): calculate these compound numbers: 1. Birth Number (BN) compound; 2. Destiny Number (DN) compound; 3. Soul Number / Impression Number – total of all vowels in the name; 4. Expression Number – total of all consonants in the name; 5. First Name compound; 6. Full Name compound; 7. Pyramid Number; 8. Habit Number. If the Birth Number or Destiny Number is the same as any of the above name compounds, it creates a Golden Rajyog.
 - My note (18 Dec): Habit Number = the number of letters in the name.
+- My note (18 Dec): Pyramid Number: write the numbers of the name's letters in a row; add each pair side by side and reduce to one digit (8 + 6 = 14 → 5), row after row, until two numbers are left; their sum is the Pyramid compound (Deivyanshuu M Singh: last row 9 8 → 17 → 8).
+- My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
 - (More Rajyog forms to come in later classes.)
 
 ## RAJ YOGA IN DATE OF BIRTH [523-529]
@@ -5639,6 +5641,15 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return groups;
   }
 
+  // Pyramid number: the letters' numbers in a row, each pair beside each other added and reduced to one digit
+  // (8 + 6 = 14 → 5), row after row, until two are left; their sum is the Pyramid compound (owner, Dec 18)
+  function namePyramid(L) {
+    let row = L.toUpperCase().replace(/[^A-Z]/g, "").split("").map((c) => CHALDEAN[c]);
+    const rows = [row.slice()];
+    if (row.length < 2) return { rows, c: row[0] || 0 };
+    while (row.length > 2) { row = row.slice(1).map((x, i) => reduce1(row[i] + x)); rows.push(row); }
+    return { rows, c: row[0] + row[1] };
+  }
   // ---- Raj Yogas in the name (Advanced Name Numerology, "Rajyog" class, Dec 18) ----
   // Rajyog 1: the first alphabet (Name Mulank) and the full name's number (Name Bhagyank) friendly to each other:
   //   "a mandatory Rajyog to have in a name". Friend or the same number forms it; neutral or enemy means it is missing (✕).
@@ -5668,16 +5679,20 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       else add("ok", "Rajyog 3 not formed: no two letters side by side spell " + cs + " or " + rv, "", "RAJYOG");
     }
     // Rajyog 4, Golden Rajyog (Vishnu Lakshmi Yog): the Birth Number or Destiny Number compound equal to one of the
-    // name's compounds. The Habit number is the count of letters in the name (owner, Dec 18); the Pyramid number is not worked out yet.
+    // name's compounds. The Habit number is the count of letters in the name; the Pyramid number comes from namePyramid (owner, Dec 18).
     if (P.dob) {
       const bn = P.dob.d, dn = P.k ? P.k.bsum : 0;
       const vow = LL.split("").filter((c) => "AEIOU".includes(c)), con = LL.split("").filter((c) => !"AEIOU".includes(c));
       const sum = (a) => a.reduce((t, c) => t + CHALDEAN[c], 0);
-      const nc = [["Soul (vowels)", sum(vow)], ["Expression (consonants)", sum(con)], ["First name", P.firstC], ["Full name", P.fullCh], ["Habit (letters in the name)", LL.length]];
-      const m = []; nc.forEach(([lab, n]) => { if (n === bn) m.push(lab + " " + n + " = Birth Number compound"); if (n === dn) m.push(lab + " " + n + " = Destiny Number compound"); });
+      const nc = [["Soul (vowels)", sum(vow)], ["Expression (consonants)", sum(con)], ["First name", P.firstC], ["Full name", P.fullCh], ["Habit (letters in the name)", LL.length], ["Pyramid", namePyramid(LL).c]];
+      // no Golden Rajyog with a struggling compound or a karmic / semi-karmic number (owner, Dec 18)
+      const weak = (n) => KARMIC_N[n] || SEMI_N[n] || (n >= 10 && /^(bad|warn)$/.test((cpInfo(n) || {}).v || ""));
+      const m = [], skip = [];
+      nc.forEach(([lab, n]) => [[bn, "Birth"], [dn, "Destiny"]].forEach(([d, w]) => { if (n === d) (weak(n) ? skip : m).push(lab + " " + n + " = " + w + " Number compound"); }));
       const list = nc.map(([lab, n]) => lab + " " + n).join(", ");
-      if (m.length) add("good", "Golden Rajyog 4 (Vishnu Lakshmi Yog): " + m.join("; "), "Birth Number compound " + bn + ", Destiny Number compound " + dn + ". Name compounds: " + list + ". (Pyramid number not yet calculated.)", "RAJYOG");
-      else add("ok", "Golden Rajyog 4 not formed: Birth Number compound " + bn + " and Destiny Number compound " + dn + " match none of " + list, "Pyramid number not yet calculated.", "RAJYOG");
+      if (!m.length && skip.length) add("warn", "Golden Rajyog 4 not counted: " + skip.join("; ") + ", but it is a karmic or struggling compound", "Your notes: don't create a Golden Rajyog with a struggling compound or a karmic number compound.", "RAJYOG");
+      else if (m.length) add("good", "Golden Rajyog 4 (Vishnu Lakshmi Yog): " + m.join("; "), "Birth Number compound " + bn + ", Destiny Number compound " + dn + ". Name compounds: " + list + ".", "RAJYOG");
+      else add("ok", "Golden Rajyog 4 not formed: Birth Number compound " + bn + " and Destiny Number compound " + dn + " match none of " + list, "", "RAJYOG");
     }
     return rows;
   }

@@ -1192,6 +1192,8 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - Rajyog 3 – Name Compound Number: when the compound number of the total Name Number is present in the name, it is considered a Rajyog. When it is present in reverse order in the name, it is considered a Super Rajyog. My notes: "present in the name" = letters side by side (spaces left out) whose Chaldean numbers spell the compound. Repeats (or both ways) give no more power. For 55 etc. (same both ways) take it to be a Super Rajyog with certain caveats. Examples: Deivyanshuu M Singh = 64, and U-M spell 64 (Rajyog). Puja S Raj = 23, and S-R spell 32, the reverse (Super Rajyog).
 - Rajyog 4 – Golden Rajyog (Vishnu Lakshmi Yog): calculate these compound numbers: 1. Birth Number (BN) compound; 2. Destiny Number (DN) compound; 3. Soul Number / Impression Number – total of all vowels in the name; 4. Expression Number – total of all consonants in the name; 5. First Name compound; 6. Full Name compound; 7. Pyramid Number; 8. Habit Number. If the Birth Number or Destiny Number is the same as any of the above name compounds, it creates a Golden Rajyog.
 - My note (18 Dec): Habit Number = the number of letters in the name.
+- My note (18 Dec): Pyramid Number: write the numbers of the name's letters in a row; add each pair side by side and reduce to one digit (8 + 6 = 14 → 5), row after row, until two numbers are left; their sum is the Pyramid compound (Deivyanshuu M Singh: last row 9 8 → 17 → 8).
+- My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
 - (More Rajyog forms to come in later classes.)
 
 ## RAJ YOGA IN DATE OF BIRTH [523-529]

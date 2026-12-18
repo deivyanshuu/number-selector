@@ -606,6 +606,7 @@ details.kbd .kb { font-size: 13.5px; }
     <button class="mtab" role="tab" data-grp="person" data-tab="sounds" aria-selected="true">Sounds</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="combos" aria-selected="false">Combinations</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="place" aria-selected="false">Placement</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="rajyog" aria-selected="false">Raj Yoga</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="compound" aria-selected="false">Compound</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="dasha" aria-selected="false">Dasha</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="kundali" aria-selected="false">Ank Kundali</button>
@@ -951,6 +952,15 @@ details.kbd .kb { font-size: 13.5px; }
   </section>
 
   <!-- PLACEMENT -->
+  <section class="pane" id="pane-rajyog" role="tabpanel" hidden>
+    <div class="panel">
+      <h2>Raj Yogas in this name</h2>
+      <div class="score"><span class="big" id="ryScore">—</span><span class="of" id="ryOf"></span></div>
+      <div id="ryOut"></div>
+      <p class="note">From the Rajyog class (Advanced Name Numerology). Rajyog relates to material success only: name, fame, recognition, wealth, power. BN Birth Number · DN Destiny Number · IN Impression/Soul (vowels) · EN Expression (consonants) · FN First name · NN Name Number (full name) · PN Pyramid · HN Habit (letters).</p>
+    </div>
+  </section>
+
   <section class="pane" id="pane-place" role="tabpanel" hidden>
     <div class="panel">
       <h2>Letter placement in this name</h2>
@@ -2363,6 +2373,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (18 Dec): don't create a Golden Rajyog with a struggling compound or a karmic number compound.
 - My note (18 Dec): if the number is already overpowered in the chart, it is still a Golden Rajyog, but not recommended (the app reads overpowered numbers from the grid, or from the "Overpowered numbers" field in the person card when filled). No struggling compound, and no struggling Raj Yoga of any kind (Rajyog 3 on a karmic or struggling full-name compound does not count either).
 - Rajyog 5 – Silver Rajyog (Ashta Lakshmi Yog): when any two compound numbers of the name are the same, it is considered a Silver Rajyog. Only compounds derived from the name are considered; Birth Number (BN) & Destiny Number (DN) compounds are excluded. (App: soul, expression, first name, full name, habit and pyramid; a one-word name's first and full compound are the same number and are not counted as a pair; no Raj Yoga on a karmic or struggling compound.)
+- Rajyog 6 – Bronze Rajyog: created when the Good Compound Theory is followed across all the compounds of the name: 1. Soul / Impression Number (IN), 2. Expression Number (EN), 3. First Name Number (FN), 4. Full Name Number (NN), 5. Pyramid Number (PN), 6. Habit Number (HN). (App: every two-digit compound must be good, not karmic or semi-karmic and not one marked avoid or caution; a single digit passes.)
 - Solved example from class (18 Dec): A R RAHMAN, born 6/1/1967. Vowels marked 1 above each A (A, A, A); consonants underlined (R, R, H, M, N). BN = 6, DN = 30, IN = 3, EN = 18, FN = 3 (AR), NN = 21, PN = 12, HN = 8. IN = 3 and FN = 3 are circled and linked: the same number, so a Silver Rajyog (Ashta Lakshmi Yog). A single-digit match counts.
 - (More Rajyog forms to come in later classes.)
 
@@ -5729,6 +5740,17 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (okP.length) add("good", "Silver Rajyog 5 (Ashta Lakshmi Yog): " + txt(okP), "Two compound numbers of the name are the same (BN and DN not counted). Name compounds: " + list5 + ".", "RAJYOG");
       else if (weakP.length) add("warn", "Silver Rajyog 5 not counted: " + txt(weakP) + " is a karmic or struggling compound", "Your notes: no struggling Raj Yoga.", "RAJYOG");
       else add("ok", "Silver Rajyog 5 not formed: no two name compounds are the same", "Name compounds: " + list5 + ".", "RAJYOG");
+      // Rajyog 6, Bronze Rajyog: the Good Compound Theory followed across all the name's compounds (IN, EN, FN, NN,
+      // PN, HN). Every two-digit compound must be good: not karmic or semi-karmic, not one the notes mark avoid or caution.
+      // A single digit has no compound to judge and passes.
+      {
+        const six = [["IN", vowS], ["EN", conS], ["FN", P.firstC], ["NN", P.fullCh], ["PN", namePyramid(LL).c], ["HN", LL.length]];
+        const verdict6 = (n) => n < 10 ? "single" : KARMIC_N[n] ? "karmic" : SEMI_N[n] ? "semi-karmic" : ((cpInfo(n) || {}).v || "ok");
+        const bad6 = six.filter(([, n]) => /^(karmic|semi-karmic|bad|warn)$/.test(verdict6(n)));
+        const show = six.map(([lab, n]) => lab + " " + n + (n >= 10 ? " (" + ((cpInfo(n) || {}).name || verdict6(n)) + ")" : "")).join(", ");
+        if (!bad6.length) add("good", "Bronze Rajyog 6: every name compound follows the Good Compound Theory", show + ".", "RAJYOG");
+        else add("ok", "Bronze Rajyog 6 not formed: " + bad6.map(([lab, n]) => lab + " " + n + " is " + ({ karmic: "karmic", "semi-karmic": "semi-karmic", bad: "a compound to avoid", warn: "a caution compound" }[verdict6(n)])).join("; "), "Bronze Rajyog needs the Good Compound Theory across IN, EN, FN, NN, PN and HN. " + show + ".", "RAJYOG");
+      }
     }
     return rows;
   }
@@ -5783,6 +5805,21 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const f9 = x.pos === 8 ? (x.checks.find((c) => c.w === "F") || {}).v : null;
       return { s: x.s, pos: x.pos, f9, t: ORD[x.pos] + " letter " + x.L + " (" + x.n + ")" + (x.from ? " [letter " + x.from + " again]" : "") + " · " + x.area + ": " + parts.join("; "), d: x.extra || "", q: "PLACEMENT THEORY" };
     });
+  }
+  function renderRajyog() {
+    const out = $("ryOut"); if (!out) return; out.textContent = "";
+    const rows = rajyogRows(), sc = $("ryScore"), of = $("ryOf");
+    if (!rows.length) { sc.textContent = "—"; of.textContent = ""; out.appendChild(el("p", "note", "Type a name to see its Raj Yogas.")); return; }
+    const formed = rows.filter((r) => r.s === "good").length;
+    sc.textContent = formed + " of 6"; of.textContent = "Raj Yogas formed" + (P.dob ? "" : " · add a date of birth for Golden Rajyog 4");
+    const tw = el("div", "scroll"), t = el("table", "tbl"), hr = el("tr");
+    ["", "Raj Yoga", "Detail"].forEach((x) => hr.appendChild(el("th", "", x))); t.appendChild(hr);
+    rows.forEach((r) => {
+      const tr = el("tr");
+      tr.append(el("td", "", r.s === "good" ? "✓" : r.s === "bad" ? "✕" : r.s === "warn" ? "!" : "·"), el("td", "", r.t), el("td", "note", r.d || ""));
+      t.appendChild(tr);
+    });
+    tw.appendChild(t); out.appendChild(tw);
   }
   function renderPlacement() {
     const out = $("plOut"); if (!out) return; out.textContent = "";
@@ -5902,6 +5939,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         pc.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTab("place"); } });
         k.appendChild(pc);
       }
+      { const rr = rajyogRows(); if (rr.length) {
+        const nf = rr.filter((x) => x.s === "good").length, r1 = rr.find((x) => /^Rajyog 1/.test(x.t));
+        const rc = kc(r1 && r1.s === "bad" ? "bad" : nf ? "good" : "", "Raj Yogas", nf + " of 6", r1 && r1.s === "bad" ? "Rajyog 1 missing · open" : "open Raj Yoga");
+        rc.style.cursor = "pointer"; rc.tabIndex = 0; rc.setAttribute("role", "button");
+        rc.addEventListener("click", () => showTab("rajyog"));
+        rc.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTab("rajyog"); } });
+        k.appendChild(rc);
+      } }
     }
     if (P.words.length || P.k || P.phoneC) {
       const c = kc(ckTotals.bad ? "bad" : ckTotals.warn ? "warn" : "good", "Notes flags", ckTotals.bad + " ✕ · " + ckTotals.warn + " !", "open Notes checks");
@@ -5991,7 +6036,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   function renderPerson() {
     computePerson();
     ckTotals = renderChecks();
-    renderAgeBox(); renderKeys(); renderSounds(); renderCombosTab(); renderCompound(); renderDasha(); renderKundali(); renderKFront(); renderFirst(); renderFirstAlpha(); renderPlacement();
+    renderAgeBox(); renderKeys(); renderSounds(); renderCombosTab(); renderCompound(); renderDasha(); renderKundali(); renderKFront(); renderFirst(); renderFirstAlpha(); renderPlacement(); renderRajyog();
     if (savedReady) renderSaved();
   }
   function renderRatings() { Object.keys(cells).forEach(paintCell); renderLong(); renderCombosList(); renderTally(); renderSel(); renderPerson(); }

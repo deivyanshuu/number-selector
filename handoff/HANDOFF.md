@@ -100,6 +100,11 @@ course notes where they conflict.
   higher; every compound of 2 is a "!" (generally avoided, though it can be good; 20 stays ✕); 16, 18 and 19 are a "!",
   not a ✕, when they are on a master (the same number, or a single-digit master of that digit, e.g. 16 on master 7).
   Use `nameCp` for names and `cpInfo` only for birth day, Bhagyank and phone.
+- **There is no deal-breaker in names (owner, 2026-12-19):** every issue only costs points, by how serious it is. No cap, no
+  "not recommended", no ranking of flagged names below all others. 4-6 is "a minor concern", 6-8 "a little bit bad". When
+  fewer than 10 finder names pass every check, the best of the others fill the list. This replaces "deal-breaker" below.
+- **How a name's combination is judged (`nameComboRows`):** the owner's own rating first (-1 = !, -2 = ✕); then a course score
+  of -0.5, or -1 on a pair the table calls positive (5-8, 4-7), is a !; other -1 scores and the table's negatives are a ✕.
 - **Letter-number combinations** (added 2026-12-07): in the full name, numbers that occur the same number of times
   form a combination (1-5, 2-4-5 …). They are judged with the Combination Theory table: strongly negative (1-4,
   1-8, 4-5, 4-8, 4-9, the 2-8-4 Kaal Sarp line) = ✕, and since 2026-12-17 EVERY negative combination is a ✕ too (owner: "any negative combination is a cross"), as is a pairing combination with a negative course score; positive (1-5 Raj Yog, 3-7, 5-6 …) adds to the
@@ -141,9 +146,9 @@ course notes where they conflict.
 - **Score out of 100 (rebuilt 2026-12-19, `ruleScore`):** compounds 25 (first and full name 12.5 each: 8 for the master number, 4.5 for the compound
   itself; no master entered = 5.6 of the 8) · key letters 20 (Rajyog 1 = 1st
   letter with the Name Number 8, 2nd letter with the 1st and NN 7, 9th with the 1st 5) · no negative combination 15 · dasha
-  15 · Raj Yogas 15 (R2 3/2, R3, R4, R5, R7 3 each; from the "Raj Yogas in the name" group) · other 10. Deal-breakers
-  (off-master or avoid compound, Rajyog 1 missing, enemy at 1st/2nd/9th, 1st letter vs Moolank, negative combination) keep the
-  score under 50 (60% of the points, at most 49, so a better name still scores higher) and `rs.clean` is false; rankings put clean names first. Name correction: dasha no longer added twice; "Balance for"
+  15 · Raj Yogas 15 (R2 3/2, R3, R4, R5, R7 3 each; from the "Raj Yogas in the name" group) · other 10. There are no
+  deal-breakers: a negative combination costs 7 and a minor one 3, the 1st letter against the Moolank costs 5, `rs.fails`
+  only lists the bigger issues, and names are ranked by score. Name correction: dasha no longer added twice; "Balance for"
   intentions (`CX_INTENT`); "Best names overall" merges respellings with similar names (`cxBestAll`); similar names also
   try middle names/letters. The finder keeps the raw scale internally (raw = (score − 45) / 1.3).
 - **Checks** come from `candidateChecks(name, base, dob, noCombos)` (~line 4723), in groups: First alphabet,

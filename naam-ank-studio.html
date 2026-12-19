@@ -638,6 +638,7 @@ details.kbd .kb { font-size: 13.5px; }
   </nav>
   <nav class="mtabs" role="tablist" aria-label="Worksheets">
     <button class="mtab" role="tab" data-grp="find" data-tab="finder" aria-selected="false">Name finder</button>
+    <button class="mtab" role="tab" data-grp="find" data-tab="company" aria-selected="false">Company name</button>
     <button class="mtab" role="tab" data-grp="fix" data-tab="correct" aria-selected="false">Name correction</button>
     <button class="mtab" role="tab" data-grp="fix" data-tab="review" aria-selected="false">Review &amp; compare</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="life" aria-selected="true">Life reading</button>
@@ -1050,6 +1051,7 @@ details.kbd .kb { font-size: 13.5px; }
       <h2>Letter placement in this name</h2>
       <div class="score"><span class="big" id="plScore">—</span><span class="of" id="plOf"></span></div>
       <div id="plOut"></div>
+      <div id="plGraph"></div>
       <p class="note">From class 33 (Placement Theory, 13 Dec 2026). Each of the first 12 letters of the full name, counted with the spaces left out, stands for one area of life and has to suit a number: the Birth Number (Moolank), the Name Number (full name, Chaldean, reduced), the Zodiac number or the first letter. Read with the Name Numerology compatibility chart, both ways. "Must" from the slide: an enemy is ✕. "Should": an enemy is !. Neutral or the same number is acceptable.</p>
     </div>
   </section>
@@ -1076,6 +1078,12 @@ details.kbd .kb { font-size: 13.5px; }
         <h2>Name dasha</h2>
         <p class="note">Runs on the full name, letter by letter across every word.</p>
         <div class="dsnow" id="dsNow"></div>
+        <div class="filter" role="group" aria-label="Dasha to read" style="margin:12px 0">
+          <button class="fbtn" id="dsPrev" type="button">← Previous dasha</button>
+          <button class="fbtn" id="dsCur" type="button">Now</button>
+          <button class="fbtn" id="dsNext" type="button">Next dasha →</button>
+        </div>
+        <div id="dsNotes" style="display:grid;gap:10px;margin-bottom:16px" aria-live="polite"></div>
         <div class="scroll"><table class="tbl dtable" id="dsTable"></table></div>
       </div>
       <div class="panel">
@@ -1085,8 +1093,20 @@ details.kbd .kb { font-size: 13.5px; }
           <span><b>6</b>F O X</span><span><b>7</b>G P Y</span><span><b>8</b>H Q Z</span><span><b>9</b>I R</span>
         </div>
         <p class="note">Each letter runs for its number of years, in order. Repeated letters next to each other run as one period. After the last letter the cycle starts again. Age comes from the date of birth.</p>
-        <div id="dsNotes" style="display:grid;gap:10px"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- COMPANY NAME -->
+  <section class="pane" id="pane-company" role="tabpanel" hidden>
+    <div class="panel">
+      <h2>Company name</h2>
+      <p class="note">From the Corporate Numerology class (19 Dec 2026). A company name does not follow the rules for a person's name, so there is no score out of 100 here. A company name can succeed on any number.</p>
+      <div class="frow">
+        <div class="field wide"><label for="coName">Company or brand name</label><input type="text" id="coName" placeholder="e.g. Tata Motors Pvt. Ltd." autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="coOwner">Owner's name</label><input type="text" id="coOwner" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div id="coOut" style="display:grid;gap:14px;margin-top:16px"></div>
     </div>
   </section>
 
@@ -4201,6 +4221,49 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 - Significance: Subconscious mind; Journey in occult sciences; Health issues; Sleeping habits.
 - Compatibility: SHOULD be friendly with the Name Number.
 
+## CORPORATE NUMEROLOGY (class of 19 Dec 2026, presented by Puja S Raj)
+
+### Topics
+- 1. Profession Selection; 2. Event & Timing analysis; 3. Corporate Brand Name; 4. Bank A/c No. Analysis; 5. Business No. Designing.
+- Also used: Compound Theory; Alphabet Detailing (A, R, G, V).
+
+### Company name rules
+- Business names: a good sound is needed, especially at the END of the name.
+- The nature of the business should be aligned with the company name number.
+- Company name number 1 to 9: a company name on any number can be successful. 7 = sudden ups, then sudden downs.
+- The first and the last alphabet should be friendly to each other.
+- The first alphabet should be read with the first alphabet of the owner's name.
+- Last placement: 5, 1, 3, 6.
+- My note: a good sound at the end of the name is preferred.
+- My note: we do not consider Pvt. Ltd. in the name.
+- My note: corporate names do not work on the same concepts as personal names. If you use the same concepts it would be a big failure.
+
+### Open questions from the class
+- My question: how should an influencer name or brand be treated? Mr. Beast and Jimmy Donaldson: Mr. Beast is a company name, a YouTube channel and also a person's name.
+- My question: how do we determine which name is active for the native, if the company is very much dependent on the owner?
+- My question: can a person change their personal name along with the company name?
+- My question: what to do when your name becomes a brand?
+
+## IMPORTANT POINTERS FOR NAME RECTIFICATION (19 Dec 2026)
+
+### Pointers 1 to 7
+- 1. First Alphabet Theory: the first letter of the name should be compatible with the Mulank of the date of birth.
+- 2. Master Numbers: check the Master Numbers for the date of birth.
+- 3. Compound Theory: ensure a good compound number for both the first name and the full name.
+- 4. Multiple Alphabet Theory should be followed.
+- 5. Sound Theory: calculate the ratio of positive and negative sounds in the name.
+- 6. Name Number Compatibility: the Name Number should be compatible with the Destiny Number.
+- 7. Placement Theory: the first two alphabets should be friendly with each other, and each should be friendly with the Name Number.
+
+### Pointers 8 to 13
+- 8. Running Alphabet Vibration: check it.
+- 9. Rajyog: create Rajyog in the name.
+- 10. Pyramid Theory: the first alphabet, the seventh alphabet (Foundation Alphabet) and the last alphabet of the name should be friendly to the Name's Mulank and Bhagyank. They should also be compatible with the first alphabet of the name and with the compound number of the full name.
+- 11. Male and Female Number Analysis: check the male and female numbers in the Mulank and Bhagyank of the date of birth and of the name. Male and female energies should be balanced across these four numbers.
+- 12. Graph Theory: the graph of the name should have plenty of mountains.
+- My note: downward movement of the name should not happen. Staying horizontal is fine, but ideally it should rise. A to J is horizontal; G to H is rising.
+- 13. Habit Number Compatibility: check the Habit Number of the name against the person's profession. If they match, it creates a habit of winning professional challenges and makes the person passionate about winning in their profession.
+
 === END OF NOTES (images 1–657 all transcribed) ===
 <!--KB-END-->
 </script>
@@ -5013,7 +5076,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (last && last.l === l) { last.yrs += y; last.end += y; last.parts++; }
       else out.push({ l, yrs: y, start: t, end: t + y, parts: 1, cycle: Math.floor(i / letters.length) + 1 });
       t += y; i++;
-      if (i >= letters.length && t > age) {
+      if (i >= letters.length && t > age + 5) { // the score reads the next five years
         const nowIdx = out.findIndex((p) => age >= p.start && age < p.end);
         if (nowIdx !== -1 && out.length > nowIdx + 1 && letters[i % letters.length] !== out[out.length - 1].l) break;
       }
@@ -5043,14 +5106,79 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     });
     const cap = el("caption", "note", "Letters: " + res.letters.join(" ") + " · full cycle " + res.cycle + " years.");
     cap.style.textAlign = "left"; cap.style.captionSide = "bottom"; cap.style.paddingTop = "8px"; tb.appendChild(cap);
-    const dn = $("dsNotes"); dn.textContent = "";
-    [[cur, "Now: "], [next, "Next: "]].forEach(([p, lab]) => {
-      if (!p) return;
-      const rv = RUN[p.l];
-      if (rv) { const a = el("div", "alert " + (rv[0] === "good" ? "good" : rv[0] === "bad" ? "bad" : "warn")); a.append(el("b", "", lab + p.l + " dasha. "), rv[1]); dn.appendChild(a); }
-      const d = kbDetails("Running alphabet notes: " + p.l, kbRunning(p.l), lab === "Now: "); if (d) dn.appendChild(d);
-    });
+    // one dasha is read at a time; Previous and Next step through the periods from birth onwards
+    const key = nameIn.value + "|" + age; if (key !== dsKey) { dsKey = key; dsStep = 0; }
+    const i0 = res.periods.indexOf(cur);
+    const paint = () => {
+      const at = i0 + dsStep, p = res.periods[at], dn = $("dsNotes"); dn.textContent = "";
+      $("dsPrev").disabled = at <= 0; $("dsNext").disabled = at >= res.periods.length - 1;
+      $("dsCur").setAttribute("aria-pressed", String(!dsStep));
+      [...tb.querySelectorAll("tr")].slice(1).forEach((tr, k) => { tr.style.outline = k === at ? "2px solid var(--accent)" : ""; tr.style.outlineOffset = "-2px"; });
+      const lab = dsStep === 0 ? "Now: " : dsStep === -1 ? "Previous: " : dsStep === 1 ? "Next: " : dsStep < 0 ? "Earlier: " : "Later: ";
+      const rv = RUN[p.l], a = el("div", "alert " + (rv && rv[0] !== "ok" ? rv[0] : ""));
+      a.append(el("b", "", lab + p.l + " dasha, age " + fmtAge(p.start) + " to " + fmtAge(p.end) + ". "), rv ? rv[1] : "Not described in the notes."); dn.appendChild(a);
+      const d = kbDetails("Running alphabet notes: " + p.l, kbRunning(p.l), true); if (d) dn.appendChild(d);
+    };
+    $("dsPrev").onclick = () => { if (i0 + dsStep > 0) { dsStep--; paint(); } };
+    $("dsNext").onclick = () => { if (i0 + dsStep < res.periods.length - 1) { dsStep++; paint(); } };
+    $("dsCur").onclick = () => { dsStep = 0; paint(); };
+    paint();
   }
+  let dsStep = 0, dsKey = "";
+
+  // ======================= graph of a name (Graph Theory) =======================
+  // Letter values in order (Chaldean): a fall should not happen, level is fine, a rise is best (owner's notes, 19 Dec 2026:
+  // "a to j is horizontal, g to h is going to be rising"). Shown only: it is not in the score.
+  function nameGraph(name) {
+    const L = name.toUpperCase().replace(/[^A-Z]/g, "").split(""); if (L.length < 2) return null;
+    const v = L.map((l) => CHALDEAN[l]), up = [], flat = [], down = [];
+    for (let i = 1; i < v.length; i++) (v[i] > v[i - 1] ? up : v[i] < v[i - 1] ? down : flat).push(L[i - 1] + "→" + L[i]);
+    // a mountain: the line rises to a top (which may be level for a while) and then falls
+    let peaks = 0, dir = 0; for (let i = 1; i < v.length; i++) { const d = Math.sign(v[i] - v[i - 1]); if (d < 0 && dir > 0) peaks++; if (d) dir = d; }
+    const box = el("div"), NS = "http://www.w3.org/2000/svg", st = 34, W = st * L.length + 10, H = 176, X = (i) => 22 + i * st, Y = (n) => 138 - (n - 1) * 16;
+    const sv = (t, o, txt) => { const e = document.createElementNS(NS, t); Object.entries(o).forEach(([k, x]) => e.setAttribute(k, x)); if (txt != null) e.textContent = txt; return e; };
+    const g = sv("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": "Graph of " + name + ": " + v.join(", ") });
+    for (let i = 1; i < v.length; i++) g.appendChild(sv("line", { x1: X(i - 1), y1: Y(v[i - 1]), x2: X(i), y2: Y(v[i]), "stroke-width": 2.5, stroke: v[i] > v[i - 1] ? "var(--vp2)" : v[i] < v[i - 1] ? "var(--vn2)" : "var(--muted)" }));
+    v.forEach((n, i) => { g.append(sv("circle", { cx: X(i), cy: Y(n), r: 3.5, fill: "var(--fg)" }), sv("text", { x: X(i), y: Y(n) - 8, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)" }, n), sv("text", { x: X(i), y: 166, "text-anchor": "middle", "font-size": 14, fill: "var(--fg)" }, L[i])); });
+    const sc = el("div", "scroll"); sc.appendChild(g);
+    box.append(sc, el("p", "note", up.length + " rising · " + flat.length + " level · " + down.length + " falling" + (down.length ? " (" + down.join(", ") + ")" : "") + " · " + peaks + " mountain" + (peaks === 1 ? "" : "s") + ". Chaldean letter values. Rising is best, level is fine, falling is to be avoided. Not counted in the score."));
+    return { box, up, flat, down, peaks };
+  }
+  function renderPlGraph() { const b = $("plGraph"), g = nameGraph(nameIn.value); b.textContent = ""; if (g) b.append(el("h3", "", "Graph of the name"), g.box); }
+
+  // ======================= company name (Corporate Numerology, 19 Dec 2026) =======================
+  const CO_TAIL = /([\s,.]+(pvt|private|ltd|limited|llp|llc|inc)\.?)+[\s,.]*$/i;
+  function renderCompany() {
+    const out = $("coOut"), raw = $("coName").value, nm = (" " + raw).replace(CO_TAIL, " ").replace(/\s+/g, " ").replace(/[\s,.]+$/, "").trim();
+    const own = $("coOwner").value.trim() || nameIn.value.trim(); $("coOwner").placeholder = nameIn.value.trim() || "e.g. Ratan Tata";
+    out.textContent = "";
+    const L = nm.toUpperCase().replace(/[^A-Z]/g, "");
+    if (L.length < 2) { out.appendChild(el("p", "note", "Type a company name with at least two letters. Pvt. Ltd. is left out of every count.")); return; }
+    const n = sumChald(nm), r = reduce1(n), a = L[0], z = L[L.length - 1], va = CHALDEAN[a], vz = CHALDEAN[z];
+    const row = (s, b, t) => { const d = el("div", "alert " + s); d.append(el("b", "", b + " "), t); out.appendChild(d); };
+    const rel = (p, q) => p === q ? ["good", "the same number"] : { friend: ["good", "friends"], ok: ["warn", "neutral, not friends"], enemy: ["bad", "enemies"], unknown: ["warn", "not in the chart"] }[pairVerdict(p, q).v];
+    if (nm !== raw.trim().replace(/\s+/g, " ")) out.appendChild(el("p", "note", "Read as “" + nm + "”: Pvt. Ltd. and similar endings are not part of the name."));
+    const inf = n > 9 ? cpInfo(n) : null;
+    row(r === 7 ? "warn" : "", "Company name number " + (n > 9 ? n + " → " : "") + r + (inf && inf.name ? " · " + inf.name : "") + ".", r === 7 ? "Any number can succeed, but 7 brings sudden ups and then sudden downs." : "Any number can succeed for a company. Match it to the nature of the business.");
+    const x = rel(va, vz); row(x[0], "First and last letter: " + a + " (" + va + ") and " + z + " (" + vz + ").", "They are " + x[1] + ". They should be friendly.");
+    const o = own.toUpperCase().replace(/[^A-Z]/g, "")[0];
+    if (o) { const y = rel(va, CHALDEAN[o]); row(y[0], "First letter and the owner's: " + a + " (" + va + ") and " + o + " (" + CHALDEAN[o] + ").", "They are " + y[1] + ". Owner: " + own + "."); }
+    else row("", "First letter and the owner's:", "add the owner's name to check this.");
+    const lp = [5, 1, 3, 6].includes(vz); row(lp ? "good" : "warn", "Last placement: " + z + " is " + vz + ".", lp ? "One of the preferred numbers 5, 1, 3 and 6." : "The preferred numbers are 5, 1, 3 and 6.");
+    const pr = L.slice(-2), q = ratings[pr];
+    row(q > 0 ? "good" : q < 0 ? "bad" : "", "Sound at the end: " + pr + ".", (q === undefined ? "You have not rated this pair." : "Your rating is " + (q > 0 ? "+" : "") + q + ".") + " A good sound at the end is preferred.");
+    const g = nameGraph(nm); out.append(el("h3", "", "Graph of the name"), g.box);
+    // nature of business: what the notes say for the first letter and for the compound
+    out.appendChild(el("h3", "", "Nature of business"));
+    const lines = (sec, re) => sec ? sec.lines.filter((t) => re.test(t)).map((t) => t.replace(/^\s*-\s*/, "").replace(/\*\*/g, "")) : [];
+    const ul = el("ul"), ck = n > 9 ? kbCompound(n) : null, exact = ck && /^C\d/.test(ck.title) ? ck : null;
+    lines(kbLetter(a), /^\s*-\s*Company:/).forEach((t) => ul.appendChild(el("li", "", "Letter " + a + ": " + t.replace(/^Company:\s*/, ""))));
+    lines(exact, /compan|business/i).forEach((t) => ul.appendChild(el("li", "", "Compound " + n + ": " + t)));
+    if (!ul.children.length) ul.appendChild(el("li", "", "The notes do not list businesses for this letter or compound."));
+    out.appendChild(ul);
+    const d1 = kbDetails("Notes on the letter " + a, kbLetter(a)), d2 = kbDetails("Notes on compound " + n, exact); if (d1) out.appendChild(d1); if (d2) out.appendChild(d2);
+  }
+  ["coName", "coOwner"].forEach((id) => { $(id).value = lsGet("lpv-" + id) || ""; $(id).addEventListener("input", () => { lsSet("lpv-" + id, $(id).value); renderCompany(); }); });
 
   // ======================= Ank Kundali up front (person card) and the small one that follows you =======================
   function kGridEl(k, cls) {
@@ -6209,6 +6337,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     "The names, dates and phone numbers you type are not sent anywhere: they stay in this browser and, on claude.ai, in your own account.": "आप जो नाम, तारीख़ें और फ़ोन नंबर लिखते हैं, वे कहीं नहीं भेजे जाते: वे इसी ब्राउज़र में रहते हैं, और claude.ai पर आपके अपने खाते में।",
     "Name": "नाम", "Date of birth (DD-MM-YYYY)": "जन्म तिथि (DD-MM-YYYY)", "Phone number": "फ़ोन नंबर", "Age today": "आज की उम्र", "Master numbers": "मास्टर अंक",
     "Save person": "व्यक्ति सहेजें", "Report": "रिपोर्ट", "Person": "व्यक्ति", "Find a name": "नाम खोजें", "Fix a name": "नाम सुधारें", "Notes": "नोट्स",
+    "Company name": "कंपनी का नाम", "Company or brand name": "कंपनी या ब्रांड का नाम", "Owner's name": "मालिक का नाम", "← Previous dasha": "← पिछली दशा", "Next dasha →": "अगली दशा →", "Now": "अभी", "Graph of the name": "नाम का ग्राफ़", "Nature of business": "व्यवसाय का स्वरूप",
     "Name finder": "नाम खोजक", "Name correction": "नाम सुधार", "Review & compare": "समीक्षा और तुलना", "Sounds": "ध्वनियाँ", "Combinations": "संयोजन", "Placement": "स्थान",
     "Compound": "कम्पाउंड", "Dasha": "दशा", "Ank Kundali": "अंक कुंडली", "First letters": "पहले अक्षर", "Notes checks": "नोट्स की जाँच", "Notes library": "नोट्स संग्रह",
     "Saved": "सहेजे गए", "Ratings & notes": "रेटिंग और नोट्स",
@@ -6549,7 +6678,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     computePerson();
     ckTotals = renderChecks();
     if ($("pane-life") && !$("pane-life").hidden) renderLife();
-    renderAgeBox(); renderKeys(); renderSounds(); renderCombosTab(); renderCompound(); renderDasha(); renderKundali(); renderKFront(); renderFirst(); renderFirstAlpha(); renderPlacement(); renderRajyog();
+    renderAgeBox(); renderKeys(); renderSounds(); renderCombosTab(); renderCompound(); renderDasha(); renderKundali(); renderKFront(); renderFirst(); renderFirstAlpha(); renderPlacement(); renderPlGraph(); renderRajyog(); renderCompany();
     if (savedReady) renderSaved();
   }
   function renderRatings() { Object.keys(cells).forEach(paintCell); renderLong(); renderCombosList(); renderTally(); renderSel(); renderPerson(); }
@@ -10045,7 +10174,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         if (corr.length >= 10 || seenC.has(v.full)) return; seenC.add(v.full);
         const it = rvItem(v, "c"); if (why) it.note = why + (it.note ? " · " + it.note : ""); corr.push(it);
       }));
-      return { fin, fInfo: fr.info, orig, corr, sp: (cr.sp || []).map((v) => rvItem(v, "c")), dg: A.digit.map((v) => rvItem(v, "d")), cl: A.close.map((v) => rvItem(v, "n")), gd: A.good.map((v) => rvItem(v, "g")), sim: (cr.sim || []).map((v) => rvItem(v, "s")), err: cr.err || "", v: 7 };
+      return { fin, fInfo: fr.info, orig, corr, sp: (cr.sp || []).map((v) => rvItem(v, "c")), dg: A.digit.map((v) => rvItem(v, "d")), cl: A.close.map((v) => rvItem(v, "n")), gd: A.good.map((v) => rvItem(v, "g")), sim: (cr.sim || []).map((v) => rvItem(v, "s")), err: cr.err || "", v: 8 };
     } finally { rvRestore(snap); }
   }
   function rvSave(i) {
@@ -10063,7 +10192,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       await loadFinder();
       const c = rvCase(i);
       out.appendChild(el("p", "note", "Working out case " + i + " (a few seconds)…"));
-      let sg = rvCache.get(i) || (RV[i] && RV[i].sugg && RV[i].sugg.v === 7 ? RV[i].sugg : null);
+      let sg = rvCache.get(i) || (RV[i] && RV[i].sugg && RV[i].sugg.v === 8 ? RV[i].sugg : null);
       if (!sg) { sg = await rvCompute(c); rvCache.set(i, sg); }
       out.textContent = "";
       const rec = RV[i] = Object.assign({ votes: {}, verdict: "", comment: "" }, RV[i] || {}, { case: c, sugg: sg });

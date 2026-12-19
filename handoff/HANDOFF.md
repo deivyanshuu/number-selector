@@ -340,3 +340,7 @@ divine-name source texts), the old unused data files, the saved people list (pri
 - Hindi: `applyLang` walks every text node, exact phrases from `HI`, phrase patterns `HI_PAT`, and numerology terms
   `HI_TERMS` inside any sentence; a MutationObserver keeps redrawn content in Hindi. Long notes stay English with the
   terms in Hindi; the business-type list is still English.
+- 12-19 Corporate class: "Company name" tab (`renderCompany`, rules in notes-kb.md "CORPORATE NUMEROLOGY"; no score, personal
+  rules do not apply; Pvt. Ltd. left out). The brand option of the Name finder still uses the personal-name rules.
+  `nameGraph` (Graph Theory, Chaldean values) is in Placement and Company name, shown only, not scored. Dasha tab: Previous /
+  Now / Next buttons. `dashaPeriods` now always reaches 5 years past the age, which the score's "next 5 years" needs.

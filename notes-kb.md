@@ -2941,4 +2941,47 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 - Significance: Subconscious mind; Journey in occult sciences; Health issues; Sleeping habits.
 - Compatibility: SHOULD be friendly with the Name Number.
 
+## CORPORATE NUMEROLOGY (class of 19 Dec 2026, presented by Puja S Raj)
+
+### Topics
+- 1. Profession Selection; 2. Event & Timing analysis; 3. Corporate Brand Name; 4. Bank A/c No. Analysis; 5. Business No. Designing.
+- Also used: Compound Theory; Alphabet Detailing (A, R, G, V).
+
+### Company name rules
+- Business names: a good sound is needed, especially at the END of the name.
+- The nature of the business should be aligned with the company name number.
+- Company name number 1 to 9: a company name on any number can be successful. 7 = sudden ups, then sudden downs.
+- The first and the last alphabet should be friendly to each other.
+- The first alphabet should be read with the first alphabet of the owner's name.
+- Last placement: 5, 1, 3, 6.
+- My note: a good sound at the end of the name is preferred.
+- My note: we do not consider Pvt. Ltd. in the name.
+- My note: corporate names do not work on the same concepts as personal names. If you use the same concepts it would be a big failure.
+
+### Open questions from the class
+- My question: how should an influencer name or brand be treated? Mr. Beast and Jimmy Donaldson: Mr. Beast is a company name, a YouTube channel and also a person's name.
+- My question: how do we determine which name is active for the native, if the company is very much dependent on the owner?
+- My question: can a person change their personal name along with the company name?
+- My question: what to do when your name becomes a brand?
+
+## IMPORTANT POINTERS FOR NAME RECTIFICATION (19 Dec 2026)
+
+### Pointers 1 to 7
+- 1. First Alphabet Theory: the first letter of the name should be compatible with the Mulank of the date of birth.
+- 2. Master Numbers: check the Master Numbers for the date of birth.
+- 3. Compound Theory: ensure a good compound number for both the first name and the full name.
+- 4. Multiple Alphabet Theory should be followed.
+- 5. Sound Theory: calculate the ratio of positive and negative sounds in the name.
+- 6. Name Number Compatibility: the Name Number should be compatible with the Destiny Number.
+- 7. Placement Theory: the first two alphabets should be friendly with each other, and each should be friendly with the Name Number.
+
+### Pointers 8 to 13
+- 8. Running Alphabet Vibration: check it.
+- 9. Rajyog: create Rajyog in the name.
+- 10. Pyramid Theory: the first alphabet, the seventh alphabet (Foundation Alphabet) and the last alphabet of the name should be friendly to the Name's Mulank and Bhagyank. They should also be compatible with the first alphabet of the name and with the compound number of the full name.
+- 11. Male and Female Number Analysis: check the male and female numbers in the Mulank and Bhagyank of the date of birth and of the name. Male and female energies should be balanced across these four numbers.
+- 12. Graph Theory: the graph of the name should have plenty of mountains.
+- My note: downward movement of the name should not happen. Staying horizontal is fine, but ideally it should rise. A to J is horizontal; G to H is rising.
+- 13. Habit Number Compatibility: check the Habit Number of the name against the person's profession. If they match, it creates a habit of winning professional challenges and makes the person passionate about winning in their profession.
+
 === END OF NOTES (images 1–657 all transcribed) ===

@@ -430,6 +430,9 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - Can appear through: Mulank (birth number), Bhagyank (destiny number), Name compound. In name numerology: First-name compound and Full-name compound.
 - My note: Ask what would happen if I call myself Divyamshu Simh Sharma during Puja?
 - My note: ONLY the first-name compound and the full-name compound matter. Individual middle names / surnames are not read as separate compounds.
+- My note (19 Dec 2026): a name whose compound matches the master number scores higher.
+- My note (19 Dec 2026): compounds of 2 are generally avoided in a name, even though they can be good.
+- My note (19 Dec 2026): compounds such as 16, 18 and 19 can also work in a name if it is the master number: a caution, not a ✕.
 ### Important principle [125]
 - The same single digit can be formed through different compounds; each compound carries its own planetary expression. Single number ≠ single meaning. The compound number determines how the single-digit energy manifests.
 ### Compound numbers of Number 1 — effect of zero [126]
@@ -1283,6 +1286,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - SPECIAL BALANCING ALPHABETS: A and H — usable irrespective of DOB Mulank; alternative when original first alphabet cannot be changed.
 - Male & Female balancing: preferred one male + one female (DOB Mulank male → first alphabet female, and vice versa). Male+Male → excessive masculinity, aggression. Female+Female → excessive softness, passivity. Additional consideration, not a replacement for Mulank compatibility.
 - Which name: the name by which the person is actually CALLED (calling name primary); original DOB.
+- My note: When a name starts with M followed by A, M (4) and A (1) are enemies, so emotional satisfaction is unlikely in the person's life. Example: Madonna.
 
 ## RUNNING ALPHABET THEORY (Name Dasha) [556-629]
 - Period in years (Pythagorean): 1 A J S | 2 B K T | 3 C L U | 4 D M V | 5 E N W | 6 F O X | 7 G P Y | 8 H Q Z | 9 I R.

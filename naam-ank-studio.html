@@ -8740,10 +8740,17 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const m = commonRun(ko, kx), l = lcs(ko, kx), whole = l / Math.max(ko.length, kx.length);
       const sameOpen = open0.length >= 2 && kx.startsWith(open0), sameEnd = !!end0 && kx.endsWith(end0);
       // a short name may keep just its ending: Priya → Riya, Siya, Diya
-      const sameEnd2 = ko.length <= 5 && kx.length <= 6 && ko.length >= 3 && kx.endsWith(ko.slice(-2)) && isV(ko[ko.length - 1]);
-      const ok = (m.n >= 3 && whole >= 0.45) || (sameOpen && whole >= 0.4) || (sameEnd && whole >= 0.45) || (sameEnd2 && whole >= 0.5);
-      // a looser match, only to fill the list: two sounds in common and half the name
-      if (!ok) return m.n >= 2 && whole >= 0.5 ? { sim: whole - 0.25, part: ko.slice(m.at, m.at + m.n), loose: true } : null;
+      const sameEnd2 = ko.length <= 5 && kx.length <= 6 && ko.length >= 3 && kx.endsWith(ko.slice(-2)) && isV(ko[ko.length - 1]) && (kx.length <= ko.length || whole >= 0.6);
+      // the shared sounds must sit where the names are heard: the start of both, the end of both, or a part of four or
+      // more sounds that starts or ends one of them (Divyanshu → Anshul). Gariyas and Hadrian only share a middle piece
+      // of Priyanshu, Aakriti only the "ti" of Shruti (owner, Dec 19).
+      const run = ko.slice(m.at, m.at + m.n), px = kx.indexOf(run);
+      const aligned = m.n >= 3 && px >= 0 && ((m.at === 0 && px === 0) || (m.at + m.n === ko.length && px + m.n === kx.length)
+        || (m.n >= 4 && (m.at === 0 || m.at + m.n === ko.length) && (px === 0 || px + m.n === kx.length)));
+      // a real part of the sound must stay, side by side: Israwati and Sarbathi share only scattered letters with Shruti
+      // (s, r, t, i), so they are not similar names (owner, Dec 19). No looser matches to fill the list.
+      const ok = (aligned && whole >= 0.5) || (sameOpen && whole >= 0.45) || (sameEnd && whole >= 0.5) || (sameEnd2 && whole >= 0.5);
+      if (!ok) return null;
       const part = m.n >= 3 ? ko.slice(m.at, m.at + m.n) : sameOpen ? open0 : sameEnd ? end0 : sameEnd2 ? ko.slice(-2) : ko.slice(m.at, m.at + m.n);
       return { sim: whole + (sameOpen ? 0.08 : 0) + (sameEnd ? 0.05 : 0) + 0.04 * Math.max(0, m.n - 3), part };
     };
@@ -8764,6 +8771,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (!best) return;
       // the person's own community first (a Sikh boy is not offered Andrew); a name from another community only fills the list
       const own = cxOwn(o.comm, x), cm = own > 0 ? 0.12 : own < 0 ? -0.35 : 0;
+      if (own < 0) return;   // Caspian, Cristian for a Sharma: not offered (owner, Dec 19)
       cands.push({ x, sim: best.sim + cm, part: best.part, loose: !!best.loose, other: own < 0, sps: x.sp.filter((sp, i) => kept(x._k[i])).slice(0, 4) });
     });
     // one card per spelling group: a name for both genders counts once
@@ -9141,9 +9149,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const box = document.querySelector("#cxOut .cxbest"); if (!box) return;
     box.textContent = "";
     const all = top.map((v, i) => ({ v, label: String(i + 1), sub: v.low === orig.low ? "first name unchanged" : "said like " + orig.s, sim: false }))
-      .concat(sim.map((c) => ({ v: c.v, label: c.label, sub: (c.x && c.x.mean) || "", sim: true, tags: c.tags })))
+      .concat(sim.map((c) => ({ v: c.v, label: c.label, sub: (c.x && c.x.mean) || "", sim: true, tags: c.tags, ks: c.sim, inv: !c.x })))
       .filter((x) => x.v && x.v.full !== orig.full);
-    const seen = new Set(), list = all.sort((a, b) => cxRank(b.v) - cxRank(a.v)).filter((x) => !seen.has(x.v.full) && seen.add(x.v.full)).slice(0, 5);
+    // a similar name keeps less of the sound than a respelling: it needs a clearly better score to come first;
+    // an invented one (not in the name lists) comes after the real ones
+    const key = (x) => cxRank(x.v) - (x.sim ? 12 * Math.max(0, 1 - (x.ks || 0.5)) + (x.inv ? 6 : 0) : 0);
+    const seen = new Set(), ranked = all.sort((a, b) => key(b) - key(a)).filter((x) => !seen.has(x.v.full) && seen.add(x.v.full));
+    // your rule: real names before invented ones; an invented name only fills in when fewer than 3 real ones are found
+    const real = ranked.filter((x) => !x.inv), list = (real.length >= 3 ? real : real.concat(ranked.filter((x) => x.inv))).slice(0, 5);
     if (!list.length) return;
     cxHead(box, "Best names overall", "The respellings and the names that keep part of the sound, together, ranked by the score out of 100" + (k.intent ? " and the intention" : "") + ". A name with a deal-breaker never comes above one without.");
     list.forEach((x) => box.appendChild(cxCard(x.v, k, orig, { label: x.label, sim: x.sim, sub: x.sub, tags: x.tags })));

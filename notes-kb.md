@@ -2990,4 +2990,39 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 - My note: downward movement of the name should not happen. Staying horizontal is fine, but ideally it should rise. A to J is horizontal; G to H is rising.
 - 13. Habit Number Compatibility: check the Habit Number of the name against the person's profession. If they match, it creates a habit of winning professional challenges and makes the person passionate about winning in their profession.
 
+## WRITING AND USING THE BALANCED NAME (19 Dec 2026)
+
+### When to start
+- Start on a date whose destiny number is 1, or on a date with the person's own destiny number.
+- Destiny number 1 alone can also be given safely, without much worry.
+- My take (not Puja ji's): preferably match it with other muhurta too.
+
+### How to write the name
+- Write the date every day, and the day underneath it. This is to keep track.
+- Write neatly. It should not look cluttered.
+- 2 to 3 columns work, as long as they do not overlap.
+- The writing should have an upward trajectory of 10 to 20 degrees.
+- The underline should not touch any letter of the name.
+- Any colour except black (Puja ji).
+- Keep the copy with a lot of reverence and respect.
+
+### Using the name
+- Tell people about your own name very respectfully: "I have taken a numerological consultation and this is the balanced spelling of my name."
+- Make an email address with the new name and use it wherever possible.
+- Use the name in all places where there is no legal obligation.
+- This is a very creative process.
+
+### Nickname and legal name
+- My question: can a person not change their name subtly, if they have a nickname and a legal name?
+- My note: if the nickname is much better numerologically, it is easier to use that than a completely new name.
+
+### Yantra numerology
+- Yantra numerology also exists. Puja ji does not teach it.
+- Yantras are made out of numbers only, and from the date of birth also.
+- For old people, or situations where it is difficult to change the name.
+
+### Consultant's conduct
+- You give up your karma when you give a guarantee.
+- Overstretching any knowledge is not correct, here and as per numerology.
+
 === END OF NOTES (images 1–657 all transcribed) ===

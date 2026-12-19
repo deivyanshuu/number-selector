@@ -313,3 +313,20 @@ filters. That is the main reason the owner finds the name list too small.
 Not included (too big or private): the raw sources (voter rolls 118 MB, surnames 21 MB, UK/Canada registers,
 divine-name source texts), the old unused data files, the saved people list (private), the owner's db contents
 (ratings and review votes live in the claude.ai artifact databases).
+
+## 2026-12-19 round (owner's voice list)
+- Neutral is acceptable everywhere: Rajyog 1 neutral = "weak · acceptable" (row s "ok", 5 of 8 points, not a deal-breaker);
+  Rajyog 2 neutral = ok; only enemies are red (Rajyog 1 enemy = deal-breaker, Rajyog 2 enemy = bad row).
+- Raj Yoga tab: the seven Raj Yogas first (`.rylist`), numbers/pyramids and full detail folded; the Overpowered numbers
+  field (`overIn`) moved here from the person card, with the Lakshmi Ank override.
+- Summary cards in reading order with a Name score card (`nameScoreNow()`); "Notes flags" → "Issues in the name";
+  tab "Notes checks" → "All checks"; grid legend uses 0, not 5.
+- Finder: "Rules that must hold" step (`mustRules`, `mustBreak`, ids `fm*`), saved with the finder settings.
+- Life reading tab (brought back from commit 61704cb, `lifeReading`/`renderLife`) with a section for the name's score
+  and Raj Yogas; the Report now has the name score, Raj Yogas formed, only major (✕) name issues, and the full reading.
+- Correction: "Possible surnames" (`cxSurs`), spelling options folded.
+- Saved charts as chips under the person card (`renderSavedFront`, `openSaved`); digits-only dates (05041990,
+  0504 1990) and a Calendar picker (`dobPick`).
+- Hindi: `applyLang` walks every text node, exact phrases from `HI`, phrase patterns `HI_PAT`, and numerology terms
+  `HI_TERMS` inside any sentence; a MutationObserver keeps redrawn content in Hindi. Long notes stay English with the
+  terms in Hindi; the business-type list is still English.

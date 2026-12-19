@@ -433,6 +433,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (19 Dec 2026): a name whose compound matches the master number scores higher.
 - My note (19 Dec 2026): compounds of 2 are generally avoided in a name, even though they can be good.
 - My note (19 Dec 2026): compounds such as 16, 18 and 19 can also work in a name if it is the master number: a caution, not a ✕.
+- My note (19 Dec 2026, later): all compounds of the Moon (2) are yellow at the least. 16, 18 etc. are also yellow and not red. 17 is red.
 - My note (19 Dec 2026): there is no deal-breaker in names. A lot of times you cannot find a name without some issue, so every name has some issues to a certain extent. Combination 4-6 is a minor concern, and 6-8 is a little bit bad.
 ### Important principle [125]
 - The same single digit can be formed through different compounds; each compound carries its own planetary expression. Single number ≠ single meaning. The compound number determines how the single-digit energy manifests.

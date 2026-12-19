@@ -476,6 +476,7 @@ details.kbd .kb { font-size: 13.5px; }
 .cxscore { font: 500 13px var(--mono); margin-left: var(--s2); }
 .cxscore .up { color: var(--vp1-fg); }
 .cxscore .down { color: var(--vn2); }
+.cxfail { color: var(--vn2); }
 .cxdiff { display: grid; gap: 2px; }
 .cxcmp { width: 100%; border-collapse: collapse; margin: var(--s3) 0; font-size: 14px; }
 .cxcmp th, .cxcmp td { text-align: left; padding: 6px var(--s3) 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -874,8 +875,8 @@ details.kbd .kb { font-size: 13.5px; }
         <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). Silent letters are tried too: an H before R at the start (Rithik → Hrithik), Rh (Ria → Rhia) and a final h can be dropped (Shivah → Shiva). One, two and three changes are tried together. The first letter stays unless you allow it to change; a silent H or Rh may always be added. Spellings no family would write are left out: a letter twice in a row in the first 5 places, three vowels in a row (Hreieta), a silent H together with ei.</p>
         <p class="note">Surname: with “Also respell the surname” on, the surname is respelt with the same rules (Sharma → Sharmaa), so a suggestion can change the first name and the surname together. A surname's opening Th stays (Thakur, not Takur). “Suggest surnames” tries other Indian surnames with the first name as typed and its best spellings: ones that open with the same sounds (Thakur → Thakkar, Thakore), or any surname found at least 20,000 times. The surnames come from the electoral rolls of 35 states and union territories (the instate surname counts: about 5,900 surnames found 1,500 times or more, kept after machine-made spellings, titles such as Devi and Begam, and fathers' given names in the South are taken out; and about 1,500 more found at least 300 times in the open part of those counts, about a third of the rolls, cleaned the same way and read one by one), with a short hand-made list for the few it lacks (Iyer). A surname found more often ranks a little higher. “From all of India” can be narrowed to one region. They are numbered N1, N2 …</p>
         <p class="note">Compare: type two card numbers (0 is the name as typed, 1, 2 … the spellings, S1 … the similar names, N1 … the surnames) or any full names. The table shows both side by side with the difference, and below it which ✕ and ! go, stay and come new.</p>
-        <p class="note">Name dasha: the running alphabet of the full name is worked out at the person's age (from the date of birth). A favourable letter running now adds 4 to the score, a mixed one takes away 1, a challenging one (C, H, L, O, Q) takes away 6. The next letter counts half of that when it starts within 5 years, a fifth otherwise. Among the middle-name options the one that gives the better dasha is picked.</p>
-        <p class="note">Score: the same as the Name finder. A compound exactly on a master number adds 8, on the same single digit 4. Compound verdicts from your notes add 3 or take away 2 or 6. Your two-letter pair ratings add up. Each ✕ takes away 10 and each ! takes away 1.5. Spellings that need more changes rank a little lower.</p>
+        <p class="note">Score out of 100, the same everywhere in the studio: compounds on the masters 25 · key letters 20 (Rajyog 1: the 1st letter and the Name Number 8; the 2nd letter with the 1st letter and the Name Number 7; the 9th letter with the 1st 5) · no negative combination 15 · name dasha now and for the next 5 years 15 · Raj Yogas 15 (Rajyog 2: 3 when the same number, 2 when friends; Rajyog 3, Golden 4, Silver 5, Lakshmi Lock 7: 3 each) · everything else 10 (2 off per ✕, half a point per !). A deal-breaker caps the score at 49 and the name is marked “Not recommended”: a compound off the masters or to avoid, Rajyog 1 missing, an enemy at the 1st, 2nd or 9th letter, the 1st letter against the Moolank, or any negative combination. Ank Kundali (date of birth) issues are not counted.</p>
+        <p class="note">Ranking: a name with a deal-breaker never comes above one without. Then the score, then the intention chosen under “Balance for”. Spellings that need more changes rank a little lower. “Best names overall” puts the respellings and the names that keep part of the sound (Divyanshu → Anshue) together.</p>
         <p class="note">Similar names: names from the name lists that share at least four sounds in a row with the name (Anshul, Anshuman and Priyansh share “ansh” with Priyanshu), plus a few made from that shared part with a common ending, marked invented. Each is scored the same way, with its own best spelling.</p>
       </details>
     </div>
@@ -886,7 +887,7 @@ details.kbd .kb { font-size: 13.5px; }
     <div class="panel">
       <div class="fhero"><div>
         <h2>Compare &amp; calculate</h2>
-        <p class="note">Type names, one per line, with the date of birth (and a target if you like). Every number from your rules sits side by side: compounds and their verdicts, the three start checks, sounds, ✕ and !, the dasha running now, the target, and the score out of 100. Change a letter and press Calculate again to compare.</p>
+        <p class="note">Type names, one per line, with the date of birth (and a target if you like). Every number from your rules sits side by side: compounds and their verdicts, the key letters, Raj Yogas, sounds, ✕ and !, the dasha running now, the target, and the score out of 100. Change a letter and press Calculate again to compare.</p>
       </div></div>
       <div class="frow">
         <div class="field wide"><label for="cmpNames">Names (one per line)</label><textarea id="cmpNames" rows="5" spellcheck="false" placeholder="Riya Sharma&#10;Riyaa Sharma&#10;Riya K Sharma"></textarea></div>
@@ -7552,55 +7553,61 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     }
     return "";
   }
-  // ---- the score out of 100 (owner, Dec 17: "the scoring system is wrong, remake it") ----
-  // built from the owner's priorities, in this order: compounds on the masters (30), the 1st, 2nd and 9th letters (25),
-  // no negative combination (20), a good name dasha now (15), everything else (10). A deal-breaker (a compound off the
-  // masters or to avoid, an enemy at the 1st / 2nd / 9th letter, the 1st letter against the Moolank, any negative
-  // combination) caps the score at 49.
+  // ---- the score out of 100 (rebuilt Dec 19: "your entire scoring system needs a complete revamp") ----
+  // Built only from the owner's rules, in their order of importance:
+  //   compounds on the masters 25 · key letters (Rajyog 1, the 2nd letter, the 9th letter) 20 · no negative combination 15 ·
+  //   name dasha now and for the next 5 years 15 · Raj Yogas 2, 3, 4, 5 and 7 formed 15 · everything else 10.
+  // A deal-breaker (a compound off the masters or to avoid, Rajyog 1 missing, an enemy at the 1st / 2nd / 9th letter,
+  // the 1st letter against the Moolank, any negative combination) caps the score at 49: such a name is never recommended.
+  // Ank Kundali (date of birth) issues are not the name's and are not counted.
   function ruleScore(full, fc, fullC, hf, hF, gs, base, mastF, mastL) {
-    const why = [], fails = [];
-    const verdict = (n) => n < 10 ? (is48(n) ? "bad" : "ok") : (cpInfo(n) || {}).v || "ok";
-    const cpPts = (n, h, masters, lab) => {
+    const why = [], fails = [], parts = {};
+    const verdict = (n) => n < 10 ? (is48(n) ? "bad" : "ok") : KARMIC_N[n] ? "warn" : (cpInfo(n) || {}).v || "ok";
+    const L = full.toUpperCase().replace(/[^A-Z]/g, ""), one = !/\s/.test(full.trim());
+    // 1. compounds (25): the first name and the full name, each on a master and a good compound
+    const cpPts = (n, h, masters, lab, max) => {
       const v = verdict(n);
-      if (v === "bad") { fails.push(lab + " " + n + " is to avoid"); return 0; }
-      if (masters.length) {
-        if (!h.lvl) { fails.push(lab + " " + n + " is not on a master"); return 0; }
-        if (h.lvl === 1) return 8;
-      }
-      return { good: 15, ok: 11, warn: 6 }[v] || 11;
+      if (v === "bad") { fails.push(lab + " " + n + " is a compound to avoid"); return 0; }
+      if (masters.length && !h.lvl) { fails.push(lab + " " + n + " is not on a master (" + masters.join(", ") + ")"); return 0; }
+      const q = { good: 1, ok: 0.8, warn: 0.5 }[v] || 0.8;
+      return max * q * (masters.length && h.lvl === 1 ? 0.8 : 1);   // the same digit, not the exact compound, counts a little less
     };
-    const cpF = cpPts(fc, hf, mastF, "first name"), cpL = cpPts(fullC, hF, mastL, "full name");
-    why.push("compounds " + (cpF + cpL) + "/30");
-    // the key letters, counted round again for a name under 9 letters
-    const L = full.toUpperCase().replace(/[^A-Z]/g, ""), at = (i) => L[i % L.length], num = (ch) => CHALDEAN[ch];
-    const NN = reduce1(fullC), n1 = num(at(0)), n2 = num(at(1)), n9 = num(at(8));
-    const rel = (a, b) => a === b ? "same" : pairVerdict(a, b).v;
-    const val = (r) => r === "same" || r === "friend" ? 1 : r === "enemy" ? 0 : 0.6;
-    let mo = 0.6;
-    if (base.M) { const r = n1 === base.M ? "same" : relation(base.M, n1); mo = r === "friend" ? 1 : r === "enemy" ? 0 : 0.6;
-      if (r === "enemy" && at(0) !== "A" && at(0) !== "H") fails.push("1st letter " + at(0) + " against Moolank " + base.M); else if (r === "enemy") mo = 0.6; }
+    const cF = one ? 0 : cpPts(fc, hf, mastF, "First name", 12.5), cL = cpPts(fullC, hF, mastL, one ? "Name" : "Full name", one ? 25 : 12.5);
+    parts.compounds = cF + cL;
+    // 2. key letters (20): Rajyog 1 = the 1st letter and the Name Number (8), the 2nd letter with the 1st letter and the
+    // Name Number (7), the 9th letter with the 1st (5). Names under 9 letters are counted round again.
+    const at = (i) => L[i % L.length], num = (ch) => CHALDEAN[ch], NN = reduce1(fullC), n1 = num(at(0)), n2 = num(at(1)), n9 = num(at(8));
+    const rel = (x, y) => x === y ? "same" : pairVerdict(x, y).v;
     const r1 = rel(n1, NN), r2a = rel(n2, n1), r2b = rel(n2, NN), r9 = rel(n9, n1);
-    if (r1 === "enemy") fails.push("1st letter " + at(0) + " against name number " + NN);
-    else if (r1 !== "same" && r1 !== "friend") fails.push("Rajyog 1 missing: 1st letter " + at(0) + " (" + n1 + ") only neutral with name number " + NN);
-    if (r2a === "enemy") fails.push("2nd letter " + at(1) + " against the 1st letter");
-    if (r2b === "enemy") fails.push("2nd letter " + at(1) + " against name number " + NN);
-    if (r9 === "enemy") fails.push("9th letter " + at(8) + " against the 1st letter");
-    const p1 = 10 * (mo + (r1 === "same" || r1 === "friend" ? 1 : 0)) / 2, p2 = 8 * (val(r2a) + val(r2b)) / 2, p9 = 7 * (r9 === "same" ? 1 : r9 === "friend" ? 0.85 : r9 === "enemy" ? 0 : 0.5);
-    why.push("1st/2nd/9th letters " + Math.round(p1 + p2 + p9) + "/25");
-    // combinations
+    const fr = (r) => r === "same" || r === "friend";
+    if (base.M && at(0) !== "A" && at(0) !== "H" && n1 !== base.M && relation(base.M, n1) === "enemy") fails.push("1st letter " + at(0) + " is against Moolank " + base.M);
+    if (!fr(r1)) fails.push("Rajyog 1 missing: 1st letter " + at(0) + " (" + n1 + ") is " + (r1 === "enemy" ? "an enemy" : "only neutral") + " with the Name Number " + NN);
+    if (r2a === "enemy") fails.push("2nd letter " + at(1) + " is against the 1st letter");
+    if (r2b === "enemy") fails.push("2nd letter " + at(1) + " is against the Name Number " + NN);
+    if (r9 === "enemy") fails.push("9th letter " + at(8) + " is against the 1st letter");
+    const v2 = (r) => fr(r) ? 1 : r === "enemy" ? 0 : 0.5;
+    parts.letters = (fr(r1) ? 8 : 0) + 3.5 * (v2(r2a) + v2(r2b)) + (r9 === "same" ? 5 : r9 === "friend" ? 4 : r9 === "enemy" ? 0 : 2.5);
+    // 3. combinations (15): any negative combination is a ✕ and a deal-breaker; "neutral to negative" costs 3 each
     const cmb = (gs.find((g) => /^Letter-number/.test(g[0])) || [0, []])[1];
-    const neg = [...new Set(cmb.filter((x) => x.s === "bad").map((x) => x.q))];
+    const neg = [...new Set(cmb.filter((x) => x.s === "bad").map((x) => x.q))], soft = [...new Set(cmb.filter((x) => x.s === "warn").map((x) => x.q))];
     if (neg.length) fails.push("negative combination " + neg.join(", "));
-    const pc = neg.length ? 0 : 20; why.push("combinations " + pc + "/20");
-    // name dasha now and next
-    const age = base.ageObj ? base.ageObj.age : null, dq = (p) => p && RUN[p.l] ? { good: 1, ok: 0.6, warn: 0.4, bad: 0 }[RUN[p.l][0]] : 0.5;
-    let pd = 7.5;
+    parts.combinations = neg.length ? 0 : Math.max(0, 15 - 3 * soft.length);
+    // 4. name dasha (15): 7 for the letter running now, 8 for the next five years weighted by time
+    const age = base.ageObj ? base.ageObj.age : null, dq = (p) => p && RUN[p.l] ? { good: 1, ok: 0.6, warn: 0.3, bad: 0 }[RUN[p.l][0]] : 0.5;
+    let pd = 7.5, dnow = "";
     if (age != null) { const r = dashaPeriods(full, age, false), cur = r && r.periods.find((x) => age >= x.start && age < x.end);
-      // 7 for the letter running now, 8 for the next five years weighted by time (a good dasha that ends in months counts less)
       if (cur) { let acc = 0; r.periods.forEach((x) => { const o = Math.min(x.end, age + 5) - Math.max(x.start, age); if (o > 0) acc += o * dq(x); });
-        pd = 7 * dq(cur) + 8 * Math.min(1, acc / 5); } }
-    why.push("dasha " + Math.round(pd) + "/15");
-    // everything else: sounds, the other placements, counts, multiplication, first-letter cautions
+        pd = 7 * dq(cur) + 8 * Math.min(1, acc / 5); dnow = cur.l; } }
+    parts.dasha = pd;
+    // 5. Raj Yogas (15): Rajyog 2 (3, or 2 when only friends), Rajyog 3, Golden 4, Silver 5, Lakshmi Lock 7 (3 each)
+    const ry = (gs.find((g) => /^Raj Yogas/.test(g[0])) || [0, []])[1].filter((x) => x.s === "good");
+    const has = (re) => ry.some((x) => re.test(x.t));
+    const ryList = [];
+    let pr = 0;
+    if (has(/^Rajyog 2 formed \(strong/)) { pr += 3; ryList.push("2✓✓"); } else if (has(/^Rajyog 2 formed/)) { pr += 2; ryList.push("2"); }
+    [[/Rajyog 3/, "3"], [/^Golden Rajyog 4/, "4"], [/^Silver Rajyog 5/, "5"], [/^Lakshmi Lock Rajyog 7/, "7"]].forEach(([re, n]) => { if (has(re)) { pr += 3; ryList.push(n); } });
+    parts.rajyogs = Math.min(15, pr);
+    // 6. everything else (10): sounds, the other placements, letter counts, multiplication, first-letter cautions
     let ob = 0, ow = 0;
     gs.forEach(([g, rows]) => {
       if (/^Letter-number|^Name compounds|^Raj Yogas/.test(g)) return;
@@ -7611,10 +7618,14 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         if (x.s === "bad") ob++; else if (x.s === "warn") ow++;
       });
     });
-    const po = Math.max(0, 10 - 2 * ob - 0.5 * ow); why.push("other rules " + po + "/10");
-    let total = Math.round(cpF + cpL + p1 + p2 + p9 + pc + pd + po);
+    parts.other = Math.max(0, 10 - 2 * ob - 0.5 * ow);
+    const R = (x) => Math.round(x * 10) / 10;
+    why.push("compounds " + R(parts.compounds) + "/25", "key letters " + R(parts.letters) + "/20", "combinations " + R(parts.combinations) + "/15",
+      "dasha " + R(parts.dasha) + "/15" + (dnow ? " (" + dnow + " now)" : ""), "Raj Yogas " + R(parts.rajyogs) + "/15" + (ryList.length ? " (" + ryList.join(", ") + ")" : ""), "other " + R(parts.other) + "/10");
+    let total = Math.round(parts.compounds + parts.letters + parts.combinations + parts.dasha + parts.rajyogs + parts.other);
+    const raw = total;
     if (fails.length) total = Math.min(total, 49);
-    return { total, why: why.join(" · "), fails };
+    return { total, raw, why: why.join(" · "), fails, parts, clean: !fails.length };
   }
   function evalSpelling(s, tails, c) {
     const fc = sumChald(s), hf = masterHits(fc, c.mastF, c.exact);
@@ -8336,6 +8347,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     ["th", "t", 1], ["t", "th", 1], ["w", "v", 1], ["v", "w", 1], ["x", "ksh", 1], ["ksh", "x", 1],
     ["ph", "f", 1], ["f", "ph", 2], ["q", "k", 1], ["au", "ou", 1], ["ou", "au", 1], ["shr", "sr", 1], ["sr", "shr", 1],
     ["ai", "ay", 1, "end"], ["ay", "ai", 1, "end"], ["ay", "ey", 2, "end"], ["ey", "ay", 2, "end"], ["uu", "u", 1],
+    // a silent e after a final u is said the same (Anshu → Anshue, owner's example, Dec 19)
+    ["u", "ue", 2, "end"], ["ue", "u", 1, "end"],
   ];
   // silent letters: the H of Hrithik and Rhea, the h of a final -ah; the first letter may change for these
   const CX_SILENT = [["r", "hr", 2, "start"], ["hr", "r", 1, "start"], ["r", "rh", 2, "start"], ["rh", "r", 1, "start"], ["ah", "a", 1, "end"]];
@@ -8440,7 +8453,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // Tamil and Malayali families seldom add a middle name (no Venkatesh Deep Iyer); a middle name never repeats the first (no Harpreet Preet Singh)
     const southSur = /^(iyer|iyengar|ayyar|nair|menon|pillai|pillay|nambiar|kurup|panicker|panikkar|warrier|mudaliar|chettiar|gounder|nadar|thevar|namboodiri|namboodiri)$/i.test(sur);
     if (!mids.length && !typedMid && sur && !keepM && g0 && FD.dir && !southSur) midPool(cxCommOf(word, sur), g0).forEach((m) => { if (word.toLowerCase().includes(m.s.toLowerCase())) return; if (m.s.toLowerCase() !== sur.toLowerCase() && m.s.toLowerCase() !== word.toLowerCase()) initTails.push({ t: m.s + " " + sur, c: sumChald(m.s + " " + sur), mid: m.s, from: "", sur, sfrom: "", init: 0.5, msug: true }); });
-    if (!mids.length && !typedMid && sur && tL.length && !keepM) "ABDEGHJKLMNPRSTVY".split("").forEach((L) => { const t = j(typedMid, L + " " + sur); initTails.push({ t, c: sumChald(t), mid: L, from: "", sur, sfrom: "", init: true }); });
+    // a middle letter (Anshue M Singh) is tried for a target, or for the master numbers when there is none
+    if (!mids.length && !typedMid && sur && (tL.length || P.masters.length) && !keepM) "ABDEGHJKLMNPRSTVY".split("").forEach((L) => { const t = j(typedMid, L + " " + sur); initTails.push({ t, c: sumChald(t), mid: L, from: "", sur, sfrom: "", init: true }); });
     const k = {
       base: Object.assign({}, P), dob: dobAnalysis(P.k), mastF: tF.length ? tF : P.masters.slice(), mastL: tL.length ? tL : P.masters.slice(), exact: hasT, showFlags: true,
       tLreach: tL.length ? (n) => masterHits(n, tL, true).lvl === 2 : null, initTails,
@@ -8505,11 +8519,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const okF = !k.tF.length || masterHits(r.fc, k.tF, true).lvl === 2;
       const fits = rfits.map((f) => Object.assign({}, f, { okL: !k.tL.length || masterHits(f.fullC, k.tL, true).lvl === 2, ds: cxDasha(f.full, k.age), ip: cxIntent(f.full, k) }));
       // the surname as typed wins a near tie with its respelling; the intention, when one is chosen, adds or takes away
-      const sp = (f) => f.score + f.ds.pts + (f.ip ? f.ip.pts : 0) - (f.tail && f.tail.sfrom ? 0.6 : 0);
+      const sp = (f) => (f.rs && !f.rs.clean ? -40 : 0) + f.score + (f.ip ? f.ip.pts : 0) - (f.tail && f.tail.sfrom ? 0.6 : 0);
       fits.sort((a, b) => b.okL - a.okL || sp(b) - sp(a));
       const b = fits[0];
       const tl = tails.find((t) => (t.t ? cap(low) + " " + t.t : cap(low)) === b.full) || {};
-      return { low, s: cap(low), r, b, full: b.full, nscore: b.score, ds: b.ds, ip: b.ip, score: b.score + b.ds.pts + (b.ip ? b.ip.pts : 0), bad: b.t.bad, warn: b.t.warn, okF, okL: b.okL, reach: okF && b.okL, tail: tl,
+      return { low, s: cap(low), r, b, full: b.full, nscore: b.score, ds: b.ds, ip: b.ip, rs: b.rs, clean: !!(b.rs && b.rs.clean), score: b.score + (b.ip ? b.ip.pts : 0), bad: b.t.bad, warn: b.t.warn, okF, okL: b.okL, reach: okF && b.okL, tail: tl,
         tb: (k.tF.length ? (okF ? 25 : 0) : 0) + (k.tL.length ? (b.okL ? 25 : 0) : 0) };
     }
   }
@@ -8544,7 +8558,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const good = uniq.filter((v) => !inD.has(v.full) && cpInfo(fc(v)) && cpInfo(fc(v)).v === "good" && fc(v) !== t).sort(okFirst).slice(0, 10);
     return { digit, close, good };
   }
-  const cxRank = (v) => v.score - 1.2 * (v.cost || 0) + (v.tb || 0);
+  // names with a deal-breaker come after every clean one, the fewest deal-breakers and the most points (before the cap) first
+  const cxRank = (v) => (v.rs && !v.rs.clean ? (v.rs.raw - 45) / 1.3 - (v.nscore !== undefined ? v.nscore : v.score) - 40 - 6 * v.rs.fails.length : 0) - 4 * (v.bad || 0) + v.score - 1.2 * (v.cost || 0) + (v.tb || 0);
   // runs the evaluations in slices so the page stays responsive
   function cxBatch(list, fn, run, prog) {
     return new Promise((res) => {
@@ -8710,7 +8725,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     try { await loadFinder(); } catch (e) { return { err: "The name lists did not load, so no similar names can be suggested." }; }
     if (run !== cxRunN) return null;
     // a similar name is tried with the surname as typed (its respellings belong to the spelling suggestions)
-    k = Object.assign({}, k, { tails: k.tails.filter((t) => !t.sfrom), memo: new Map() });
+    // a middle name or letter is tried too when the plain full name doesn't score well (Anshue M Singh)
+    k = Object.assign({}, k, { tails: k.tails.filter((t) => !t.sfrom).concat(k.initTails || []), memo: new Map() });
     // Your two rules for a similar name: (1) its starting letters must suit the person, (2) some of the old name's sound stays.
     // The sound kept: a run of three sounds (Tayappa → Ayyappa keeps “ayapa”), or the same opening syllable, or the same ending,
     // with enough of the whole name in common (Laalpianmawia shares “pian” but is another name).
@@ -8945,17 +8961,22 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       vl.appendChild(p);
     }
     if (v.ip) vl.appendChild(vdPill(v.ip.s, v.ip.txt));
-    const sc = el("span", "cxscore", "Score " + fmtS(v.score));
-    if (!opt.orig) { const d = v.score - base.score; sc.appendChild(el("span", d > 0 ? "up" : d < 0 ? "down" : "", " (" + (d > 0 ? "+" : "") + fmtS(d) + ")")); }
+    const s100 = score100(v.nscore !== undefined ? v.nscore : v.score), b100 = score100(base.nscore !== undefined ? base.nscore : base.score);
+    const sc = el("span", "cxscore", "Score " + s100 + "/100");
+    if (!opt.orig && s100 !== b100) { const d = s100 - b100; sc.appendChild(el("span", d > 0 ? "up" : "down", " (" + (d > 0 ? "+" : "−") + Math.abs(d) + ")")); }
     vl.appendChild(sc);
     bx.appendChild(vl);
+    if (v.rs) {
+      bx.appendChild(el("div", "fmeta", v.rs.why));
+      if (v.rs.fails.length) bx.appendChild(el("div", "fmeta cxfail", "Not recommended: " + v.rs.fails.join("; ")));
+    }
     if (v.tail && v.tail.sfrom) bx.appendChild(el("div", "fmeta", "Surname: " + v.tail.sur + " (" + v.tail.sfrom + " respelt, same sound)"));
     if (v.tail && v.tail.snew) bx.appendChild(el("div", "fmeta", "Surname: " + v.tail.sur + (k.sur ? " in place of " + k.sur : " added, it fits the numbers")));
     if (v.tail && v.tail.mid) bx.appendChild(el("div", "fmeta", "Middle name: " + v.tail.mid + (v.tail.from ? " (" + v.tail.from + " respelt, same sound)" : v.tail.msug ? " added, it fits the numbers" : v.tail.init ? " (a middle letter added)" : "")));
     else if (k.mids && k.mids.length && v.tail && v.tail.t === k.sur && k.rest !== k.sur) bx.appendChild(el("div", "fmeta", "Without a middle name"));
     if (v.ds && v.ds.cur) {
       const d = v.ds, lab = (l) => l + " (" + ({ good: "favourable", warn: "mixed", bad: "challenging", ok: "neutral" }[RUN[l] ? RUN[l][0] : "ok"]) + ")";
-      bx.appendChild(el("div", "fmeta", "Name dasha at age " + fmtAge(k.age) + ": " + lab(d.cur.l) + " until " + fmtAge(d.cur.end) + (d.nx ? ", then " + lab(d.nx.l) + " for " + d.nx.yrs + " yr" + (d.nx.yrs > 1 ? "s" : "") : "") + " · " + (d.pts > 0 ? "+" : "") + fmtS(d.pts) + " in the score"));
+      bx.appendChild(el("div", "fmeta", "Name dasha at age " + fmtAge(k.age) + ": " + lab(d.cur.l) + " until " + fmtAge(d.cur.end) + (d.nx ? ", then " + lab(d.nx.l) + " for " + d.nx.yrs + " yr" + (d.nx.yrs > 1 ? "s" : "") : "") ));
     }
     if (v.edits && v.edits.length) bx.appendChild(el("div", "fmeta", (opt.sim ? "Its spelling: " : "Changes: ") + v.edits.map((e) => e.lab).join(", ") + (v.edits.some((e) => e.tier > 1) ? " (close sound)" : "")));
     if (!opt.orig) bx.appendChild(cxDiff(v, base, k, opt.sim));
@@ -9030,6 +9051,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       // a target the first name can't reach at about this length (each letter is 1 to 8): say so instead of a quiet empty list
       + (k.tF.filter((t) => t > 8 * (k.word.length + 3)).length ? " A first name of about " + k.word.length + " letters can't reach " + k.tF.filter((t) => t > 8 * (k.word.length + 3)).join(" or ") + "." : "");
     cxState = { k, cards: new Map() };
+    out.appendChild(el("div", "cxbest"));
     cxHead(out, "As it is spelt now", null);
     const reached = got.all.filter((v) => v.reach).length;
     out.appendChild(cxCard(orig, k, orig, { orig: true, tags: [orig.bad + " ✕ and " + orig.warn + " ! from your notes"] }));
@@ -9067,8 +9089,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const stuck = !k.keepF && (best.bad >= 1 || (best.bad + best.warn >= 4 && best.score < 0) || (k.hasT && !best.reach));
     // no surname typed (and not kept empty): common surnames that fit, after the similar names
     const then = () => { if (!k.sur && !k.keepS && run === cxRunN) cxSur(); };
-    if (stuck || wantSim) cxSim(stuck).then(then);
-    else { if (!k.keepF) $("cxSimOut").appendChild(el("p", "note", "The best spelling clears the ✕. Press “Suggest similar names” to see names that keep part of the sound as well.")); then(); }
+    // names that keep part of the sound (Divyanshu → Anshu, Anshue) are always tried too, and the best of the
+    // spellings and those names, ranked by the one score, open the results (owner, Dec 19)
+    if (!k.keepF) cxSim(stuck).then((sim) => { if (run === cxRunN) cxBestAll(top, sim || [], k, orig); then(); });
+    else then();
   }
   async function cxSim(auto) {
     const now = cxCtx();
@@ -9108,7 +9132,21 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
         if (/^Used in India/.test(x.src || "")) tags.push(x.src.replace(/ · .*$/, "").replace(/, most in.*$/, ""));
       } else tags.push("Invented: not in the name lists");
       out.appendChild(cxCard(c.v, k, orig, { label: "S" + (i + 1), sim: true, sub: x ? x.mean || "" : "", tags }));
+      c.label = "S" + (i + 1); c.tags = tags;
     });
+    return mine.concat(others);
+  }
+  // the best names of all: respellings and similar names together, by the score out of 100 (deal-breakers last)
+  function cxBestAll(top, sim, k, orig) {
+    const box = document.querySelector("#cxOut .cxbest"); if (!box) return;
+    box.textContent = "";
+    const all = top.map((v, i) => ({ v, label: String(i + 1), sub: v.low === orig.low ? "first name unchanged" : "said like " + orig.s, sim: false }))
+      .concat(sim.map((c) => ({ v: c.v, label: c.label, sub: (c.x && c.x.mean) || "", sim: true, tags: c.tags })))
+      .filter((x) => x.v && x.v.full !== orig.full);
+    const seen = new Set(), list = all.sort((a, b) => cxRank(b.v) - cxRank(a.v)).filter((x) => !seen.has(x.v.full) && seen.add(x.v.full)).slice(0, 5);
+    if (!list.length) return;
+    cxHead(box, "Best names overall", "The respellings and the names that keep part of the sound, together, ranked by the score out of 100" + (k.intent ? " and the intention" : "") + ". A name with a deal-breaker never comes above one without.");
+    list.forEach((x) => box.appendChild(cxCard(x.v, k, orig, { label: x.label, sim: x.sim, sub: x.sub, tags: x.tags })));
   }
   // what the results depend on: a change means a fresh search
   const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender", "cxIntent"].map((id) => $(id).value), ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));

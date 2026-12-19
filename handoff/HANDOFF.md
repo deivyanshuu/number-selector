@@ -134,12 +134,13 @@ course notes where they conflict.
 - **Name compatibility chart** (`relation(a, b)` ~line 2788): friend / neutral / enemy between numbers.
 - **Ank Kundali** = Lo Shu grid of the DOB digits (`kundali()` ~line 2821): missing/repeated numbers, planes,
   number of distinct numbers (5 ideal, 4 fine, 3 or less needs help).
-- **Score out of 100 (remade 2026-12-17, `ruleScore`):** compounds on the masters 30 (first 15 + full 15; off-master or
-  a compound to avoid = 0 and a deal-breaker), the 1st/2nd/9th letters 25 (1st 10 vs Moolank and Name Number, 2nd 8 vs
-  the 1st letter and Name Number, 9th 7 vs the 1st letter: same best, friend fine, neutral average, enemy a deal-breaker),
-  combinations 20 (any negative combination = 0 and a deal-breaker), name dasha 15 (7 for the letter running now, 8 for
-  the next five years weighted by time), everything else 10 (−2 per ✕, −0.5 per !). A deal-breaker caps the score at 49.
-  The finder keeps the old raw scale internally (raw = (score − 45) / 1.3) so its other ranking terms stay balanced.
+- **Score out of 100 (rebuilt 2026-12-19, `ruleScore`):** compounds on the masters 25 · key letters 20 (Rajyog 1 = 1st
+  letter with the Name Number 8, 2nd letter with the 1st and NN 7, 9th with the 1st 5) · no negative combination 15 · dasha
+  15 · Raj Yogas 15 (R2 3/2, R3, R4, R5, R7 3 each; from the "Raj Yogas in the name" group) · other 10. Deal-breakers
+  (off-master or avoid compound, Rajyog 1 missing, enemy at 1st/2nd/9th, 1st letter vs Moolank, negative combination) cap at
+  49 and `rs.clean` is false; rankings put clean names first. Name correction: dasha no longer added twice; "Balance for"
+  intentions (`CX_INTENT`); "Best names overall" merges respellings with similar names (`cxBestAll`); similar names also
+  try middle names/letters. The finder keeps the raw scale internally (raw = (score − 45) / 1.3).
 - **Checks** come from `candidateChecks(name, base, dob, noCombos)` (~line 4723), in groups: First alphabet,
   Start of the name (three checks), Name compounds, Sounds (your ratings), Multiplication, Letter counts,
   Letter-number combinations, DOB (Ank Kundali). Rules set by the DOB/surname are the same for every name of a

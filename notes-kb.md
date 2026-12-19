@@ -433,7 +433,7 @@ Source: NumerologyNotes2PairCombo (JyotirVastu Academy slides). "My note:" = typ
 - My note (19 Dec 2026): a name whose compound matches the master number scores higher.
 - My note (19 Dec 2026): compounds of 2 are generally avoided in a name, even though they can be good.
 - My note (19 Dec 2026): compounds such as 16, 18 and 19 can also work in a name if it is the master number: a caution, not a ✕.
-- My note (19 Dec 2026, later): all compounds of the Moon (2) are yellow at the least. 16, 18 etc. are also yellow and not red. 17 is red.
+- My note (19 Dec 2026, latest): positive compounds of the Moon (2) are yellow, never green. Negative ones, such as 20, are red. 17 is red. Any good compound that is not a master number is yellow. Any yellow compound that is not a master number is red too.
 - My note (19 Dec 2026): there is no deal-breaker in names. A lot of times you cannot find a name without some issue, so every name has some issues to a certain extent. Combination 4-6 is a minor concern, and 6-8 is a little bit bad.
 ### Important principle [125]
 - The same single digit can be formed through different compounds; each compound carries its own planetary expression. Single number ≠ single meaning. The compound number determines how the single-digit energy manifests.
@@ -2964,6 +2964,11 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 - My question: how do we determine which name is active for the native, if the company is very much dependent on the owner?
 - My question: can a person change their personal name along with the company name?
 - My question: what to do when your name becomes a brand?
+- My question: if a person goes to a foreign country and everyone there calls them by a different name, is that name activated over time? Example: Arpit Singh = Aapy Singh.
+- My question: is an influencer name treated as a personal name, a brand name or something else entirely? Instagram handles have numbers.
+
+### Asking for the date of birth
+- My note: ask for the date in written format (message or chat), and display it.
 
 ## IMPORTANT POINTERS FOR NAME RECTIFICATION (19 Dec 2026)
 

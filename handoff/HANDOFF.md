@@ -97,8 +97,9 @@ course notes where they conflict.
 - **Master numbers:** a person may have several; they are the numbers the name (and phone) are balanced on.
 - **Compound 22 is NOT recommended** (it is a compound of 4, and a name is never balanced on 4). It is "bad".
 - **Compounds in a name (owner, 2026-12-19), one function `nameCp(n, masters)`:** a compound on a master number scores
-  higher; every compound of 2 (20 included) and 16, 61, 18, 19 are a "!", on a master or not; 17 is always ✕.
-  `nameCp` also colours the phone, birth day and Bhagyank; the Raj Yoga tests use `cpInfo`.
+  higher; first `baseCp`: Moon compounds "!" (20 ✕), 16/61/18/19 "!", 17 ✕; then, with masters entered and the
+  compound on none of them, one step down: good or neutral → "!", "!" → ✕. Phone too; birth day and Bhagyank use the base
+  colour; the Raj Yoga tests use `cpInfo`.
 - **There is no deal-breaker in names (owner, 2026-12-19):** every issue only costs points, by how serious it is. No cap, no
   "not recommended", no ranking of flagged names below all others. 4-6 is "a minor concern", 6-8 "a little bit bad". When
   fewer than 10 finder names pass every check, the best of the others fill the list. This replaces "deal-breaker" below.
@@ -343,4 +344,4 @@ divine-name source texts), the old unused data files, the saved people list (pri
   rules do not apply; Pvt. Ltd. left out). The brand option of the Name finder still uses the personal-name rules.
   `nameGraph` (Graph Theory, Chaldean values) is in Placement and Company name, shown only, not scored. Dasha tab: Previous /
   Now / Next buttons. `dashaPeriods` now always reaches 5 years past the age, which the score's "next 5 years" needs.
-- 12-19 later (overrides the compound rule above): every Moon compound incl. 20 is a "!"; 16, 61, 18, 19 are a "!" on or off the master; 17 is ✕. Also for phone and date-of-birth colours (`nameCp`). Raj Yoga tests still use `cpInfo`.
+- 12-19 Compound colours depend on the master number (`nameCp` / `baseCp`); date of birth written out under its box.

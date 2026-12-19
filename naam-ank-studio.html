@@ -113,7 +113,7 @@ textarea:disabled { opacity: .6; }
 
 /* ---------- the person: a file header, not a card ---------- */
 .person { display: grid; gap: var(--s4); }
-.pfields { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, .9fr) auto; gap: var(--s3) var(--s5); align-items: end; }
+.pfields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1.4fr) minmax(0, 1.1fr) minmax(0, .7fr) minmax(0, .9fr) auto; gap: var(--s3) var(--s5); align-items: end; }
 @media (max-width: 980px) { .pfields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pfields .f-name { grid-column: 1 / -1; } }
 .pfields .f-name input { font: 500 26px/1.2 var(--display); padding-bottom: 6px; }
 .agebox { font: 500 18px var(--mono); min-height: 44px; display: flex; align-items: center; white-space: nowrap; border-bottom: 1px solid transparent; }
@@ -180,6 +180,10 @@ button.kc:hover { background: var(--surface); }
 .prep td:first-child { color: var(--muted); width: 38%; }
 .prep .prow { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: var(--s4); align-items: start; }
 .prep ul { margin: 4px 0; padding-left: 18px; font-size: 14px; } .prep h3 { margin: var(--s4) 0 var(--s1); font-size: 15px; }
+.prep h3.rsec { font: 500 22px var(--display); margin-top: var(--s5); padding-top: var(--s3); border-top: 2px solid var(--fg); }
+.prep h4 { margin: var(--s3) 0 2px; font-size: 14.5px; }
+.prep ul.rlife { list-style: none; padding-left: 0; } .prep ul.rlife li { padding: 3px 0 3px 10px; border-left: 3px solid transparent; line-height: 1.5; }
+.prep ul.rlife li.rg { border-left-color: var(--vp2); } .prep ul.rlife li.rb { border-left-color: var(--vn2); } .prep ul.rlife li.rw { border-left-color: var(--hl); }
 @media print { body.printing > *:not(.prep) { display: none !important; } .prep { position: static; padding: 0; } .prep .pbar { display: none; } .prep .kgrid > div { height: 62px; font-size: 26px; } }
 
 /* ---------- tabs: a contents line that stays with you ---------- */
@@ -551,6 +555,37 @@ details.kbd .kb { font-size: 13.5px; }
 .flist .row b { font: 500 18px var(--display); }
 .flist .row .grow { flex: 1; }
 .ry { font-weight: 600; color: var(--vp2); white-space: nowrap; margin-top: 2px; }
+.dobwrap { display: flex; align-items: stretch; gap: 6px; }
+.dobwrap input[type="text"] { flex: 1; min-width: 0; }
+.dcal { position: relative; display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r); font-size: 12.5px; color: var(--accent); cursor: pointer; white-space: nowrap; min-height: 40px; }
+.dcal input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
+.sfront { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--s2); margin: var(--s2) 0 var(--s3); }
+.sfront .lab { font-size: 12.5px; color: var(--muted); margin-right: var(--s1); }
+.sfl { display: flex; flex-wrap: wrap; gap: 6px; }
+.schip { font: 500 13px var(--body); padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); cursor: pointer; min-height: 34px; }
+.schip:hover { border-color: var(--fg); }
+.schip.cur { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.fmust { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2px var(--s4); margin: var(--s2) 0; }
+.lr #lrOut { display: grid; gap: var(--s5, 24px); max-width: 80ch; }
+.lrsec { display: grid; gap: var(--s2); }
+.lrsec > h3 { padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
+.lrl { margin: 0; font-size: 14px; line-height: 1.55; border-left: 3px solid transparent; padding-left: var(--s3, 10px); }
+.lrl.good { border-left-color: var(--vp2); } .lrl.bad { border-left-color: var(--vn2); } .lrl.warn { border-left-color: var(--hl); }
+.lrs { font: 12px var(--body); color: var(--faint); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--faint) 40%, transparent); text-underline-offset: 3px; text-align: left; }
+.lrs:hover:not(:disabled) { color: var(--accent); } .lrs:disabled { cursor: default; text-decoration: none; }
+
+.rylist { display: grid; gap: 0; border-top: 1px solid var(--line); margin: var(--s2) 0 var(--s4); }
+.ryrow { display: grid; grid-template-columns: 28px minmax(150px, 220px) 150px 1fr; gap: 4px var(--s3); align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rymark { font: 600 16px var(--mono); text-align: center; }
+.ryname { font-weight: 600; }
+.rystate { font-size: 13px; color: var(--muted); }
+.rytxt { font-size: 13.5px; color: var(--muted); }
+.ry-good .rymark, .ry-good .rystate { color: var(--vp2); }
+.ry-bad .rymark, .ry-bad .rystate { color: var(--vn2); }
+.ry-warn .rymark { color: var(--hl); }
+.rydet { margin: var(--s3) 0; }
+.rydet > summary { cursor: pointer; color: var(--accent); min-height: 36px; display: flex; align-items: center; }
+@media (max-width: 720px) { .ryrow { grid-template-columns: 24px 1fr auto; } .rytxt { grid-column: 2 / -1; } }
 .pyr { font-family: var(--mono); font-size: 14px; line-height: 1.55; overflow-x: auto; background: var(--surface); padding: 10px 12px; border: 1px solid var(--line); }
 </style>
 </head>
@@ -571,7 +606,7 @@ details.kbd .kb { font-size: 13.5px; }
   <section class="person" aria-label="Person">
     <div class="pfields">
       <div class="field f-name"><label for="nameIn">Name</label><input type="text" id="nameIn" value="Deivyanshuu M Singh" autocomplete="off" spellcheck="false"></div>
-      <div class="field"><label for="dobIn">Date of birth (DD-MM-YYYY)</label><input type="text" id="dobIn" class="mono" placeholder="02-12-2000" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label for="dobIn">Date of birth</label><div class="dobwrap"><input type="text" id="dobIn" class="mono" placeholder="DD-MM-YYYY" inputmode="numeric" autocomplete="off" aria-describedby="dobHint"><label class="dcal" title="Pick from a calendar"><span aria-hidden="true">Calendar</span><input type="date" id="dobPick" aria-label="Pick the date of birth from a calendar"></label></div><span class="note" id="dobHint">Digits are enough: 05041990</span></div>
       <div class="field"><label for="phoneIn">Phone number</label><input type="text" id="phoneIn" class="mono" placeholder="98765 43210" inputmode="tel" autocomplete="off"></div>
       <div class="field"><span class="lab" id="ageLab">Age today</span>
         <div class="agebox" id="ageBox">—</div>
@@ -581,12 +616,12 @@ details.kbd .kb { font-size: 13.5px; }
         </div>
       </div>
       <div class="field"><label for="masterIn">Master numbers</label><input type="text" id="masterIn" class="mono" placeholder="e.g. 5, 6, 23" autocomplete="off"></div>
-      <div class="field"><label for="overIn">Overpowered numbers</label><input type="text" id="overIn" class="mono" placeholder="from the grid" autocomplete="off" title="Leave empty to work it out from the Ank Kundali (Moolank or Bhagyank written more than once). Type the numbers you judge overpowered (e.g. 9, 1), or none."></div>
       <div class="field"><span class="lab">&nbsp;</span><button class="btn primary" id="saveName" type="button">Save person</button> <button class="btn" id="repBtn" type="button">Report</button></div>
     </div>
     <p class="perr" id="dobErr" hidden></p>
     <p class="perr" id="nameErr" hidden></p>
     <p class="note" id="saveNameMsg">People save automatically when you finish typing (Enter or click away).</p>
+    <div class="sfront" id="sFront" hidden><span class="lab">Saved charts</span><div class="sfl" id="sFrontList"></div><button class="kbbtn" id="sFrontAll" type="button">All saved</button></div>
     <div class="keys" id="keys" aria-label="Key numbers acting in this person's life"></div>
     <div class="kfront" id="kFront">
       <div class="kfhead"><h2>Ank Kundali</h2><button class="kbbtn" id="kfToggle" type="button" aria-controls="kfBody">Hide</button><button class="kbbtn" id="kfMore" type="button">Full analysis ↗</button></div>
@@ -605,6 +640,7 @@ details.kbd .kb { font-size: 13.5px; }
     <button class="mtab" role="tab" data-grp="find" data-tab="finder" aria-selected="false">Name finder</button>
     <button class="mtab" role="tab" data-grp="fix" data-tab="correct" aria-selected="false">Name correction</button>
     <button class="mtab" role="tab" data-grp="fix" data-tab="review" aria-selected="false">Review &amp; compare</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="life" aria-selected="false">Life reading</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="sounds" aria-selected="true">Sounds</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="combos" aria-selected="false">Combinations</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="place" aria-selected="false">Placement</button>
@@ -613,7 +649,7 @@ details.kbd .kb { font-size: 13.5px; }
     <button class="mtab" role="tab" data-grp="person" data-tab="dasha" aria-selected="false">Dasha</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="kundali" aria-selected="false">Ank Kundali</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="first" aria-selected="false">First letters</button>
-    <button class="mtab" role="tab" data-grp="person" data-tab="checks" aria-selected="false">Notes checks <span id="checksCount"></span></button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="checks" aria-selected="false">All checks <span id="checksCount"></span></button>
     <button class="mtab" role="tab" data-grp="notes" data-tab="notes" aria-selected="false">Notes library</button>
     <button class="mtab" role="tab" data-grp="notes" data-tab="saved" aria-selected="false">Saved <span id="savedCount"></span></button>
     <button class="mtab" role="tab" data-grp="notes" data-tab="rate" aria-selected="false">Ratings &amp; notes</button>
@@ -758,7 +794,29 @@ details.kbd .kb { font-size: 13.5px; }
         </div>
       </div>
 
-      <div class="fbar fgo">
+            <div class="fstep" id="fsMust">
+        <span class="fnum">✓</span>
+        <div class="fbody">
+          <h3>Rules that must hold</h3>
+          <p class="note">A name that breaks a ticked rule is not shown. Untick a rule to let such names through; they are then only ranked lower.</p>
+          <div class="fmust">
+            <label class="check"><input type="checkbox" id="fmR1" checked> 1st letter friendly with the Name Number (Rajyog 1). Neutral is let through</label>
+            <label class="check"><input type="checkbox" id="fmR1s"> Rajyog 1 strong only: friend or the same number, not neutral</label>
+            <label class="check"><input type="checkbox" id="fm12" checked> 1st and 2nd letters never enemies</label>
+            <label class="check"><input type="checkbox" id="fm2N" checked> 2nd letter not an enemy of the Name Number</label>
+            <label class="check"><input type="checkbox" id="fm91" checked> 9th letter not an enemy of the 1st (Rajyog 2)</label>
+            <label class="check"><input type="checkbox" id="fmR2"> Rajyog 2 formed: 1st and 9th letters friends or the same number</label>
+            <label class="check"><input type="checkbox" id="fmNeg" checked> No negative combination at all</label>
+            <label class="check"><input type="checkbox" id="fmSoft"> No “neutral to negative” combination either</label>
+            <label class="check"><input type="checkbox" id="fmRy"> At least one more Raj Yoga (2, 3, Golden 4, Silver 5 or Lakshmi Lock 7)</label>
+          </div>
+          <div class="frow">
+            <div class="field"><label for="fmAvoid">Combinations that must not be in the name</label><input type="text" id="fmAvoid" class="mono" placeholder="e.g. 4-8, 6-8, 3-6" autocomplete="off"></div>
+            <div class="field"><label for="fmMin">Lowest score shown</label><select id="fmMin"><option value="0">Any score</option><option value="50">50 and up</option><option value="60">60 and up</option><option value="70">70 and up</option><option value="80">80 and up</option></select></div>
+          </div>
+        </div>
+      </div>
+<div class="fbar fgo">
         <button class="btn primary" id="fGo" type="button">Find names</button>
         <label class="field" style="min-width:170px"><span class="lab">Sort by</span>
           <select id="fSort"><option value="fit">Best overall: numbers and how well known</option><option value="score">Highest score (out of 100)</option><option value="used">Most used today</option><option value="short">Shortest first</option><option value="az">A to Z</option></select></label>
@@ -829,6 +887,7 @@ details.kbd .kb { font-size: 13.5px; }
         <div class="fbody">
           <h3>Surname</h3>
           <div class="frow">
+            <div class="field wide"><label for="cxSurs">Possible surnames</label><input type="text" id="cxSurs" placeholder="e.g. Sharma, Sharmaa, Verma" autocomplete="off" spellcheck="false"></div>
             <div class="field"><label for="cxSurMode">Other surnames to suggest</label>
               <select id="cxSurMode"><option value="sim">Ones that sound like it</option><option value="any">Any common Indian surname</option></select></div>
             <div class="field"><label for="cxSurReg">From</label>
@@ -875,7 +934,7 @@ details.kbd .kb { font-size: 13.5px; }
         <p class="note">Spelling: the first name is respelt with changes that keep the sound (a / aa, i / ee, u / oo, t / th, v / w, x / ksh, ph / f, q / k, au / ou, shr / sr, ai / ay at the end, a doubled consonant, and, with close sounds on, i / ei, iya / ia, ch / chh, u / uu at the end and a final a for boys). Silent letters are tried too: an H before R at the start (Rithik → Hrithik), Rh (Ria → Rhia) and a final h can be dropped (Shivah → Shiva). One, two and three changes are tried together. The first letter stays unless you allow it to change; a silent H or Rh may always be added. Spellings no family would write are left out: a letter twice in a row in the first 5 places, three vowels in a row (Hreieta), a silent H together with ei.</p>
         <p class="note">Surname: with “Also respell the surname” on, the surname is respelt with the same rules (Sharma → Sharmaa), so a suggestion can change the first name and the surname together. A surname's opening Th stays (Thakur, not Takur). “Suggest surnames” tries other Indian surnames with the first name as typed and its best spellings: ones that open with the same sounds (Thakur → Thakkar, Thakore), or any surname found at least 20,000 times. The surnames come from the electoral rolls of 35 states and union territories (the instate surname counts: about 5,900 surnames found 1,500 times or more, kept after machine-made spellings, titles such as Devi and Begam, and fathers' given names in the South are taken out; and about 1,500 more found at least 300 times in the open part of those counts, about a third of the rolls, cleaned the same way and read one by one), with a short hand-made list for the few it lacks (Iyer). A surname found more often ranks a little higher. “From all of India” can be narrowed to one region. They are numbered N1, N2 …</p>
         <p class="note">Compare: type two card numbers (0 is the name as typed, 1, 2 … the spellings, S1 … the similar names, N1 … the surnames) or any full names. The table shows both side by side with the difference, and below it which ✕ and ! go, stay and come new.</p>
-        <p class="note">Score out of 100, the same everywhere in the studio: compounds on the masters 25 · key letters 20 (Rajyog 1: the 1st letter and the Name Number 8; the 2nd letter with the 1st letter and the Name Number 7; the 9th letter with the 1st 5) · no negative combination 15 · name dasha now and for the next 5 years 15 · Raj Yogas 15 (Rajyog 2: 3 when the same number, 2 when friends; Rajyog 3, Golden 4, Silver 5, Lakshmi Lock 7: 3 each) · everything else 10 (2 off per ✕, half a point per !). A deal-breaker caps the score at 49 and the name is marked “Not recommended”: a compound off the masters or to avoid, Rajyog 1 missing, an enemy at the 1st, 2nd or 9th letter, the 1st letter against the Moolank, or any negative combination. Ank Kundali (date of birth) issues are not counted.</p>
+        <p class="note">Score out of 100, the same everywhere in the studio: compounds on the masters 25 · key letters 20 (Rajyog 1: the 1st letter and the Name Number 8, neutral 5; the 2nd letter with the 1st letter and the Name Number 7; the 9th letter with the 1st 5) · no negative combination 15 · name dasha now and for the next 5 years 15 · Raj Yogas 15 (Rajyog 2: 3 when the same number, 2 when friends; Rajyog 3, Golden 4, Silver 5, Lakshmi Lock 7: 3 each) · everything else 10 (2 off per ✕, half a point per !). A deal-breaker caps the score at 49 and the name is marked “Not recommended”: a compound off the masters or to avoid, the 1st letter an enemy of the Name Number (Rajyog 1 broken; neutral is acceptable and only weaker), an enemy at the 2nd or 9th letter, the 1st letter against the Moolank, or any negative combination. Ank Kundali (date of birth) issues are not counted.</p>
         <p class="note">Ranking: a name with a deal-breaker never comes above one without. Then the score, then the intention chosen under “Balance for”. Spellings that need more changes rank a little lower. “Best names overall” puts the respellings and the names that keep part of the sound (Divyanshu → Anshue) together.</p>
         <p class="note">Similar names: names from the name lists that share at least four sounds in a row with the name (Anshul, Anshuman and Priyansh share “ansh” with Priyanshu), plus a few made from that shared part with a common ending, marked invented. Each is scored the same way, with its own best spelling.</p>
       </details>
@@ -957,12 +1016,27 @@ details.kbd .kb { font-size: 13.5px; }
   </section>
 
   <!-- PLACEMENT -->
+  <!-- LIFE READING -->
+  <section class="pane" id="pane-life" role="tabpanel" hidden>
+    <div class="panel lr">
+      <div><h2>Life reading</h2><p class="note">Read from the name and date of birth above, using only your class notes and slides. Each line names its source; tap it to open those notes.</p></div>
+      <div id="lrOut"></div>
+    </div>
+  </section>
+
   <section class="pane" id="pane-rajyog" role="tabpanel" hidden>
     <div class="panel">
       <h2>Raj Yogas in this name</h2>
       <div class="score"><span class="big" id="ryScore">—</span><span class="of" id="ryOf"></span></div>
-      <div class="field" style="max-width:260px;margin:6px 0 10px"><label for="lakIn">Lakshmi Ank Number (for Rajyog 7)</label><input type="text" id="lakIn" class="mono" placeholder="from the date of birth" inputmode="numeric" autocomplete="off" title="Worked out from the date of birth. Type a number only to override it."></div>
       <div id="ryOut"></div>
+      <details class="rydet"><summary>Adjust: overpowered numbers, Lakshmi Ank</summary>
+        <div class="frow">
+          <div class="field"><label for="overIn">Overpowered numbers (for Golden Rajyog 4)</label><input type="text" id="overIn" class="mono" placeholder="from the grid" autocomplete="off"></div>
+          <div class="field"><label for="lakIn">Lakshmi Ank Number (for Rajyog 7)</label><input type="text" id="lakIn" class="mono" placeholder="from the date of birth" inputmode="numeric" autocomplete="off"></div>
+        </div>
+        <p class="note">Overpowered numbers: empty means the studio reads them from the Ank Kundali (the Moolank or Bhagyank written more than once). Type the numbers you judge overpowered (e.g. 9, 1), or “none”. A Golden Rajyog on an overpowered number is still formed, but not recommended. Lakshmi Ank: worked out from the date of birth; type a number only to override it.</p>
+      </details>
+      <div id="ryMore"></div>
       <p class="note">From the Rajyog class (Advanced Name Numerology). Rajyog relates to material success only: name, fame, recognition, wealth, power. BN Birth Number · DN Destiny Number · IN Impression/Soul (vowels) · EN Expression (consonants) · FN First name · NN Name Number (full name) · PN Pyramid · HN Habit (letters).</p>
     </div>
   </section>
@@ -1020,7 +1094,7 @@ details.kbd .kb { font-size: 13.5px; }
         <label class="check"><input type="checkbox" id="incCentury" checked> Include the century in the Bhagyank sum</label>
       </div>
       <div id="kOut"></div>
-      <div class="legend"><span><b class="t-M">5</b>Moolank</span><span><b class="t-B">5</b>Bhagyank</span><span><b class="t-Z">5</b>Zodiac no.</span><span><b class="t-K">5</b>Backseater no.</span><span><b class="t-O">5</b>Date digits</span></div>
+      <div class="legend"><span><b class="t-M">0</b>Moolank</span><span><b class="t-B">0</b>Bhagyank</span><span><b class="t-Z">0</b>Zodiac no.</span><span><b class="t-K">0</b>Backseater no.</span><span><b class="t-O">0</b>Date digits</span></div>
       <p class="note">Same rules as the Ank Kundali Explorer: Moolank written only when it differs from the birth day; Bhagyank always written; Zodiac and Backseater numbers written only if that digit is already in the grid; no Backseater when the 2-digit year has a 0.</p>
     </div>
   </section>
@@ -4444,7 +4518,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     let d, m, y, mm = s.match(/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$/);
     if (mm) { d = +mm[1]; m = +mm[2]; y = +mm[3]; }
     else if ((mm = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) { y = +mm[1]; m = +mm[2]; d = +mm[3]; }
-    else if ((mm = s.match(/^(\d{2})(\d{2})(\d{4})$/))) { d = +mm[1]; m = +mm[2]; y = +mm[3]; }
+    else if ((mm = s.replace(/[\s.\/-]/g, "").match(/^(\d{2})(\d{2})(\d{4})$/))) { d = +mm[1]; m = +mm[2]; y = +mm[3]; }
     else return { error: "Type the date as DD-MM-YYYY, for example 23-10-1987." };
     const t = new Date(y, m - 1, d);
     if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) return { error: "That date does not exist on the calendar." };
@@ -4989,7 +5063,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     f("Moolank–Bhagyank", relText(pairVerdict(k.moolank, k.bhag, PLANET), k.moolank, k.bhag).replace(/\s*\(.*$/, ""));
     side.appendChild(facts);
     const lg = el("div", "legend");
-    [["M", "Moolank"], ["B", "Bhagyank"], ["Z", "Zodiac no."], ["K", "Backseater"], ["O", "Date digits"]].forEach(([t, l]) => { const s = el("span"); s.append(el("b", "t-" + t, "5"), l); lg.appendChild(s); });
+    [["M", "Moolank"], ["B", "Bhagyank"], ["Z", "Zodiac no."], ["K", "Backseater"], ["O", "Date digits"]].forEach(([t, l]) => { const s = el("span"); s.append(el("b", "t-" + t, "0"), l); lg.appendChild(s); });
     side.appendChild(lg);
     body.appendChild(side);
     // the small copy at the corner, shown when the big one is scrolled away
@@ -5696,10 +5770,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const rel = (a, b) => a === b ? "same" : pairVerdict(a, b).v;
     const r1 = rel(n1, nb), r2 = rel(n1, n9);
     if (r1 === "same" || r1 === "friend") add("good", "Rajyog 1 formed: Name Mulank " + L[0] + " (" + n1 + ") and Name Bhagyank " + nb + " are " + (r1 === "same" ? "the same number" : "friends"), "Mandatory Rajyog: supports name, fame, recognition, wealth, power and material success.", "RAJYOG");
-    else add("bad", "Rajyog 1 missing: Name Mulank " + L[0] + " (" + n1 + ") and Name Bhagyank " + nb + " are " + (r1 === "enemy" ? "enemies" : "only neutral"), "Your notes: this is a mandatory Rajyog to have in a name. Make the first letter friendly with the full name's number.", "RAJYOG");
+    // neutral is acceptable: the Rajyog is only not strong (owner, Dec 19); enemies are the problem
+    else if (r1 === "enemy") add("bad", "Rajyog 1 missing: Name Mulank " + L[0] + " (" + n1 + ") and Name Bhagyank " + nb + " are enemies", "Your notes: this is a mandatory Rajyog to have in a name. Make the first letter friendly with the full name's number.", "RAJYOG");
+    else add("ok", "Rajyog 1 weak: Name Mulank " + L[0] + " (" + n1 + ") and Name Bhagyank " + nb + " are neutral", "Acceptable: not enemies, so no problem, but the Rajyog is not strong. Friends or the same number make it strong.", "RAJYOG");
     if (r2 === "same") add("good", "Rajyog 2 formed (strong): 1st letter " + L[0] + " and 9th letter " + c9 + " are the same number (" + n1 + ")", "Enhances luck; most powerful when both placements are the same number.", "RAJYOG");
     else if (r2 === "friend") add("good", "Rajyog 2 formed: 1st letter " + L[0] + " (" + n1 + ") and 9th letter " + c9 + " (" + n9 + ") are friends", "Enhances luck.", "RAJYOG");
-    else add(r2 === "enemy" ? "warn" : "warn", "Rajyog 2 not formed: 1st letter " + L[0] + " (" + n1 + ") and 9th letter " + c9 + " (" + n9 + ") are " + (r2 === "enemy" ? "enemies" : "only neutral"), "Your notes: we should always try to incorporate this Rajyog into a name.", "RAJYOG");
+    else if (r2 === "enemy") add("bad", "Rajyog 2 not formed: 1st letter " + L[0] + " (" + n1 + ") and 9th letter " + c9 + " (" + n9 + ") are enemies", "Your notes: we should always try to incorporate this Rajyog into a name. Enemies here are a problem.", "RAJYOG");
+    else add("ok", "Rajyog 2 not formed: 1st letter " + L[0] + " (" + n1 + ") and 9th letter " + c9 + " (" + n9 + ") are neutral", "Acceptable. Friends or the same number would form this Rajyog and enhance luck.", "RAJYOG");
 
     // Rajyog 3: the full name's compound spelt by letters side by side (spaces left out) is a Rajyog; in reverse order a
     // Super Rajyog. Repeats, or both ways, add no more power. A compound that reads the same both ways (55) is taken
@@ -5825,7 +5902,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       return { pos: i, L, n, area, extra, checks, s, from };
     });
   }
-  const PLWORD = { friend: "friend", ok: "neutral", same: "same number", enemy: "enemy", unknown: "not listed" };
+  const PLWORD = { friend: "friend", ok: "neutral · acceptable", same: "same number", enemy: "enemy", unknown: "not listed" };
   function placementRows() {
     const pl = placementList(); if (!pl) return [];
     // the 1st letter against the Moolank is already in "First alphabet": left out here so it is not counted twice
@@ -5844,8 +5921,29 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const rows = rajyogRows(), sc = $("ryScore"), of = $("ryOf");
     if (!rows.length) { sc.textContent = "—"; of.textContent = ""; out.appendChild(el("p", "note", "Type a name to see its Raj Yogas.")); return; }
     const formed = rows.filter((r) => r.s === "good").length;
-    sc.textContent = formed + " of 6"; of.textContent = "Raj Yogas formed (1–5 and 7); Bronze 6 is shown as ticks for you to judge" + (P.dob ? "" : " · add a date of birth for Golden Rajyog 4");
-    // the numbers, one per line
+    const r1 = rows.find((r) => /^Rajyog 1/.test(r.t)) || {};
+    sc.textContent = formed + " of 6";
+    of.textContent = "Raj Yogas formed (Rajyog 1–5 and Lakshmi Lock 7)" + (r1.s === "bad" ? " · Rajyog 1 is broken: the first letter is an enemy of the Name Number" : r1.s === "ok" ? " · Rajyog 1 is weak (neutral): acceptable" : "") + (P.dob ? "" : " · add a date of birth for Golden Rajyog 4 and Lakshmi Lock 7");
+    // 1. every Raj Yoga, one line each: formed, weak, not formed, or a problem
+    const NAMES = [["1", "Rajyog 1", /^Rajyog 1/], ["2", "Rajyog 2", /^Rajyog 2/], ["3", "Rajyog 3", /Rajyog 3/], ["4", "Golden Rajyog 4", /Golden Rajyog 4/], ["5", "Silver Rajyog 5", /Silver Rajyog 5/], ["6", "Bronze Rajyog 6", /Bronze Rajyog 6/], ["7", "Lakshmi Lock Rajyog 7", /Lakshmi Lock Rajyog 7/]];
+    const list = el("div", "rylist");
+    NAMES.forEach(([n, name, re]) => {
+      const r = rows.find((x) => re.test(x.t)); if (!r) return;
+      const bronze = n === "6";
+      const st = bronze ? "info" : r.s === "good" ? "good" : r.s === "bad" ? "bad" : r.s === "warn" ? "warn" : /weak/.test(r.t) ? "weak" : "none";
+      const word = { good: "Formed", bad: "Problem", warn: "Not counted", weak: "Weak · acceptable", none: "Not formed", info: "Your reading" }[st];
+      const row = el("div", "ryrow ry-" + st);
+      row.append(el("span", "rymark", { good: "✓", bad: "✕", warn: "!", weak: "~", none: "·", info: "?" }[st]), el("span", "ryname", name), el("span", "rystate", word));
+      const txt = r.t.replace(/^(Super |Golden |Silver |Bronze |Lakshmi Lock )?Rajyog \d( formed| missing| weak| not formed| not counted)?(\s*\(strong\))?:?\s*/, "");
+      row.appendChild(el("div", "rytxt", (/\(strong\)/.test(r.t) ? "Strong. " : /^Super/.test(r.t) ? "Super Rajyog. " : "") + txt));
+      list.appendChild(row);
+    });
+    out.appendChild(list);
+    // 2. the numbers and the pyramids, for checking
+    const more = $("ryMore"); more.textContent = "";
+    const det = el("details", "rydet"); det.appendChild(el("summary", "", "The numbers and pyramids (BN, DN, IN, EN, FN, NN, PN, HN)"));
+    more.appendChild(det);
+    const box = det;
     const LL = P.words.join(""), vs = LL.split("").filter((c) => "AEIOU".includes(c)), cs = LL.split("").filter((c) => !"AEIOU".includes(c));
     const sumL = (a) => a.reduce((t, c) => t + CHALDEAN[c], 0), pyr = namePyramid(LL);
     const goodC = (n) => n < 10 ? "single digit" : KARMIC_N[n] ? "karmic" : SEMI_N[n] ? "semi-karmic" : ((cpInfo(n) || {}).v || "ok");
@@ -5860,28 +5958,22 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       tr.append(el("td", "mono", ab), el("td", "", lab), el("td", "mono", n == null ? "—" : n + (n > 9 ? " → " + reduce1(n) : "")), el("td", "note", n == null ? "needs a date of birth" : cname(n) || (g === "single digit" ? "single digit" : g)), el("td", "", br && n != null ? (ok ? "✓" : "✕ " + (g === "bad" ? "avoid" : g === "warn" ? "caution" : g)) : ""));
       nt.appendChild(tr);
     });
-    out.appendChild(el("h3", "", "The numbers"));
-    const nw = el("div", "scroll"); nw.appendChild(nt); out.appendChild(nw);
-    // the whole pyramid
-    out.appendChild(el("h3", "", "Pyramid"));
-    const W = pyr.rows[0].length, lines = [LL.toUpperCase().split("").join(" ")].concat(pyr.rows.map((r) => r.join(" ")));
+    const nw = el("div", "scroll"); nw.appendChild(nt); box.appendChild(nw);
+    box.appendChild(el("h3", "", "Name pyramid"));
+    const lines = [LL.toUpperCase().split("").join(" ")].concat(pyr.rows.map((r) => r.join(" ")));
     if (pyr.rows.length && pyr.rows[pyr.rows.length - 1].length === 2) { const last = pyr.rows[pyr.rows.length - 1]; lines.push(String(reduce1(last[0] + last[1]))); }
-    const pre = el("pre", "pyr", lines.map((ln, i) => " ".repeat(i === 0 ? 0 : Math.max(0, i - 1)) + ln + (i === lines.length - 2 && lines.length > 2 ? "     ← PN " + pyr.c : i === lines.length - 1 && lines.length > 2 ? "      ← apex" : "")).join("\n"));
-    out.appendChild(pre);
+    box.appendChild(el("pre", "pyr", lines.map((ln, i) => " ".repeat(i === 0 ? 0 : Math.max(0, i - 1)) + ln + (i === lines.length - 2 && lines.length > 2 ? "     ← PN " + pyr.c : i === lines.length - 1 && lines.length > 2 ? "      ← apex" : "")).join("\n")));
     if (la) {
-      out.appendChild(el("h3", "", "Lakshmi Ank pyramid (date of birth)"));
+      box.appendChild(el("h3", "", "Lakshmi Ank pyramid (date of birth)"));
       const dl = [la.rows[0].join(" ")].concat(la.rows.slice(1).map((r) => r.join(" ")), [String(la.apex)]);
-      out.appendChild(el("pre", "pyr", dl.map((ln, i) => " ".repeat(i) + ln + (i === dl.length - 2 ? "     ← Lakshmi Ank " + la.c : i === dl.length - 1 ? "      ← apex" : "")).join("\n")));
+      box.appendChild(el("pre", "pyr", dl.map((ln, i) => " ".repeat(i) + ln + (i === dl.length - 2 ? "     ← Lakshmi Ank " + la.c : i === dl.length - 1 ? "      ← apex" : "")).join("\n")));
     }
-    out.appendChild(el("h3", "", "Raj Yogas"));
+    // 3. every line with its detail from the notes
+    const d2 = el("details", "rydet"); d2.appendChild(el("summary", "", "Full detail from the Rajyog class"));
     const tw = el("div", "scroll"), t = el("table", "tbl"), hr = el("tr");
     ["", "Raj Yoga", "Detail"].forEach((x) => hr.appendChild(el("th", "", x))); t.appendChild(hr);
-    rows.forEach((r) => {
-      const tr = el("tr");
-      tr.append(el("td", "", r.s === "good" ? "✓" : r.s === "bad" ? "✕" : r.s === "warn" ? "!" : "·"), el("td", "", r.t), el("td", "note", r.d || ""));
-      t.appendChild(tr);
-    });
-    tw.appendChild(t); out.appendChild(tw);
+    rows.forEach((r) => { const tr = el("tr"); tr.append(el("td", "", r.s === "good" ? "✓" : r.s === "bad" ? "✕" : r.s === "warn" ? "!" : "·"), el("td", "", r.t), el("td", "note", r.d || "")); t.appendChild(tr); });
+    tw.appendChild(t); d2.appendChild(tw); more.appendChild(d2);
   }
   function renderPlacement() {
     const out = $("plOut"); if (!out) return; out.textContent = "";
@@ -5984,43 +6076,43 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const pi = cpInfo(P.phoneC);
       k.appendChild(flag(kc(is48(P.phoneC) || (pi && pi.v === "bad") || [45, 54].includes(P.phoneC) ? "bad" : pi && pi.v === "good" ? "good" : "", "Phone compound", P.phoneC, reduceChain(P.phoneC).join(" → ") + (pi ? " · " + pi.name : ""), [45, 54].includes(P.phoneC) ? "not for mobile (notes)" : ""), P.phoneC));
     }
+    const click = (c, tab) => { c.style.cursor = "pointer"; c.tabIndex = 0; c.setAttribute("role", "button"); c.addEventListener("click", () => showTab(tab)); c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTab(tab); } }); return c; };
     if (P.words.length) {
       const ch = cpSys !== "py";
       const ci = (n) => { const x = ch ? cpInfo(n) : null; return x ? (x.v === "bad" ? "bad" : x.v === "good" ? "good" : x.v === "warn" ? "warn" : "") : ""; };
+      // the name's score out of 100 (the same score as the finder and the correction)
+      const ns = nameScoreNow();
+      if (ns) { const c = kc(ns.clean ? (ns.total >= 70 ? "good" : "") : "bad", "Name score", ns.total + "/100", ns.clean ? (ns.total >= 80 ? "excellent" : ns.total >= 70 ? "good" : ns.total >= 60 ? "fair" : "weak") + " · see how" : "not recommended · see why"); c.title = ns.why + (ns.fails.length ? "\nNot recommended: " + ns.fails.join("; ") : ""); click(c, "checks"); k.appendChild(c); }
       k.appendChild(flag(kc(ci(P.firstC), "First name compound", P.firstC, reduceChain(P.firstC).join(" → ") + (ch ? " · " + (cpInfo(P.firstC) || { name: "Chald." }).name : " · Pyth."), same(P.firstC)), ch ? P.firstCh : null));
       k.appendChild(flag(kc(ci(P.fullC), "Full name compound", P.fullC, reduceChain(P.fullC).join(" → ") + (ch && cpInfo(P.fullC) ? " · " + cpInfo(P.fullC).name : ""), same(P.fullC)), ch ? P.fullCh : null));
-      const cur = currentDasha(nameIn.value, P.ageObj.age);
-      k.appendChild(kc("", "Running dasha", cur ? cur.l : "—", "age " + fmtAge(P.ageObj.age) + (cur ? " · " + fmtAge(cur.end - P.ageObj.age) + " left" : "")));
-      const f = P.first;
-      const sc = soundScore(nameIn.value);
-      k.appendChild(kc(sc < 0 ? "bad" : sc > 0 ? "good" : "", "Sound score", (sc > 0 ? "+" : "") + sc, "two-letter pairs"));
-      const nc = nameCombos();
-      k.appendChild(kc("", "Combinations", nc.combos.length ? nc.combos.map((c) => label(c.k)).join(", ") : "none", nc.combos.length ? nc.combos.map((c) => "×" + c.f).join(", ") : "no shared counts"));
+      { const rr = rajyogRows(); if (rr.length) {
+        const nf = rr.filter((x) => x.s === "good").length, r1 = rr.find((x) => /^Rajyog 1/.test(x.t)) || {};
+        const names = rr.filter((x) => x.s === "good").map((x) => (x.t.match(/Rajyog (\d)/) || [])[1]).filter(Boolean);
+        k.appendChild(click(kc(r1.s === "bad" ? "bad" : nf ? "good" : "", "Raj Yogas", nf + " of 6", r1.s === "bad" ? "Rajyog 1 broken (enemies)" : names.length ? "formed: " + [...new Set(names)].join(", ") : "none formed"), "rajyog"));
+      } }
       const pl = placementList();
       if (pl) {
         const nb = pl.filter((x) => x.s === "bad").length, nw = pl.filter((x) => x.s === "warn").length;
-        const pc = kc(nb ? "bad" : nw ? "warn" : "good", "Placement", nb || nw ? nb + " ✕ · " + nw + " !" : "All suit", "open Placement");
-        pc.style.cursor = "pointer"; pc.tabIndex = 0; pc.setAttribute("role", "button");
-        pc.addEventListener("click", () => showTab("place"));
-        pc.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTab("place"); } });
-        k.appendChild(pc);
+        k.appendChild(click(kc(nb ? "bad" : nw ? "warn" : "good", "Placement", nb || nw ? nb + " ✕ · " + nw + " !" : "All suit", nb || nw ? "enemies in the letter places" : "no enemies; neutral is fine"), "place"));
       }
-      { const rr = rajyogRows(); if (rr.length) {
-        const nf = rr.filter((x) => x.s === "good").length, r1 = rr.find((x) => /^Rajyog 1/.test(x.t));
-        const rc = kc(r1 && r1.s === "bad" ? "bad" : nf ? "good" : "", "Raj Yogas", nf + " of 6", r1 && r1.s === "bad" ? "Rajyog 1 missing · open" : "open Raj Yoga");
-        rc.style.cursor = "pointer"; rc.tabIndex = 0; rc.setAttribute("role", "button");
-        rc.addEventListener("click", () => showTab("rajyog"));
-        rc.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTab("rajyog"); } });
-        k.appendChild(rc);
-      } }
+      const nc = nameCombos();
+      k.appendChild(click(kc("", "Combinations", nc.combos.length ? nc.combos.map((c) => label(c.k)).join(", ") : "none", nc.combos.length ? nc.combos.map((c) => "×" + c.f).join(", ") : "no shared counts"), "combos"));
+      const sc = soundScore(nameIn.value);
+      k.appendChild(click(kc(sc < 0 ? "bad" : sc > 0 ? "good" : "", "Sound score", (sc > 0 ? "+" : "") + sc, "two-letter pairs"), "sounds"));
+      const cur = currentDasha(nameIn.value, P.ageObj.age);
+      k.appendChild(click(kc(cur && RUN[cur.l] ? (RUN[cur.l][0] === "bad" ? "bad" : RUN[cur.l][0] === "good" ? "good" : "") : "", "Running dasha", cur ? cur.l : "—", "age " + fmtAge(P.ageObj.age) + (cur ? " · " + fmtAge(cur.end - P.ageObj.age) + " left" : "")), "dasha"));
     }
-    if (P.words.length || P.k || P.phoneC) {
-      const c = kc(ckTotals.bad ? "bad" : ckTotals.warn ? "warn" : "good", "Notes flags", ckTotals.bad + " ✕ · " + ckTotals.warn + " !", "open Notes checks");
-      c.style.cursor = "pointer"; c.tabIndex = 0; c.setAttribute("role", "button");
-      c.addEventListener("click", () => showTab("checks"));
-      c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTab("checks"); } });
-      k.appendChild(c);
+    if (P.words.length) {
+      k.appendChild(click(kc(ckTotals.bad ? "bad" : ckTotals.warn ? "warn" : "good", "Issues in the name", ckTotals.bad || ckTotals.warn ? ckTotals.bad + " ✕ · " + ckTotals.warn + " !" : "none", ckTotals.bad ? "major issues · open checks" : "open all checks"), "checks"));
     }
+  }
+  // the current name's score out of 100, with the master numbers from the person card
+  function nameScoreNow() {
+    if (!P.words.length) return null;
+    try {
+      const full = P.words.length > 1 ? P.toks.join(" ") : P.toks[0], gs = candidateChecks(nameIn.value, P, P.k ? dobAnalysis(P.k) : null);
+      return ruleScore(nameIn.value, P.firstC, P.fullC, masterHits(P.firstC, P.masters, false), masterHits(P.fullC, P.masters, false), gs, P, P.masters, P.masters);
+    } catch (e) { return null; }
   }
   let ckTotals = { bad: 0, warn: 0 };
   // one-page report for a client: the key numbers, the Ank Kundali, the start of the name and every ✕ and ! from the notes
@@ -6041,7 +6133,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const cpn = (n) => { const x = cpSys !== "py" ? cpInfo(n) : null; return n + (x && x.name ? " · " + x.name : ""); };
     if (P.k) { row("Moolank", P.k.moolank); row("Bhagyank", P.k.bhag + " (" + P.k.bsum + ")"); }
     if (P.masters.length) row("Master numbers", P.masters.join(", "));
-    if (P.words.length) { row("First name compound", cpn(P.firstC)); row("Full name compound", cpn(P.fullC)); const sc = soundScore(nameIn.value); row("Sound score", (sc > 0 ? "+" : "") + sc); }
+    if (P.words.length) {
+      const ns = nameScoreNow(); if (ns) row("Name score", ns.total + " of 100" + (ns.clean ? "" : " · not recommended as it stands"));
+      row("First name compound", cpn(P.firstC)); row("Full name compound", cpn(P.fullC));
+      const rr = rajyogRows(), got = [...new Set(rr.filter((x) => x.s === "good").map((x) => (x.t.match(/Rajyog (\d)/) || [])[1]).filter(Boolean))];
+      row("Raj Yogas formed", got.length ? got.length + " (" + got.map((n) => ({ 4: "Golden 4", 5: "Silver 5", 7: "Lakshmi Lock 7" }[n] || "Rajyog " + n)).join(", ") + ")" : "none");
+      const sc = soundScore(nameIn.value); row("Sound score", (sc > 0 ? "+" : "") + sc);
+    }
     if (P.phoneC) row("Phone compound", cpn(P.phoneC));
     const cur = P.words.length ? currentDasha(nameIn.value, P.ageObj.age) : null; if (cur) row("Running dasha", cur.l + " · " + fmtAge(cur.end - P.ageObj.age) + " left");
     const top = el("div", "prow");
@@ -6050,13 +6148,28 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const flags = [];
     const dobFlags = [];
     allChecks().forEach(([title, rows]) => { if (/^Date of birth|^Phone number/.test(title)) { rows.forEach((r) => { if (r.s === "bad" || r.s === "warn") dobFlags.push((r.s === "bad" ? "✕ " : "! ") + r.t); }); return; } rows.forEach((r) => { if (r.s === "bad" || r.s === "warn") flags.push((r.s === "bad" ? "✕ " : "! ") + r.t); }); });
-    flags.sort((a, b) => (a[0] === "✕" ? 0 : 1) - (b[0] === "✕" ? 0 : 1));
-    pin.appendChild(el("h3", "", "From the notes"));
-    const ul = el("ul"); flags.slice(0, 14).forEach((f) => ul.appendChild(el("li", "", f)));
-    if (!flags.length) ul.appendChild(el("li", "", "✓ Nothing goes against the notes."));
-    if (flags.length > 14) ul.appendChild(el("li", "note", "and " + (flags.length - 14) + " more in Checks"));
-    pin.appendChild(ul);
-    if (dobFlags.length) { pin.appendChild(el("h3", "", "Date of birth (Ank Kundali), not counted in the name")); const ud = el("ul"); dobFlags.forEach((f) => ud.appendChild(el("li", "", f))); pin.appendChild(ud); }
+    // only the major issues of the name (owner, Dec 18): the minor ones are counted, not listed
+    const major = flags.filter((f) => f[0] === "✕"), minor = flags.length - major.length;
+    if (P.words.length) {
+      pin.appendChild(el("h3", "", "Major issues in the name"));
+      const ul = el("ul"); major.forEach((f) => ul.appendChild(el("li", "", f.replace(/^✕ /, ""))));
+      if (!major.length) ul.appendChild(el("li", "", "None. Nothing in the name goes against the rules."));
+      pin.appendChild(ul);
+      if (minor) pin.appendChild(el("p", "note", minor + " minor point" + (minor > 1 ? "s" : "") + " (!) are in All checks."));
+    }
+    // the life reading, section by section, from the class notes
+    if (P.dob) {
+      const { L } = lifeReading();
+      pin.appendChild(el("h3", "rsec", "Life reading"));
+      LR_SECS.forEach(([key, title]) => {
+        const rows = L.filter((x) => x.sec === key); if (!rows.length) return;
+        pin.appendChild(el("h4", "", title));
+        const ul2 = el("ul", "rlife"); rows.forEach((r) => { const li = el("li", r.tone === "bad" ? "rb" : r.tone === "good" ? "rg" : r.tone === "warn" ? "rw" : "", r.txt); ul2.appendChild(li); });
+        pin.appendChild(ul2);
+      });
+      pin.appendChild(el("p", "note", "Health references are traditional tendencies, not medical diagnoses."));
+    }
+    if (dobFlags.length) { pin.appendChild(el("h3", "", "Ank Kundali (date of birth): points to note")); const ud = el("ul"); dobFlags.forEach((f) => ud.appendChild(el("li", "", f))); pin.appendChild(ud); }
     document.body.appendChild(box); pr.focus();
   }
   $("repBtn").addEventListener("click", openReport);
@@ -6101,9 +6214,282 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (P.dob) { $("ageBox").hidden = false; $("ageIn").hidden = true; $("ageLab").textContent = "Age today"; $("ageBox").textContent = P.ageObj.y + "y " + P.ageObj.m + "m"; }
     else { $("ageBox").hidden = true; $("ageIn").hidden = false; $("ageLab").textContent = "Age (no DOB): yrs, mths"; }
   }
+  // ======================= life reading (from the Dec 14 beta, brought back Dec 19) =======================
+  // A reading of the person's life, built only from what the course notes (notes library, #kbSrc), the app's own
+  // tables (C2, PAIRING, RUN, LINES3, CP) and the pairing-combination slides (data/pairing-combinations.json) say.
+  // Every line carries its source. Where nothing applies, the reading says so instead of filling the gap.
+  const LR_SECS = [
+    ["nature", "Nature and personality"], ["career", "Career and work"], ["money", "Money"],
+    ["rel", "Relationships and family"], ["health", "Health tendencies"], ["chal", "Challenges"],
+    ["periods", "Periods of life"], ["name", "The name: score and Raj Yogas"], ["combos", "Combinations"], ["tasks", "What to work on"], ["supports", "Supports"],
+  ];
+  const LR_RE = {
+    health: /\bhealth\b|eyesight|(?<!evil[ -])\beyes?\b|baldness|migraine|addict|sleep|insomnia|stomach|digest|liver|weight|\bbones?\b|joints?\b|ankle|\bfeet\b|\bblood\b|blood pressure|nerves|nervous[ -]system|throat|teeth|skin|surger|stitch|accident|injur|hospital|thyroid|immun|cold|cough|spine|backbone|stamina|fatigue|medical|disease|gastric|headache|\bpain\b|abdominal|physically|childbirth|brain|muscles|lower body|forehead|private-part/i,
+    money: /money|financ|wealth|spend|saving|\bsave\b|income|debt|abundance|prosperit|cash|luxur|expen|\bearn|bankrupt|\bloans?\b|property|assets?\b|\brich\b|monetar|speculat|share-market|\bgains?\b/i,
+    rel: /marri|spouse|partner|relationship|\blove\b|romant|affair|father|mother|parent|famil|\bchild(ren)?\b|sibling|brother|sister|friend|domestic|divorce|intimacy|possessive|jealous|grandparent|daughter|\bson\b|elders\b/i,
+    career: /career|\bjobs?\b|profession|\bwork|business|employ|government|politic|leader|authority|bosses|\bboss\b|success|\bfame\b|recognition|position|promotion|administr|management|entrepreneur|research|education|studies|\bstudy\b|skills?\b|teach|consult|occult|media|office|competition|implementation|superiors/i,
+  };
+  // notes for the consultant (which name to give), not about the person
+  const LR_SKIP = /\b(give|given|giving|recommended for|avoided)\b|consultant|\bteacher\b|\bcourse\b|Gurudev|subtle way|we would|missing number will|^Example|as first name|name compound|in a name|^IF NAME|^Ro\b|\('Ro'\)/i;
+  // what a "Label:" at the start of a sentence means for the reading
+  const LR_LABEL = [
+    [/^(My notes?|Homework|Lucky wallpaper|Punchline|Company|Name application|Name guidance|IMPORTANT NAME RULE|NAME RULE|NAME SOUND RULE|Important|Important exception|Special significance|Sounds?|Sound rules|Special sounds|Placement|PLACEMENT|Writing & language|Vastu|Which name|Major compounds|Special rule|Suitable|Spiritual symbolism|Significance|Overall|Example)\b/i, null],
+    [/^Money/i, "money", true], [/^Relationship/i, "rel", true], [/^Compatibility/i, "rel", false],
+    [/^(Health|Physical|Traditional health|Traditional Mars)/i, "health", false],
+    [/^(Profession|Professional|Career|Education)/i, "career", true],
+    [/^(Challenges?|Shadow|Caution|Key challenges|Key characteristics|Emotional earthquake)/i, "chal", true],
+    [/^(Must develop|Precautions|Guidance|Karmic lesson|Correct progression)/i, "tasks", false],
+    [/^(Lucky)/i, "supports", false],
+  ];
+  // which reading section a notes heading feeds by default, and whether its lines may move to a more specific section
+  function lrHeadSec(title) {
+    const t = title.toLowerCase();
+    if (/karmic task/.test(t)) return ["tasks", false];
+    if (/profile/.test(t)) return ["profile", false];
+    if (/significator/.test(t)) return ["signif", false];
+    if (/challenge|delays|excess/.test(t)) return ["chal", true];
+    if (/money|financ/.test(t)) return ["money", true];
+    if (/relationship|family|father/.test(t)) return ["rel", true];
+    if (/career|leadership|education|network|success|ambition|talent|knowledge/.test(t)) return ["career", true];
+    return ["nature", true];
+  }
+  const lrSlides = (title) => { const m = String(title).match(/\[([^\]]+)\]/); return m ? m[1] : ""; };
+  const lrClean = (t) => t.replace(/\*\*/g, "").replace(/\s+/g, " ").replace(/^[\s,;.–-]+|[\s,;.]+$/g, "").trim();
+  const lrOrd = (n) => n + ([11, 12, 13].includes(n % 100) ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  const lrCap = (t) => t ? t[0].toUpperCase() + t.slice(1) : t;
+  // split a notes bullet into sentences, read each sentence's label, then cut it into items so each item can go
+  // to the section it is about (a health item inside a list of challenges goes to Health)
+  function lrItems(bullet, def, open, ctx) {
+    const out = [];
+    const sentences = bullet.replace(/\be\.g\./g, "eg").split(/(?<=\.)\s+(?=[A-Z0-9"(])/);
+    sentences.forEach((s) => {
+      let sec = def, op = open, body = s.trim();
+      if (/^\(/.test(body) || /^If (\d) is (ODD|EVEN)/i.test(body) && !ctx.cond(body)) return;
+      const lm = body.match(/^([A-Z+][A-Za-z0-9 &/()+'’-]{0,40}):\s+(.*)$/);
+      if (lm) {
+        const hit = LR_LABEL.find((x) => x[0].test(lm[1]));
+        if (hit) { if (hit[1] === null) return; sec = hit[1]; op = hit[2]; body = lm[2]; }
+        else if (/^\+$/.test(lm[1])) body = lm[2];
+      }
+      if (sec === "profile") { if (/^Ruled by/i.test(body)) out.push({ sec: "nature", t: lrClean(body), b: ctx.b }); return; }
+      if (sec === "supports") { out.push({ sec, t: lrClean(lm ? lm[1] + ": " + body : body), b: ctx.b + "." + out.length }); return; }
+      body.split(/;\s+|\s+•\s+/).forEach((part) => {
+        const parts = (part.match(/,/g) || []).length >= 2 ? part.split(/,\s+/) : [part];
+        parts.forEach((p) => {
+          const t = lrClean(p); if (!t || t.length < 3 || LR_SKIP.test(t)) return;
+          let s2 = sec;
+          if (sec === "signif") s2 = LR_RE.health.test(t) ? "body" : "rules";
+          else if (sec !== "tasks" && LR_RE.health.test(t)) s2 = "health";
+          else if (op) s2 = ["rel", "money", "career"].find((k) => LR_RE[k].test(t)) || sec;
+          out.push({ sec: s2, t, b: ctx.b });
+        });
+      });
+    });
+    return out;
+  }
+  // read one notes section (and its sub-sections) into grouped reading lines with their source
+  function lrFromKb(sec, label, opts) {
+    opts = opts || {};
+    const lines = [];
+    if (!sec) return lines;
+    kbBlock(sec).forEach((s) => {
+      if (opts.skip && opts.skip.test(s.title)) return;
+      if (opts.subOnly && s === sec) return; // the chapter's own loose lines are class remarks; its parts carry the slides
+      const [def, open] = opts.def ? [opts.def, opts.open !== false] : lrHeadSec(s.title);
+      const items = []; let b = 0;
+      s.lines.forEach((ln) => {
+        const m = ln.match(/^- (.*)$/); if (!m) return;
+        b++; items.push(...lrItems(m[1], def, open, { b, cond: opts.cond || (() => true) }));
+      });
+      const slides = lrSlides(s.title) || lrSlides(sec.title);
+      const head = s === sec || !s.title ? "" : s.title.replace(/\s*\[[^\]]*\]\s*/g, " ").replace(/\s*\(.*?\)\s*$/, "").trim();
+      const groups = {};
+      items.forEach((it) => { const k = it.sec; (groups[k] = groups[k] || []).push(it); });
+      Object.keys(groups).forEach((k) => {
+        let txt = "", lastB = 0;
+        groups[k].forEach((it) => { txt += (txt ? (it.b === lastB ? ", " : "; ") : "") + it.t; lastB = it.b; });
+        let secK = k, pre = "";
+        if (k === "body") { secK = "health"; pre = "Body areas it rules: "; }
+        if (k === "rules") { secK = "nature"; pre = "Signifies: "; }
+        lines.push({ sec: secK, txt: pre + lrCap(txt) + ".", src: label + (head && !opts.noHead ? " · " + head : "") + (slides ? " · slide " + slides : ""), kbsec: s.i, tone: opts.tone || (secK === "chal" ? "warn" : "") });
+      });
+    });
+    return lines;
+  }
+  // pairing-combination slides (classes 25 onward, word for word, in PSL) for the name's letter-number combinations;
+  // the older pairing concept (PAIRING, slides 630-657) for two numbers of the date of birth
+  function lrPairText(key, forName) { // key = sorted digits "125"
+    const v = forName && PSL["#" + key];
+    if (v && v.p && v.p.length) {
+      const sec = KB.find((s) => s.lv === 4 && s.h2 && /^PAIRING COMBINATIONS/.test(s.h2.title) && s.title.split(" ")[0] === key.split("").join("-"));
+      return { lines: v.p.map((x) => x.replace(/\.$/, "")), score: v.sc, src: "Pairing combination slide " + key.split("").join("-") + " · class " + v.cl, kbsec: sec ? sec.i : undefined };
+    }
+    if (key.length === 2) { const t = PAIRING[key[0] + "-" + key[1]]; if (t) return { lines: t.replace(/\.$/, "").split(/;\s+/), src: "Pairing concept · slides 630-657" }; }
+    return null;
+  }
+
+  function lifeReading() {
+    const L = [], gaps = [], add = (sec, txt, src, o) => L.push(Object.assign({ sec, txt, src, tone: "" }, o || {}));
+    const nums = (a) => [...new Set(a)];
+    if (!P.dob) { gaps.push("A date of birth is needed: every part of the reading starts from the Mulank and Bhagyank."); return { L, gaps }; }
+    const k = P.k, A = dobAnalysis(k), M = A.M, B = A.B, d = P.dob.d, cnt = A.cnt;
+    const cond = (body) => { const m = body.match(/^If (\d) is (ODD|EVEN)/i); if (!m) return true; const n = +m[1]; return m[2].toUpperCase() === "ODD" ? cnt[n] % 2 === 1 : cnt[n] && cnt[n] % 2 === 0; };
+    const take = (arr) => { arr.forEach((x) => L.push(x)); return arr.length; };
+
+    // ---- Mulank and Bhagyank: number detailing
+    add("nature", "Mulank " + M + " is who you are: core personality, personal life and opportunities, active from birth. Bhagyank " + B + " is what you are here to do: life purpose, profession and destiny." + (M === B ? " Both are " + M + ", so its traits act on both sides of life." : ""), "Moolank and Bhagyank · slides 6-9", { kbsec: (kbFind(/^Technical/, /two most powerful/) || {}).i });
+    const numSkip = /^(Moolank vs Bhagyank|Multiple \d|Special combination)/;
+    if (!take(lrFromKb(kbNumber(M), M === B ? "Mulank & Bhagyank " + M : "Mulank " + M, { skip: numSkip, cond, subOnly: true }))) gaps.push("No number detailing found for " + M + ".");
+    if (B !== M && !take(lrFromKb(kbNumber(B), "Bhagyank " + B, { skip: numSkip, cond, subOnly: true }))) gaps.push("No number detailing found for " + B + ".");
+    // how strongly they act: once = powerful, more = overpowered (slides 19-20)
+    [...new Set([M, B])].forEach((n) => {
+      const role = n === M && n === B ? "Mulank and Bhagyank" : n === M ? "Mulank" : "Bhagyank";
+      if (n === 4 || n === 8) add(cnt[n] % 2 ? "chal" : "nature", role + " " + n + " comes " + cnt[n] + " time" + (cnt[n] > 1 ? "s" : "") + " in the grid: " + (cnt[n] % 2 ? "an odd count, so its energy is imbalanced." : "an even count, so its energy is balanced."), "Rahu ji and Shani Dev · slide 18", { tone: cnt[n] % 2 ? "warn" : "good" });
+      else if (cnt[n] > 1) add("chal", role + " " + n + " comes " + cnt[n] + " times in the grid (overpowered): its positive and negative sides both grow, the energy is excessive and hard to balance, and results can be delayed.", "Powerful, overpowered, weak & balanced · slides 19-20", { tone: "warn" });
+      else add("nature", role + " " + n + " comes once in the grid (powerful): its positive side grows and its negative side shrinks.", "Powerful, overpowered, weak & balanced · slides 19-20", { tone: "good" });
+    });
+    // supportive numbers that repeat are weak (slide 19); repeated 3 and 7 have their own slides
+    A.strength.filter((x) => x.n !== M && x.n !== B && x.n !== 4 && x.n !== 8 && x.c > 1).forEach((x) => add("chal", "Supportive number " + x.n + " comes " + x.c + " times (weak): its positive side shrinks and its negative side grows.", "Powerful, overpowered, weak & balanced · slide 19", { tone: "warn" }));
+    [4, 8].filter((n) => n !== M && n !== B && cnt[n]).forEach((n) => add(cnt[n] % 2 ? "chal" : "nature", "Number " + n + " comes " + cnt[n] + " time" + (cnt[n] > 1 ? "s" : "") + " in the grid: " + (cnt[n] % 2 ? "odd, so imbalanced." : "even, so balanced."), "Rahu ji and Shani Dev · slide 18", { tone: cnt[n] % 2 ? "warn" : "good" }));
+    [3, 7].forEach((n) => { if (cnt[n] > 1) take(lrFromKb(kbFind(/^Number Detailing/, new RegExp("^Multiple " + n + "s")), "Repeated " + n + " in the grid (×" + cnt[n] + ")", { def: "chal", noHead: true, tone: "warn" })); });
+    if (cnt[9] && cnt[4]) take(lrFromKb(kbFind(/^Number Detailing/, /^Special combination & relationships/), "9 and 4 both in the grid", { def: "chal", noHead: true, tone: "warn" }));
+    const dist = A.present.length;
+    add("nature", "The grid holds " + dist + " different numbers: " + (dist >= 5 ? "5 balanced numbers is the ideal." : dist === 4 ? "4 is fine." : "3 or fewer definitely needs help."), "Ank Kundali · my note on slide 16", { tone: dist >= 5 ? "good" : dist === 4 ? "" : "bad" });
+    // male / female dominance (slides 21-23)
+    if (A.dom !== "Even") {
+      const male = A.dom === "Male";
+      add("nature", "The grid is " + A.dom.toLowerCase() + "-dominant (male numbers " + A.male + ", female " + A.female + "): " + (male ? "aggressive, short-tempered, good management skills, independent from a very early age, head rules heart, quick decisions, powerful, highly energetic, business-oriented, confident, stable, egoistic, inflexible." : "artistic, creative, flexible and adjusting, heart rules head, emotional decisions, family-oriented, can't say no, people pleasers, unnecessary fears and overthinking, nurturers who bring everyone together."), "Male & female numbers · slide 21");
+    } else add("nature", "Male and female numbers are even in the grid (" + A.male + " each), so neither side dominates.", "Male & female numbers · slide 21");
+
+    // ---- compounds the person carries: birth day, Bhagyank compound, karmic numbers
+    const cpLines = (n, label) => {
+      const hit = KB.find((s) => s.lv === 4 && s.h2 && /^Compound Numbers/.test(s.h2.title) && /^C\d/.test(s.title) && new RegExp("^C" + n + "\\b|/ " + n + "\\b").test(s.title.split(" — ")[0]));
+      if (hit) return take(lrFromKb(hit, label + " " + n + " (" + hit.title.split(" — ")[1].replace(/\s*\[.*$/, "").replace(/\s*\(.*\)\s*$/, "") + ")", { def: "nature", noHead: true }));
+      const ci = cpInfo(n);
+      if (ci && ci.name !== "Not in your notes") { add(ci.v === "bad" || ci.v === "warn" ? "chal" : "nature", label + " " + n + " is " + ci.name + ": " + ci.txt, "Compound table in the app", { tone: ci.v === "bad" ? "bad" : ci.v === "warn" ? "warn" : ci.v === "good" ? "good" : "" }); return 1; }
+      gaps.push(label + " " + n + " is not covered in the notes."); return 0;
+    };
+    if (d >= 10) cpLines(d, "Born on the " + lrOrd(d) + ": compound");
+    if (k.bsum >= 10) cpLines(k.bsum, "Bhagyank compound");
+    nums([d, k.bsum]).forEach((n) => { const ks = kbKarmic(n); if (ks) take(lrFromKb(ks, (n === d ? "Born on the " + lrOrd(d) : "Bhagyank compound " + n) + ": " + ks.title.replace(/\s*\[.*$/, ""), { def: "nature", noHead: true })); });
+
+    // ---- zodiac (slides 406-496): traits and relationships count even when the number is missing from the grid
+    const zs = kbSign(k.sign), zIn = k.tokens.some((t) => t[1] === "Z") || cnt[k.z] > 0;
+    if (zs) take(lrFromKb(zs, "Sun sign " + k.sign + " (zodiac number " + k.z + (zIn ? ", in the grid" : ", not in the grid: profession only partly active") + ")", { def: "nature", noHead: true }));
+    else gaps.push("No zodiac notes found for " + k.sign + ".");
+
+    // ---- Mulank–Bhagyank combination and Raj Yoga (slides 497-529, 630-657)
+    const mb = pk(M, B), c2 = C2[mb], ry = A.ry;
+    if (M !== B) {
+      add("combos", "Mulank–Bhagyank " + mb + ": " + (c2 ? c2[1] + ". " + c2[3] : "not in the combination table."), "Combination theory · slides 508-520", { tone: c2 ? c2[2] : "", kbsec: (kbFind(/^COMBINATION/, /Two-number/) || {}).i });
+      add("combos", ry.yes ? "Raj Yoga in the date of birth: Mulank and Bhagyank are both " + FAMILY(M) + " numbers, which brings greater ease in growth, recognition and success." : ry.exc ? "No Raj Yoga: " + mb + " are the same family but one of the exceptions (7-8, 5-4, 8-4)." : "No Raj Yoga: " + FAMILY(M) + " and " + FAMILY(B) + " are different families, so the Devta number (" + (FAMILY(M) === "Devta" ? M : B) + ") becomes comparatively weaker and certain areas need greater effort and conscious support.", "Raj Yoga · slides 24-29", { tone: ry.yes ? "good" : "warn" });
+      if (ry.yes && ry.weak) add("combos", "Mulank or Bhagyank repeats in the grid, which tends to weaken this Raj Yoga.", "Raj Yoga · slide 26", { tone: "warn" });
+      const pt = lrPairText(String(Math.min(M, B)) + Math.max(M, B));
+      if (pt) take(lrPairLines(pt, "Mulank–Bhagyank pair " + mb, ""));
+    } else add("combos", "Mulank and Bhagyank are the same number (" + M + "): their strength is judged through the compound " + k.bsum + ".", "Raj Yoga · slide 26");
+    // other pairs and lines in the grid
+    A.pairs.filter((p) => !p.mb).forEach((p) => {
+      const key = p.a + "-" + p.b;
+      if (!p.c2) return;
+      const tr = p.a !== p.b ? PAIRING[key] : "";
+      add("combos", "Grid pair " + key + " (" + p.path + "): " + p.c2[1] + ". " + p.c2[3] + (tr ? " Pairing traits: " + tr : ""), "Combination theory · slides 508-520" + (tr ? "; pairing concept · slides 630-657" : ""), { tone: p.c2[2] });
+    });
+    A.lines.forEach((l) => add("combos", "Line " + l.slice(0, 3).join("-") + " (" + l[3].toLowerCase() + "): " + l[5] + ".", "Three-number combinations · slides 505, 521-522", { tone: l[4] }));
+
+    // ---- the name
+    if (!P.words.length) gaps.push("No name typed: the name parts of the reading are left out.");
+    else {
+      const f = P.words[0][0];
+      const ls = kbLetter(f);
+      if (ls) take(lrFromKb(ls, "First letter " + f + " (the Mulank of the name)", { def: "nature", noHead: true }));
+      else gaps.push("No alphabet notes found for " + f + ".");
+      if (P.first && (P.first.verdict === "bad" || P.first.verdict === "very")) {
+        const why = P.first.verdict === "very" ? "the first two letters (" + P.first.l1 + P.first.l2 + ") are enemies" : "the start of the name is against the Mulank";
+        add("chal", "The name's start does not suit the date of birth (" + why + "). An incompatible DOB and name Mulank affects health (lack of stability), career (insecurity) and relationships (challenges), because the Mulank is the foundation.", "First alphabet theory · slides 545-555", { tone: "bad" });
+      }
+      const fc = P.firstCh, uc = P.fullCh;
+      if (fc >= 10) cpLines(fc, "First-name compound"); else if (fc) gaps.push("First-name compound " + fc + " is a single number, so no compound slide applies.");
+      if (P.words.length > 1) { if (uc >= 10 && uc !== fc) cpLines(uc, "Full-name compound"); else if (uc === fc) add("nature", "The full-name compound is the same as the first-name compound (" + uc + ").", "Name compounds"); }
+      // letter counts in the full name (D/M/T, N, E, H, T, Z)
+      countRows().filter((r) => r.s !== "ok").forEach((r) => add(/surgery|anxiety|stomach|spine|backbone|sleep/i.test(r.d) ? "health" : r.s === "good" ? "money" : "nature", r.t + ": " + r.d, "Letter counts in the full name · alphabet detailing", { tone: r.s }));
+      // letter-number combinations of the name: numbers that come the same number of times (pairing combination slides)
+      const nc = nameCombos();
+      if (!nc.combos.length) add("combos", "No letter-number combination in the name: no two numbers come the same number of times.", "Letter-number combinations");
+      nc.combos.forEach((c) => {
+        const key = c.k.slice(1), dash = key.split("").join("-"), tag = "Name combination " + dash + " (each ×" + c.f + ")";
+        const rv = ratings[c.k];
+        if (rv !== undefined || notes[c.k]) add("combos", tag + ": " + (rv !== undefined ? "you rated it " + NAMES[String(rv)].toLowerCase() + " (" + (rv > 0 ? "+" : "") + rv + ")." : "") + (notes[c.k] ? " Your note: " + notes[c.k].trim() : ""), "Your own rating · Ratings & notes", { tone: rv > 0 ? "good" : rv < 0 ? "bad" : "" });
+        const pt = lrPairText(key, true);
+        if (pt) {
+          add("combos", tag + (typeof pt.score === "number" ? ": course score " + (pt.score > 0 ? "+" : pt.score < 0 ? "−" : "") + Math.abs(pt.score) + " of ±2." : ".") + " Its slide points are placed under the sections they speak to.", pt.src, { kbsec: pt.kbsec, tone: typeof pt.score === "number" ? (pt.score >= 1 ? "good" : pt.score <= -1 ? "bad" : "") : "" });
+          take(lrPairLines(pt, tag, "").map((x) => Object.assign(x, { tone: "" })));
+        }
+        else gaps.push(tag + ": no course slide for this combination has been captured yet.");
+      });
+    }
+
+    // ---- the name's score and Raj Yogas (Rajyog class)
+    if (P.words.length) {
+      const ns = nameScoreNow();
+      if (ns) add("name", "Name score " + ns.total + " of 100: " + ns.why + "." + (ns.fails.length ? " Not recommended as it stands: " + ns.fails.join("; ") + "." : ""), "Score out of 100 · your rules", { tone: ns.clean ? (ns.total >= 70 ? "good" : "") : "bad" });
+      rajyogRows().forEach((r) => { if (/^Bronze/.test(r.t) || r.s === "good" || r.s === "bad" || /weak/.test(r.t)) add("name", r.t + (r.d ? ". " + r.d : ""), "Rajyog class · Advanced Name Numerology", { tone: r.s === "good" ? "good" : r.s === "bad" ? "bad" : "" }); });
+    }
+    // ---- periods: Bhagyank activation and the name dasha (full name)
+    const at30 = P.dob.y + 30;
+    add("periods", "Bhagyank " + B + " becomes strongly active in the transformational age: the earliest of marriage, earning independently, or turning 30 (" + p2(d) + "-" + p2(P.dob.m) + "-" + at30 + (P.ageObj.age >= 30 ? ", already crossed" : "") + ").", "Transformational age · slide 10");
+    if (P.words.length) {
+      const age = P.ageObj.age, res = dashaPeriods(P.name, age, false);
+      if (res) {
+        const cur = res.periods.find((p) => age >= p.start && age < p.end), i0 = res.periods.indexOf(cur);
+        res.periods.slice(Math.max(0, i0), i0 + 4).forEach((p, j) => {
+          const rv = RUN[p.l];
+          add("periods", (j === 0 ? "Now, " : "Then ") + p.l + " dasha, age " + fmtAge(p.start) + " to " + fmtAge(p.end) + ": " + (rv ? rv[1] : "not described in the notes."), "Running alphabet " + p.l + " · slides 556-629", { tone: rv ? rv[0] : "", kbsec: (kbRunning(p.l) || {}).i });
+        });
+        if (cur) take(lrFromKb(kbRunning(cur.l), "Now running: " + cur.l + " dasha", { def: "periods", open: false, noHead: true }).map((x) => Object.assign(x, { sec: x.sec === "tasks" ? "tasks" : "periods" })));
+      }
+    }
+    // keep only one "Overall:" summary per dasha (the RUN line already gives it)
+    return { L: L.filter((x) => !(x.sec === "periods" && /^Overall/i.test(x.txt))), gaps };
+  }
+  function lrPairLines(pt, label, extra) {
+    const items = [];
+    pt.lines.forEach((ln, i) => lrItems(ln.replace(/\.$/, "") + ".", "nature", true, { b: i + 1, cond: () => true }).forEach((it) => items.push(it)));
+    const groups = {}; items.forEach((it) => { const s = it.sec === "chal" ? "nature" : it.sec; (groups[s] = groups[s] || []).push(it.t); });
+    const sc = typeof pt.score === "number" ? " · course score " + (pt.score > 0 ? "+" : pt.score < 0 ? "−" : "") + Math.abs(pt.score) + " of ±2" : "";
+    return Object.keys(groups).map((s) => ({ sec: s, txt: lrCap(groups[s].join("; ")) + ".", src: label + " · " + pt.src + sc + extra, kbsec: pt.kbsec, tone: typeof pt.score === "number" && s === "combos" ? (pt.score >= 1 ? "good" : pt.score <= -1 ? "bad" : "") : "" }));
+  }
+  function renderLife() {
+    const out = $("lrOut"); out.textContent = "";
+    const { L, gaps } = lifeReading();
+    const head = el("p", "note");
+    if (P.dob) head.textContent = (P.name.trim() || "No name") + " · born " + p2(P.dob.d) + "-" + p2(P.dob.m) + "-" + P.dob.y + " · Mulank " + P.M + ", Bhagyank " + P.B + ", " + P.k.sign + (P.words.length ? " · first-name compound " + P.firstCh + (P.words.length > 1 ? ", full-name compound " + P.fullCh : "") : "") + ".";
+    if (!P.dob) { head.textContent = "Type a date of birth in the person card above to see the reading. Every part of it starts from the Mulank and Bhagyank."; out.appendChild(head); return; }
+    out.appendChild(head);
+    LR_SECS.forEach(([key, title]) => {
+      const rows = L.filter((x) => x.sec === key);
+      const box = el("div", "lrsec"); box.appendChild(el("h3", "", title));
+      if (key === "name" && !P.words.length) return;
+      if (key === "health" && rows.length) box.appendChild(el("p", "note", "Health references are traditional tendencies, not medical diagnoses (alphabet detailing, slides 321-325)."));
+      if (!rows.length) box.appendChild(el("p", "note", "Nothing in the notes applies here for this name and date."));
+      rows.forEach((r) => {
+        const p = el("p", "lrl" + (r.tone ? " " + ({ good: "good", ok: "", warn: "warn", bad: "bad" }[r.tone] || "") : ""));
+        p.appendChild(el("span", "", r.txt + " "));
+        const s = el("button", "lrs", r.src); s.type = "button";
+        if (r.kbsec !== undefined && r.kbsec !== null) { s.dataset.kbsec = r.kbsec; s.title = "Open these notes"; } else s.disabled = true;
+        p.appendChild(s); box.appendChild(p);
+      });
+      out.appendChild(box);
+    });
+    const g = el("div", "lrsec"); g.appendChild(el("h3", "", "Not covered yet"));
+    if (!gaps.length) g.appendChild(el("p", "note", "Every part of this person's numbers has a matching slide."));
+    gaps.forEach((t) => g.appendChild(el("p", "note", t)));
+    out.appendChild(g);
+  }
+
   function renderPerson() {
     computePerson();
     ckTotals = renderChecks();
+    if ($("pane-life") && !$("pane-life").hidden) renderLife();
     renderAgeBox(); renderKeys(); renderSounds(); renderCombosTab(); renderCompound(); renderDasha(); renderKundali(); renderKFront(); renderFirst(); renderFirstAlpha(); renderPlacement(); renderRajyog();
     if (savedReady) renderSaved();
   }
@@ -6132,6 +6518,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     document.querySelectorAll(".mtab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
     document.querySelectorAll(".pane").forEach((p) => { p.hidden = p.id !== "pane-" + name; });
     lsSet("lpv-tab2", name);
+    if (name === "life" && P.words) renderLife();
     if (name === "finder") setTimeout(() => { try { loadFinder().then(fGenderAuto).catch(() => {}); } catch (e) {} }, 0);
   }
   document.querySelectorAll(".mtab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
@@ -6215,7 +6602,26 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     r.onload = () => { const n = importSaved(String(r.result)); $("savedMsg").textContent = n < 0 ? "That file is not a saved people list." : n ? "Added " + n + " people." : "Everyone in the file is already saved."; e.target.value = ""; };
     r.readAsText(f);
   });
+  // the saved charts, most recent first, under the person card: one click opens a chart
+  function openSaved(x) {
+    nameIn.value = x.n; dobIn.value = x.dob || ""; masterIn.value = x.ms.join(", "); $("overIn").value = x.ov || ""; lsSet("lpv-over", x.ov || ""); $("phoneIn").value = x.ph || ""; lsSet("lpv-phone", x.ph || ""); $("ageY").value = x.y; $("ageM").value = x.m;
+    lsSet("lpv-name", x.n); lsSet("lpv-dob", x.dob || ""); lsSet("lpv-master", x.ms.join(", "));
+    renderPerson(); renderLong(); renderCombosList();
+  }
+  function renderSavedFront() {
+    const box = $("sFront"), list = $("sFrontList"); if (!box) return;
+    list.textContent = "";
+    box.hidden = !savedNames.length;
+    const curI = savedIndex(nameIn.value);
+    savedNames.slice(0, 10).forEach((x, i) => {
+      const b = el("button", "schip" + (i === curI ? " cur" : ""), x.n); b.type = "button"; b.title = (x.dob || "") + (x.ms.length ? " · master " + x.ms.join(", ") : "");
+      b.addEventListener("click", () => openSaved(x));
+      list.appendChild(b);
+    });
+    $("sFrontAll").textContent = savedNames.length > 10 ? "All " + savedNames.length + " saved" : "Manage";
+  }
   function renderSaved() {
+    renderSavedFront();
     const ul = $("savedList"); ul.textContent = "";
     $("savedCount").textContent = savedNames.length ? "(" + savedNames.length + ")" : "";
     if (!savedNames.length) { ul.appendChild(el("li", "note", "No saved people yet. Type a name above and press Enter, or click Save person.")); return; }
@@ -6229,11 +6635,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       let mb = "";
       if (dob.d) { const kk = kundali(dob.d, dob.m, dob.y, $("incCentury").checked); mb = " · M" + kk.moolank + " B" + kk.bhag; }
       open.append(el("span", "sn", x.n), el("span", "sm", (x.dob ? x.dob + " · " : "") + "age " + fmtAge(ageObj.age) + mb + (x.ms.length ? " · master " + x.ms.join(", ") : "") + (x.ph ? " · ph " + x.ph : "") + (cur ? " · " + cur.l + " dasha" : "")));
-      open.addEventListener("click", () => {
-        nameIn.value = x.n; dobIn.value = x.dob || ""; masterIn.value = x.ms.join(", "); $("overIn").value = x.ov || ""; lsSet("lpv-over", x.ov || ""); $("phoneIn").value = x.ph || ""; lsSet("lpv-phone", x.ph || ""); $("ageY").value = x.y; $("ageM").value = x.m;
-        lsSet("lpv-name", x.n); lsSet("lpv-dob", x.dob || ""); lsSet("lpv-master", x.ms.join(", "));
-        renderPerson(); renderLong(); renderCombosList(); showTab("sounds");
-      });
+      open.addEventListener("click", () => { openSaved(x); showTab("rajyog"); window.scrollTo({ top: 0, behavior: "smooth" }); });
       const del = el("button", "sdel", "×"); del.type = "button"; del.title = "Remove " + x.n; del.setAttribute("aria-label", "Remove " + x.n);
       del.addEventListener("click", () => {
         const at = savedNames.indexOf(x); savedNames = savedNames.filter((s) => s !== x);
@@ -6542,7 +6944,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // the choices on the page (buttons), kept with the text boxes in localStorage
   const FST = { for: "baby", gender: "M", style: ["m", "c"], comm: [], reg: [], syl: "3", mean: [], theme: ["gaming"], pat: ["real", "title", "mine", "z0", "rep", "two"], where: "creator", v: 2 };
   const FST_DEF = JSON.parse(JSON.stringify(FST));
-  const F_IDS = ["fSur", "fMid", "fNoMid", "fKeepMid", "fKeepSur", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fBan1M", "fBan1B", "fBan2M", "fBan2B", "fGenre", "fOwn", "fSort", "fPlace"];
+  const F_IDS = ["fmR1", "fmR1s", "fm12", "fm2N", "fm91", "fmR2", "fmNeg", "fmSoft", "fmRy", "fmAvoid", "fmMin", "fSur", "fMid", "fNoMid", "fKeepMid", "fKeepSur", "fStageSur", "fGenSur", "fMine", "fLike", "fEnd", "fCrStart", "fStart", "fQ", "fNot", "fDev", "fGen", "fMatch", "fMastF", "fMastL", "fAdjust", "fRepeat", "fExact", "fFlags", "fBan1M", "fBan1B", "fBan2M", "fBan2B", "fGenre", "fOwn", "fSort", "fPlace"];
   const FOR_OPTS = [["baby", "Baby / person", "a first name to live with"], ["stage", "Stage or screen name", "actor, singer, dancer"], ["pen", "Pen name", "writer, poet, blogger"], ["gamer", "Gamer tag", "fierce, heroic, short"], ["creator", "YouTube / creator handle", "MrBeast, Penguinz0, H3H3"], ["brand", "Brand, channel or business", "YouTube, shop, studio, trade"]];
   const FOR_NOTE = {
     baby: "Personal names only: names people give children today in every community, plus classic and (if you pick it) traditional names. No surname tricks: the first name is the name.",
@@ -7553,6 +7955,33 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     }
     return "";
   }
+  // ---- rules that must hold (Name finder, owner Dec 19): ticked rules leave a name out instead of ranking it lower
+  function mustRules() {
+    const on = (id) => !!($(id) && $(id).checked);
+    const avoid = (($("fmAvoid") || {}).value || "").match(/\d\s*-\s*\d/g) || [];
+    return { r1: on("fmR1"), r1s: on("fmR1s"), e12: on("fm12"), e2N: on("fm2N"), e91: on("fm91"), r2: on("fmR2"), neg: on("fmNeg"), soft: on("fmSoft"), ry: on("fmRy"),
+      avoid: avoid.map((x) => x.replace(/\s/g, "").split("-").map(Number).sort((a, b) => a - b).join("-")), min: +(($("fmMin") || {}).value || 0) };
+  }
+  function mustBreak(full, fullC, gs, rs, m) {
+    const L = full.toUpperCase().replace(/[^A-Z]/g, ""); if (!L) return "";
+    const at = (i) => L[i % L.length], n = (i) => CHALDEAN[at(i)], NN = reduce1(fullC);
+    const rel = (a, b) => a === b ? "same" : pairVerdict(a, b).v, fr = (r) => r === "same" || r === "friend";
+    const r1 = rel(n(0), NN);
+    if (m.r1s && !fr(r1)) return "Rajyog 1 not strong: 1st letter " + at(0) + " and Name Number " + NN + " are " + (r1 === "enemy" ? "enemies" : "neutral");
+    if (m.r1 && r1 === "enemy") return "Rajyog 1 broken: 1st letter " + at(0) + " is an enemy of the Name Number " + NN;
+    if (m.e12 && rel(n(1), n(0)) === "enemy") return "2nd letter " + at(1) + " is an enemy of the 1st letter";
+    if (m.e2N && rel(n(1), NN) === "enemy") return "2nd letter " + at(1) + " is an enemy of the Name Number";
+    const r9 = rel(n(8), n(0));
+    if (m.e91 && r9 === "enemy") return "9th letter " + at(8) + " is an enemy of the 1st letter";
+    if (m.r2 && !fr(r9)) return "Rajyog 2 not formed";
+    const cmb = (gs.find((g) => /^Letter-number/.test(g[0])) || [0, []])[1];
+    if (m.neg) { const b = cmb.find((x) => x.s === "bad"); if (b) return "negative combination " + b.q; }
+    if (m.soft) { const w = cmb.find((x) => x.s === "warn"); if (w) return "neutral-to-negative combination " + w.q; }
+    if (m.avoid.length) { const hit = cmb.find((x) => m.avoid.includes(String(x.q).replace(/\s/g, "").split(/[-–]/).map(Number).sort((a, b) => a - b).join("-"))); if (hit) return "combination " + hit.q + " is on your avoid list"; }
+    if (m.ry && !(rs.parts && rs.parts.rajyogs > 0)) return "no Raj Yoga beyond Rajyog 1";
+    if (m.min && rs.total < m.min) return "score " + rs.total + " is below " + m.min;
+    return "";
+  }
   // ---- the score out of 100 (rebuilt Dec 19: "your entire scoring system needs a complete revamp") ----
   // Built only from the owner's rules, in their order of importance:
   //   compounds on the masters 25 · key letters (Rajyog 1, the 2nd letter, the 9th letter) 20 · no negative combination 15 ·
@@ -7581,12 +8010,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const r1 = rel(n1, NN), r2a = rel(n2, n1), r2b = rel(n2, NN), r9 = rel(n9, n1);
     const fr = (r) => r === "same" || r === "friend";
     if (base.M && at(0) !== "A" && at(0) !== "H" && n1 !== base.M && relation(base.M, n1) === "enemy") fails.push("1st letter " + at(0) + " is against Moolank " + base.M);
-    if (!fr(r1)) fails.push("Rajyog 1 missing: 1st letter " + at(0) + " (" + n1 + ") is " + (r1 === "enemy" ? "an enemy" : "only neutral") + " with the Name Number " + NN);
+    if (r1 === "enemy") fails.push("Rajyog 1 missing: 1st letter " + at(0) + " (" + n1 + ") is an enemy of the Name Number " + NN);
     if (r2a === "enemy") fails.push("2nd letter " + at(1) + " is against the 1st letter");
     if (r2b === "enemy") fails.push("2nd letter " + at(1) + " is against the Name Number " + NN);
     if (r9 === "enemy") fails.push("9th letter " + at(8) + " is against the 1st letter");
-    const v2 = (r) => fr(r) ? 1 : r === "enemy" ? 0 : 0.5;
-    parts.letters = (fr(r1) ? 8 : 0) + 3.5 * (v2(r2a) + v2(r2b)) + (r9 === "same" ? 5 : r9 === "friend" ? 4 : r9 === "enemy" ? 0 : 2.5);
+    // neutral is acceptable (owner, Dec 19): it keeps most of the points, an enemy keeps none
+    const v2 = (r) => fr(r) ? 1 : r === "enemy" ? 0 : 0.75;
+    parts.letters = (fr(r1) ? 8 : r1 === "enemy" ? 0 : 5) + 3.5 * (v2(r2a) + v2(r2b)) + (r9 === "same" ? 5 : r9 === "friend" ? 4 : r9 === "enemy" ? 0 : 3.5);
     // 3. combinations (15): any negative combination is a ✕ and a deal-breaker; "neutral to negative" costs 3 each
     const cmb = (gs.find((g) => /^Letter-number/.test(g[0])) || [0, []])[1];
     const neg = [...new Set(cmb.filter((x) => x.s === "bad").map((x) => x.q))], soft = [...new Set(cmb.filter((x) => x.s === "warn").map((x) => x.q))];
@@ -7649,6 +8079,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const sc = Math.round((soundScore(full) - (tl.sfix || 0)) / np * 5 * 10) / 10;
       // the score out of 100 is ruleScore; kept on the old raw scale (45 + 1.3 × raw) so rankings elsewhere stay balanced
       const rs = ruleScore(full, fc, fullC, hf, hF, gs, c.base, c.mastF, c.mastL), score = (rs.total - 45) / 1.3;
+      if (c.must) { const w = mustBreak(full, fullC, gs, rs, c.must); if (w) { if (!r.why) { r.why = w; r.r = "must"; } return; } }
       // a middle initial is allowed by your notes, so the score doesn't charge for it; plain names still rank first
       r.fits.push({ full, fullC, hF, t, sc, score, rs, init: tl.init ? (typeof tl.init === "number" ? tl.init : 1) : 0, tail: tl, combos: cmb.filter((x) => x.s !== "ok").map((x) => (x.s === "good" ? "✓" : x.s === "bad" ? "✕" : "!") + x.q), same: hf.ms.filter((m) => hF.ms.includes(m)) });
     };
@@ -7837,6 +8268,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const c = {
       base, dob, mastF, mastL, mode, repeat, tails, exact: $("fExact").checked, showFlags: $("fFlags").checked || !!opt.forced,
       banL: ["fBan1M", "fBan1B", "fBan2M", "fBan2B"].map((id) => $(id).checked),
+      must: f === "creator" || f === "brand" ? null : mustRules(),
       fam: f === "baby" ? { surs, mids, midOpts, keepMid, keepSur, memo: new Map() } : null,
       genPool, genJoin, starts: f === "brand" || f === "creator" ? [] : ($("fStart").value.toUpperCase().match(/[A-Z]/g) || []), qs: f === "brand" || f === "creator" ? [] : splitParts($("fQ").value), nots: f === "brand" || f === "creator" ? [] : splitParts($("fNot").value),
       dev: $("fDev").checked, adjust: $("fAdjust").checked, showHidden: false, forced: !!opt.forced,
@@ -7860,7 +8292,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (repeat !== "either" && !tails.some((t) => t.t) && f !== "brand" && f !== "creator" && !genPool && !(f === "baby" && !keepSur)) { info.textContent = "“Same master for first and full name” needs a surname or a middle name. Add one, or set it to “Either way”."; return; }
 
     const items = collectItems(c);
-    const stat = { names: items.length, sp: 0, adj: 0, fix: 0, combos: 0, drop: { master: 0, flag: 0, repeat: 0, letter: 0 }, why: {} };
+    const stat = { names: items.length, sp: 0, adj: 0, fix: 0, combos: 0, drop: { master: 0, flag: 0, repeat: 0, letter: 0, must: 0 }, why: {} };
     c.stat = stat;
     const res = [];
     let i = 0;
@@ -8004,6 +8436,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (stat.drop.master && mode !== "any") parts.push(stat.drop.master.toLocaleString() + " not on your masters");
       if (stat.drop.flag) parts.push(stat.drop.flag.toLocaleString() + " with a ✕ from your notes");
       if (stat.drop.letter) parts.push(stat.drop.letter.toLocaleString() + " left out by the letter boxes (against M or B)");
+      if (stat.drop.must) parts.push(stat.drop.must.toLocaleString() + " left out by your rules that must hold");
       if (stat.drop.repeat) parts.push(stat.drop.repeat.toLocaleString() + " not on " + (repeat === "yes" ? "the same" : "different") + " masters");
       info.textContent = !items.length && c.starts.length ? "Moolank " + base.M + " · Bhagyank " + base.B + " · no name starts with " + c.starts.join(" or ") + " for these choices." : parts.join(" · ") + ".";
       if (c.forced) {
@@ -8426,7 +8859,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const tF = parseMasters($("cxTF").value), tL = parseMasters($("cxTL").value), hasT = tF.length + tL.length > 0;
     // the name as typed, then each possible middle name (and its same-sound respellings) before the surname
     const tails = [], seenT = new Set();
-    const addT = (t, mid, from, sv) => { const key = t.toLowerCase(); if (seenT.has(key)) return; seenT.add(key); tails.push({ t, c: t ? sumChald(t) : 0, mid, from, sur: sv ? sv.s : sur, sfrom: sv ? sv.from : "" }); };
+    const addT = (t, mid, from, sv) => { const key = t.toLowerCase(); if (seenT.has(key)) return; seenT.add(key); tails.push({ t, c: t ? sumChald(t) : 0, mid, from, sur: sv ? sv.s : sur, sfrom: sv ? sv.from : "", snew: !!(sv && sv.snew) }); };
     const sameSound = (w, n) => { const low = w.toLowerCase(), o = { w0: low, dbl: false, loose: false, first: false, g: "", nd0: (low.match(/aa|ee|oo|uu/g) || []).length, len0: low.length }; return cxOnce(low, o).slice(0, n).map(([t]) => cap(t)); };
     // the surname as typed first, then its same-sound respellings (Thakur → Thaakur)
     const keepF = $("cxKeepF").checked, keepM = $("cxKeepM").checked, keepS = $("cxKeepS").checked;
@@ -8434,6 +8867,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // a surname's opening Th is said with breath (Thakur, not Takur), so it stays
     // a double surname (Asha-Rao, Sen-Gupta) is kept as typed
     if (sur && !keepS && !/-/.test(sur)) wordSpell(sur, 10, true).filter((v) => !(/^th/i.test(sur) && !/^th/i.test(v.s))).slice(0, 6).forEach((v) => surVars.push({ s: v.s, from: sur }));
+    // surnames the family would take (typed under Surname): tried like the one typed, each with the middle names
+    listOf($("cxSurs").value).map((x) => cap(x.trim().toLowerCase()).replace(/\s+/g, " ")).filter((x) => /^[A-Za-z][A-Za-z -]*$/.test(x) && x.toLowerCase() !== sur.toLowerCase()).forEach((x) => surVars.push({ s: x, from: "", snew: true }));
     const typedMid = toks.slice(1, -1).join(" "), j = (a, b) => [a, b].filter(Boolean).join(" ");
     surVars.forEach((sv) => addT(j(typedMid, sv.s), "", "", sv));
     // the middle name typed in the person card, respelt by sound (Kumar → Kumaar)
@@ -8491,7 +8926,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       if (k.intent === "ry") {
         // Rajyog 1, 2, 3, Golden 4, Silver 5 and Lakshmi Lock 7 formed (Bronze 6 is yours to read); Rajyog 1 is mandatory
         const rows = rajyogRows().filter((r) => r.s === "good"), num = (r) => (r.t.match(/Rajyog (\d)/) || [])[1];
-        const got = [...new Set(rows.map(num).filter(Boolean))].sort(), r1 = got.includes("1");
+        const got = [...new Set(rows.map(num).filter(Boolean))].sort(), r1 = !rajyogRows().some((r) => /^Rajyog 1 missing/.test(r.t));
         out = { pts: 2.5 * got.length - (r1 ? 0 : 8), txt: "Raj Yogas: " + (got.length ? got.join(", ") : "none") + " of 1–5, 7" + (r1 ? "" : " (Rajyog 1 missing)"), s: !r1 ? "bad" : got.length >= 3 ? "good" : "ok" };
       } else {
         const pl = placementList() || [], v = { same: 1, friend: 1, ok: 0.5, unknown: 0.5, enemy: 0 }, mk = { 1: "✓", 0.5: "·", 0: "✕" };
@@ -9162,7 +9597,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     list.forEach((x) => box.appendChild(cxCard(x.v, k, orig, { label: x.label, sim: x.sim, sub: x.sub, tags: x.tags })));
   }
   // what the results depend on: a change means a fresh search
-  const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender", "cxIntent"].map((id) => $(id).value), ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));
+  const cxSig = () => JSON.stringify([nameIn.value, dobIn.value, masterIn.value, $("incCentury").checked].concat(["cxTF", "cxTL", "cxMid", "cxGender", "cxIntent", "cxSurs"].map((id) => $(id).value), ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"].map((id) => $(id).checked)));
   function cxTargetText(k) {
     const f = (ts) => ts.map((t) => t > 9 ? String(t) : t + " (any compound of " + t + ")").join(" or ");
     return [k.tF.length ? "first name " + f(k.tF) : "", k.tL.length ? "full name " + f(k.tL) : ""].filter(Boolean).join(", ");
@@ -9482,7 +9917,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return { i, comm, g, tone, dob: p2(d) + "-" + p2(m) + "-" + y, first, sur, name: first + " " + sur, target: pick(fit.length ? fit : RV_GOOD), mean: x.mean || "" };
   }
   // the person card, the finder's and the correction's settings are put back after a case has been worked out
-  const RV_CX = ["cxTF", "cxTL", "cxMid", "cxGender", "cxIntent"], RV_CXC = ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"];
+  const RV_CX = ["cxTF", "cxTL", "cxMid", "cxGender", "cxIntent", "cxSurs"], RV_CXC = ["cxOnly", "cxKeepF", "cxKeepM", "cxNoMid", "cxKeepS", "cxDbl", "cxLoose", "cxFirst"];
   function rvSnap() { return { name: nameIn.value, dob: dobIn.value, master: masterIn.value, fs: lsGet("lpv-finder2"), st: JSON.stringify(FST), cx: RV_CX.map((id) => $(id).value), cxc: RV_CXC.map((id) => $(id).checked) }; }
   function rvRestore(q) {
     nameIn.value = q.name; dobIn.value = q.dob; masterIn.value = q.master;
@@ -9704,11 +10139,16 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   // phones show a number pad with no "-" or "/": typing digits fills in the dashes (23031988 → 23-03-1988)
   ["dobIn", "cmpDob"].forEach((id) => { const inp = $(id); if (!inp) return;
     inp.addEventListener("input", (e) => {
-      const v = inp.value; if (!/^[\d-]*$/.test(v) || (e.inputType || "").startsWith("delete")) return;
-      const d = v.replace(/-/g, "").slice(0, 8), f = d.length > 4 ? d.slice(0, 2) + "-" + d.slice(2, 4) + "-" + d.slice(4) : d.length > 2 ? d.slice(0, 2) + "-" + d.slice(2) : d;
+      const v = inp.value; if (!/^[\d\s.\/-]*$/.test(v) || (e.inputType || "").startsWith("delete")) return;
+      const d = v.replace(/\D/g, "").slice(0, 8), f = d.length > 4 ? d.slice(0, 2) + "-" + d.slice(2, 4) + "-" + d.slice(4) : d.length > 2 ? d.slice(0, 2) + "-" + d.slice(2) : d;
       if (f !== v) { inp.value = f; inp.setSelectionRange(f.length, f.length); }
     }, true);
   });
+  // the calendar fills the date box (DD-MM-YYYY)
+  $("dobPick").max = new Date().toISOString().slice(0, 10);
+  $("dobPick").addEventListener("focus", () => { const q = parseDob(dobIn.value); if (q.d) $("dobPick").value = q.y + "-" + p2(q.m) + "-" + p2(q.d); });
+  $("dobPick").addEventListener("change", () => { const v = $("dobPick").value; if (!v) return; const [y, m, d] = v.split("-"); dobIn.value = d + "-" + m + "-" + y; dobIn.dispatchEvent(new Event("input", { bubbles: true })); dobIn.dispatchEvent(new Event("change", { bubbles: true })); });
+  $("sFrontAll").addEventListener("click", () => showTab("saved"));
   $("lakIn").addEventListener("input", () => { lsSet("lpv-lak", $("lakIn").value); renderPerson(); });
   { const v = lsGet("lpv-phone"); if (v !== null) $("phoneIn").value = v; }
   try { const a = JSON.parse(lsGet("lpv-age") || "null"); if (Array.isArray(a)) { $("ageY").value = a[0]; $("ageM").value = a[1]; } } catch (e) {}

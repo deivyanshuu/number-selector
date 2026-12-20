@@ -145,7 +145,7 @@ button.kc:hover { background: var(--surface); }
 .kfact { padding: var(--s2) 0; border-top: 1px solid var(--line); min-width: 0; }
 .kfact .l { display: block; font-size: 12px; color: var(--muted); }
 .kfact .v { display: block; font: 500 17px/1.3 var(--display); overflow-wrap: anywhere; }
-.kfact.M .v { color: var(--c-M); } .kfact.B .v { color: var(--c-B); }
+.kfact.M .v { color: var(--c-M); } .kfact.B .v { color: var(--c-B); } .kfact.Z .v { color: var(--c-Z); } .kfact.K .v { color: var(--c-K); }
 
 /* the Lo Shu square: the one motif */
 .kgrid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid var(--rule); background: var(--surface); width: min(100%, 288px); }
@@ -1118,8 +1118,8 @@ details.kbd .kb { font-size: 13.5px; }
         <label class="check"><input type="checkbox" id="incCentury" checked> Include the century in the Bhagyank sum</label>
       </div>
       <div id="kOut"></div>
-      <div class="legend"><span><b class="t-M">0</b>Moolank</span><span><b class="t-B">0</b>Bhagyank</span><span><b class="t-Z">0</b>Zodiac no.</span><span><b class="t-K">0</b>Backseater no.</span><span><b class="t-O">0</b>Date digits</span></div>
-      <p class="note">Same rules as the Ank Kundali Explorer: Moolank written only when it differs from the birth day; Bhagyank always written; Zodiac and Backseater numbers written only if that digit is already in the grid; no Backseater when the 2-digit year has a 0.</p>
+      <div class="legend"><span><b class="t-M">0</b>Moolank</span><span><b class="t-B">0</b>Bhagyank</span><span><b class="t-Z">0</b>Zodiac number</span><span><b class="t-K">0</b>Latent number</span><span><b class="t-O">0</b>Date digits</span></div>
+      <p class="note">Same rules as the Ank Kundali Explorer: Moolank written only when it differs from the birth day; Bhagyank always written; Zodiac and Latent (Backseater) numbers written only if that digit is already in the grid; no Latent number when the 2-digit year has a 0.</p>
     </div>
   </section>
 
@@ -5237,6 +5237,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
   }
   var kDockOff = false, kFrontVisible = true;
   function kDockSet() { $("kDock").hidden = kDockOff || kFrontVisible || lsGet("lpv-kfront") === "0" || !P.k; }
+  // the two hidden supportive numbers, always named, with the reason when the rules keep them out of the grid (slides 13-16)
+  function kHid(k, t) {
+    const n = t === "Z" ? k.z : k.k, inG = k.tokens.some((x) => x[1] === t);
+    if (t === "K" && !n) return "none (0 in the year)";
+    return n + (t === "Z" ? " (" + k.sign + ")" : "") + (inG ? ", in the grid" : ", not added");
+  }
   function renderKFront() {
     const shown = lsGet("lpv-kfront") !== "0", body = $("kfBody"), dock = $("kDock");
     $("kfToggle").textContent = shown ? "Hide" : "Show the Ank Kundali";
@@ -5258,11 +5264,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     f("Missing", missing.join(", ") || "none");
     f("Repeated", repeated.join(", ") || "none");
     f("Complete planes", complete.join(", ") || "none");
-    f("Sun sign", k.sign + " (" + k.z + ")");
+    f("Zodiac number", kHid(k, "Z"), "Z");
+    f("Latent number", kHid(k, "K"), "K");
     f("Moolank–Bhagyank", relText(pairVerdict(k.moolank, k.bhag, PLANET), k.moolank, k.bhag).replace(/\s*\(.*$/, ""));
     side.appendChild(facts);
     const lg = el("div", "legend");
-    [["M", "Moolank"], ["B", "Bhagyank"], ["Z", "Zodiac no."], ["K", "Backseater"], ["O", "Date digits"]].forEach(([t, l]) => { const s = el("span"); s.append(el("b", "t-" + t, "0"), l); lg.appendChild(s); });
+    [["M", "Moolank"], ["B", "Bhagyank"], ["Z", "Zodiac number"], ["K", "Latent number"], ["O", "Date digits"]].forEach(([t, l]) => { const s = el("span"); s.append(el("b", "t-" + t, "0"), l); lg.appendChild(s); });
     side.appendChild(lg);
     body.appendChild(side);
     // the small copy at the corner, shown when the big one is scrolled away
@@ -5298,8 +5305,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     add("Bhagyank", k.bhag + " (" + k.bsum + ")");
     if (P.masters.length) add("Master numbers", P.masters.join(", "));
     add("Sun sign", k.sign);
-    add("Zodiac no.", k.z + (k.tokens.some((t) => t[1] === "Z") ? "" : " (not written)"));
-    add("Backseater", k.k ? k.k + (k.tokens.some((t) => t[1] === "K") ? "" : " (not written)") : "none");
+    add("Zodiac number", kHid(k, "Z"));
+    add("Latent (Backseater) number", kHid(k, "K"));
     add("Digits", String(k.tokens.length));
     add("Missing", missing.join(", ") || "none");
     add("Repeated", repeated.join(", ") || "none");
@@ -6382,7 +6389,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     "The names, dates and phone numbers you type are not sent anywhere: they stay in this browser and, on claude.ai, in your own account.": "आप जो नाम, तारीख़ें और फ़ोन नंबर लिखते हैं, वे कहीं नहीं भेजे जाते: वे इसी ब्राउज़र में रहते हैं, और claude.ai पर आपके अपने खाते में।",
     "Name": "नाम", "Date of birth (DD-MM-YYYY)": "जन्म तिथि (DD-MM-YYYY)", "Phone number": "फ़ोन नंबर", "Age today": "आज की उम्र", "Master numbers": "मास्टर अंक",
     "Save person": "व्यक्ति सहेजें", "Report": "रिपोर्ट", "Person": "व्यक्ति", "Find a name": "नाम खोजें", "Fix a name": "नाम सुधारें", "Notes": "नोट्स",
-    "Company name": "कंपनी का नाम", "Company or brand name": "कंपनी या ब्रांड का नाम", "Owner's name": "मालिक का नाम", "← Previous dasha": "← पिछली दशा", "Next dasha →": "अगली दशा →", "Now": "अभी", "Graph of the name": "नाम का ग्राफ़", "Nature of business": "व्यवसाय का स्वरूप",
+    "Zodiac number": "राशि अंक", "Latent number": "लेटेंट अंक", "Company name": "कंपनी का नाम", "Company or brand name": "कंपनी या ब्रांड का नाम", "Owner's name": "मालिक का नाम", "← Previous dasha": "← पिछली दशा", "Next dasha →": "अगली दशा →", "Now": "अभी", "Graph of the name": "नाम का ग्राफ़", "Nature of business": "व्यवसाय का स्वरूप",
     "Name finder": "नाम खोजक", "Name correction": "नाम सुधार", "Review & compare": "समीक्षा और तुलना", "Sounds": "ध्वनियाँ", "Combinations": "संयोजन", "Placement": "स्थान",
     "Compound": "कम्पाउंड", "Dasha": "दशा", "Ank Kundali": "अंक कुंडली", "First letters": "पहले अक्षर", "Notes checks": "नोट्स की जाँच", "Notes library": "नोट्स संग्रह",
     "Saved": "सहेजे गए", "Ratings & notes": "रेटिंग और नोट्स",

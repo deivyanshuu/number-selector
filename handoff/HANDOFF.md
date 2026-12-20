@@ -87,7 +87,8 @@ course notes where they conflict.
   *recognised* as silent; you may not call any letter silent. Spellings must look like ones a family would write
   (no "Hreieta").
 - **Start of name:** the special "Start of the name (three checks)" on the first two letters was REMOVED by the owner
-  on 2026-12-16 ("it checks placements two times"). Letters are judged only by Placement theory, place by place.
+  on 2026-12-16 ("it checks placements two times"). But the owner wants a negative opening pair SHOWN up front (2026-12-20): `startPair()` fills the
+  "First two letters" tile, an alert on the Sounds tab and a report row. Never remove it; it is display only, not scored again. Letters are judged only by Placement theory, place by place.
   The first letter is still read against the Moolank (compulsory) and Bhagyank (secondary, a "!") in First alphabet.
   The finder's early start filter (`placeStartOk`) uses the 1st/2nd-letter placement rule against the target Name Number.
   **A and H as the first letter are exempt** ("special balancing alphabets, usable irrespective of DOB Mulank") —

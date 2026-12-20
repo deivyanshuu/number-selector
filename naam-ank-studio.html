@@ -984,6 +984,7 @@ details.kbd .kb { font-size: 13.5px; }
 
   <!-- SOUNDS -->
   <section class="pane" id="pane-sounds" role="tabpanel">
+    <div id="startAlert"></div>
     <div class="cols">
       <div class="panel">
         <h2>Sounds in this name</h2>
@@ -4994,6 +4995,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       chips.appendChild(chipBtn(p));
       if (ratings[p] !== undefined) { score += ratings[p]; rated++; }
     });
+    const sa = $("startAlert"), st = startPair(); sa.textContent = "";
+    if (st && (st.neg || st.en)) { const row = el("div", "alert bad trow"); row.append(el("span", "tmark", "✕"), el("div", "", "First two letters " + st.pair + ": " + st.sub + ".")); sa.appendChild(row); }
     const nl = $("nmNotes"); nl.textContent = "";
     [...new Set(ps.concat(ls))].forEach((p) => {
       if (!notes[p]) return;
@@ -6275,6 +6278,18 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (extra) c.appendChild(el("span", "match", extra));
     return c;
   }
+  // the first two letters of the name, shown up front (owner, Dec 3 and again Dec 20): the owner's rating of the pair first, the
+  // course list when it is not rated, and whether the two numbers are enemies. Display only: the score already counts both.
+  function startPair() {
+    const f = P.first; if (!f) return null;
+    const pair = f.l1 + f.l2, v = ratings[pair], listed = v === undefined && SLIDE_NEG.includes(pair);
+    const neg = v < 0 || listed, en = f.n1 !== f.n2 && pairVerdict(f.n1, f.n2).v === "enemy";
+    const val = v !== undefined ? NAMES[String(v)] : listed ? "Negative" : "Not rated";
+    const rate = listed ? "negative: on the course list" : v === undefined ? "not rated yet" : val.toLowerCase() + " (your rating " + (v > 0 ? "+" : "") + v + ")";
+    const foe = en ? "enemies: " + f.l1 + " " + f.n1 + " and " + f.l2 + " " + f.n2 : "";
+    const sub = (neg ? [rate, foe] : [foe, en ? "sound " + rate : rate]).filter(Boolean).join(" · ");
+    return { pair, sub, neg, en, s: neg || en ? "bad" : v === undefined ? "warn" : v > 0 ? "good" : "" };
+  }
   function renderKeys() {
     const k = $("keys"); k.textContent = "";
     const same = (n) => { const m = matchLabels(n); return m.length ? "= " + m.join(" & ") : ""; };
@@ -6293,6 +6308,8 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       // the name's score out of 100 (the same score as the finder and the correction)
       const ns = nameScoreNow();
       if (ns) { const c = kc(ns.total >= 70 ? "good" : ns.total >= 50 ? "" : "warn", "Name score", ns.total + "/100", (ns.total >= 80 ? "excellent" : ns.total >= 70 ? "good" : ns.total >= 60 ? "fair" : "weak") + (ns.fails.length ? " · " + ns.fails.length + " to improve" : " · see how")); c.title = ns.why + (ns.fails.length ? "\nTo improve: " + ns.fails.join("; ") : ""); click(c, "checks"); k.appendChild(c); }
+      const sp = startPair();
+      if (sp) k.appendChild(click(kc(sp.s, "First two letters", sp.pair + (sp.s === "bad" ? " ✕" : ""), sp.sub), sp.neg || !sp.en ? "sounds" : "place"));
       k.appendChild(flag(kc(ci(P.firstC), "First name compound", P.firstC, reduceChain(P.firstC).join(" → ") + (ch ? " · " + (cpInfo(P.firstC) || { name: "Chald." }).name : " · Pyth."), same(P.firstC)), ch ? P.firstCh : null));
       k.appendChild(flag(kc(ci(P.fullC), "Full name compound", P.fullC, reduceChain(P.fullC).join(" → ") + (ch && cpInfo(P.fullC) ? " · " + cpInfo(P.fullC).name : ""), same(P.fullC)), ch ? P.fullCh : null));
       { const rr = rajyogRows(); if (rr.length) {
@@ -6348,6 +6365,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       row("First name compound", cpn(P.firstC)); row("Full name compound", cpn(P.fullC));
       const rr = rajyogRows(), got = [...new Set(rr.filter((x) => x.s === "good").map((x) => (x.t.match(/Rajyog (\d)/) || [])[1]).filter(Boolean))];
       row("Raj Yogas formed", got.length ? got.length + " (" + got.map((n) => ({ 4: "Golden 4", 5: "Silver 5", 7: "Lakshmi Lock 7" }[n] || "Rajyog " + n)).join(", ") + ")" : "none");
+      const stp = startPair(); if (stp) row("First two letters", stp.pair + " · " + stp.sub);
       const sc = soundScore(nameIn.value); row("Sound score", (sc > 0 ? "+" : "") + sc);
     }
     if (P.phoneC) row("Phone compound", cpn(P.phoneC));
@@ -6389,7 +6407,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     "The names, dates and phone numbers you type are not sent anywhere: they stay in this browser and, on claude.ai, in your own account.": "आप जो नाम, तारीख़ें और फ़ोन नंबर लिखते हैं, वे कहीं नहीं भेजे जाते: वे इसी ब्राउज़र में रहते हैं, और claude.ai पर आपके अपने खाते में।",
     "Name": "नाम", "Date of birth (DD-MM-YYYY)": "जन्म तिथि (DD-MM-YYYY)", "Phone number": "फ़ोन नंबर", "Age today": "आज की उम्र", "Master numbers": "मास्टर अंक",
     "Save person": "व्यक्ति सहेजें", "Report": "रिपोर्ट", "Person": "व्यक्ति", "Find a name": "नाम खोजें", "Fix a name": "नाम सुधारें", "Notes": "नोट्स",
-    "Zodiac number": "राशि अंक", "Latent number": "लेटेंट अंक", "Company name": "कंपनी का नाम", "Company or brand name": "कंपनी या ब्रांड का नाम", "Owner's name": "मालिक का नाम", "← Previous dasha": "← पिछली दशा", "Next dasha →": "अगली दशा →", "Now": "अभी", "Graph of the name": "नाम का ग्राफ़", "Nature of business": "व्यवसाय का स्वरूप",
+    "First two letters": "पहले दो अक्षर", "Zodiac number": "राशि अंक", "Latent number": "लेटेंट अंक", "Company name": "कंपनी का नाम", "Company or brand name": "कंपनी या ब्रांड का नाम", "Owner's name": "मालिक का नाम", "← Previous dasha": "← पिछली दशा", "Next dasha →": "अगली दशा →", "Now": "अभी", "Graph of the name": "नाम का ग्राफ़", "Nature of business": "व्यवसाय का स्वरूप",
     "Name finder": "नाम खोजक", "Name correction": "नाम सुधार", "Review & compare": "समीक्षा और तुलना", "Sounds": "ध्वनियाँ", "Combinations": "संयोजन", "Placement": "स्थान",
     "Compound": "कम्पाउंड", "Dasha": "दशा", "Ank Kundali": "अंक कुंडली", "First letters": "पहले अक्षर", "Notes checks": "नोट्स की जाँच", "Notes library": "नोट्स संग्रह",
     "Saved": "सहेजे गए", "Ratings & notes": "रेटिंग और नोट्स",

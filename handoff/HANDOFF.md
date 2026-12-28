@@ -246,10 +246,16 @@ filters. That is the main reason the owner finds the name list too small.
 
 ## 9. History (from git, newest first)
 
+- 12-28 Placement theory is read from the letter only (owner, Dec 28: "placement has to be checked from the letter ... Not the other way around"; "Only Placement").
+  `placeRel(n, t)` = how the letter's number n sees t in the letter's own row of NAMECH (same, friend, ok = neutral, enemy, unknown).
+  Used by `placementList` (Placement tab, Checks, Report, every name feature via `candidateChecks`), `placeStartOk`, and the
+  2nd-letter / 9th-letter placement checks in `mustBreak` (fm12, fm2N, fm91) and the score's key letters. Unchanged, still both ways
+  (`pairVerdict`): the first-letter start check against Moolank / Bhagyank, Rajyog 1 and Rajyog 2, phone, pairs.
+  Example: a 5 letter (E, H, N, X) against Name Number 3 was ✕ (3 sees 5 as enemy), now neutral (5 sees 3 as neutral).
 - 12-16 Class 33 (Placement Theory, 13 Dec 2026) added: notes section "PLACEMENT THEORY" in notes-kb.md, a
   "Letter placement theory" panel on the First letters tab and a "Letter placements" group in Checks
   (`PLACE`, `placementList`, `placementRows`, `renderPlacement`). Letters 1-12 of the full name (spaces left out)
-  are checked with the Name Numerology compatibility chart, both ways, against the Moolank, the Name Number (full
+  are checked with the Name Numerology compatibility chart, read from the letter only (see 12-28), against the Moolank, the Name Number (full
   name Chaldean, reduced), the Zodiac number or the first letter, as each slide says. "Must" enemy = ✕, "should"
   enemy = !. Also in `candidateChecks`, so every name feature (finder, similar names, name ideas, creative, surname/middle, review) uses it; the Report and Checks show it in full. Owner's words: "Everything / All features". Owner's rule (Dec 16): "1,2, and 9 must not clash. Even if they do, 1 and 2 should not." So in suggestions (finder setting `fPlace`, default `key`) a "must" clash on the 1st, 2nd or 9th letter is ✕ and the name is left out; every other clash only decides the order (0.3 per must, 0.1 per should). Other settings: `key12` (only 1 and 2 hard), `order` (none hard), `strict` (every must is ✕). 63-case test, cases under 10 names at 60+ with no ✕: before placement 28, order 38, key 44, key12 43, strict 60. Good names in total 1546 before, 678 with key; the top names stay real (Gaurav Prasad Sharma, Hetvi Rai, Harun N Khan).
   Class 33 taught none of the 12 missing pairing combinations.

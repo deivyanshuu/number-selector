@@ -1053,7 +1053,7 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="score"><span class="big" id="plScore">—</span><span class="of" id="plOf"></span></div>
       <div id="plOut"></div>
       <div id="plGraph"></div>
-      <p class="note">From class 33 (Placement Theory, 13 Dec 2026). Each of the first 12 letters of the full name, counted with the spaces left out, stands for one area of life and has to suit a number: the Birth Number (Moolank), the Name Number (full name, Chaldean, reduced), the Zodiac number or the first letter. Read with the Name Numerology compatibility chart, both ways. "Must" from the slide: an enemy is ✕. "Should": an enemy is !. Neutral or the same number is acceptable.</p>
+      <p class="note">From class 33 (Placement Theory, 13 Dec 2026). Each of the first 12 letters of the full name, counted with the spaces left out, stands for one area of life and has to suit a number: the Birth Number (Moolank), the Name Number (full name, Chaldean, reduced), the Zodiac number or the first letter. Read from the letter: how the letter's number sees the other number, in the letter's own row of the Name Numerology compatibility chart (not the other way round). "Must" from the slide: an enemy is ✕. "Should": an enemy is !. Neutral or the same number is acceptable.</p>
     </div>
   </section>
 
@@ -4622,6 +4622,13 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     else if (ab === "friend" && ba === "friend") v = "friend";
     return { ab, ba, v };
   }
+  // Placement theory is read from the letter only (owner, Dec 28): how the letter's number sees the target,
+  // in the letter's own row of the Name Numerology chart. Same values as pairVerdict(...).v, plus "same".
+  function placeRel(n, t) {
+    if (n === t) return "same";
+    const r = relation(n, t);
+    return r === "enemy" ? "enemy" : r === "friend" ? "friend" : r === "neutral" ? "ok" : "unknown";
+  }
 
   // ======================= person: DOB, age, kundali =======================
   const GRID = [[3, 1, 9], [6, 7, 5], [2, 8, 4]];
@@ -6104,7 +6111,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const checks = need.map(([w, k]) => {
         const t = tgt[w];
         if (!t) return { w, k, miss: true, lab: w === "M" ? "Moolank" : w === "Z" ? "Zodiac" : "Name Number" };
-        const pv = n === t[1] ? { v: "same" } : pairVerdict(n, t[1]);
+        const pv = { v: placeRel(n, t[1]) };
         const special = i === 0 && w === "M" && (L === "A" || L === "H");
         // 1st and 9th letters (owner, Dec 17): same number is best, friend is fine, neutral is average, enemy is a ✕
         const s = pv.v === "enemy" ? (k === "must" && !special ? "bad" : "warn") : pv.v === "friend" || (pv.v === "same" && i === 8 && w === "F") ? "good" : "ok";
@@ -7166,12 +7173,12 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const nums = [...new Set((c.mastL || []).map(reduce1))];
     const f = CHALDEAN[L[0]], n2 = L[1] && CHALDEAN[L[1]];
     // the 2nd letter must suit the first letter (owner, Dec 16): known from the start alone
-    if (n2 && PL_HARD[plMode()].includes(1) && n2 !== f && pairVerdict(n2, f).v === "enemy") return false;
+    if (n2 && PL_HARD[plMode()].includes(1) && placeRel(n2, f) === "enemy") return false;
     if (!nums.length) return true;
     return [0, 1].every((i) => {
       const ch = L[i], n = ch && CHALDEAN[ch];
       if (!n || !PL_HARD[plMode()].includes(i) || !PLACE[i][1].some(([w, k]) => w === "N" && k === "must")) return true;
-      return nums.some((t) => n === t || pairVerdict(n, t).v !== "enemy");
+      return nums.some((t) => placeRel(n, t) !== "enemy");
     });
   }
   function startClean(h, c) {
@@ -8230,10 +8237,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const r1 = rel(n(0), NN);
     if (m.r1s && !fr(r1)) return "Rajyog 1 not strong: 1st letter " + at(0) + " and Name Number " + NN + " are " + (r1 === "enemy" ? "enemies" : "neutral");
     if (m.r1 && r1 === "enemy") return "Rajyog 1 broken: 1st letter " + at(0) + " is an enemy of the Name Number " + NN;
-    if (m.e12 && rel(n(1), n(0)) === "enemy") return "2nd letter " + at(1) + " is an enemy of the 1st letter";
-    if (m.e2N && rel(n(1), NN) === "enemy") return "2nd letter " + at(1) + " is an enemy of the Name Number";
+    if (m.e12 && placeRel(n(1), n(0)) === "enemy") return "2nd letter " + at(1) + " is an enemy of the 1st letter";
+    if (m.e2N && placeRel(n(1), NN) === "enemy") return "2nd letter " + at(1) + " is an enemy of the Name Number";
     const r9 = rel(n(8), n(0));
-    if (m.e91 && r9 === "enemy") return "9th letter " + at(8) + " is an enemy of the 1st letter";
+    if (m.e91 && placeRel(n(8), n(0)) === "enemy") return "9th letter " + at(8) + " is an enemy of the 1st letter";
     if (m.r2 && !fr(r9)) return "Rajyog 2 not formed";
     const cmb = (gs.find((g) => /^Letter-number/.test(g[0])) || [0, []])[1];
     if (m.neg) { const b = cmb.find((x) => x.s === "bad"); if (b) return "negative combination " + b.q; }
@@ -8271,7 +8278,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     // Name Number (7), the 9th letter with the 1st (5). Names under 9 letters are counted round again.
     const at = (i) => L[i % L.length], num = (ch) => CHALDEAN[ch], NN = reduce1(fullC), n1 = num(at(0)), n2 = num(at(1)), n9 = num(at(8));
     const rel = (x, y) => x === y ? "same" : pairVerdict(x, y).v;
-    const r1 = rel(n1, NN), r2a = rel(n2, n1), r2b = rel(n2, NN), r9 = rel(n9, n1);
+    const r1 = rel(n1, NN), r2a = placeRel(n2, n1), r2b = placeRel(n2, NN), r9 = placeRel(n9, n1); // 2nd and 9th letters: placement, read from the letter
     const fr = (r) => r === "same" || r === "friend";
     const mEnemy = !!base.M && at(0) !== "A" && at(0) !== "H" && n1 !== base.M && relation(base.M, n1) === "enemy";
     if (mEnemy) fails.push("1st letter " + at(0) + " is against Moolank " + base.M);

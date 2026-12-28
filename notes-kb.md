@@ -1837,7 +1837,7 @@ Word for word from the course slides (JyotirVastu Academy, Pairing Combination T
 - People naturally get attracted towards them.
 - They are the life of any party or social gathering.
 
-#### 2-3-6 (class 27, course score +0.5)
+#### 2-3-6 (class 27, course score +1)
 - Possess good leadership qualities and a very sharp mind.
 - Good-hearted individuals.
 - May attain high positions in life with ease.

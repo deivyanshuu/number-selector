@@ -4664,8 +4664,10 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     const t = new Date(y, m - 1, d);
     if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) return { error: "That date does not exist on the calendar." };
     const now = new Date();
-    if (t > now) return { error: "That date is in the future." };
     if (y < 1800) return { error: "Pick a year from 1800 on." };
+    if (y > now.getFullYear() + 100) return { error: "Pick a year before " + (now.getFullYear() + 101) + "." };
+    // a future date is allowed (owner, Dec 29): a due date, or a date being chosen; age counts as 0 until then
+    if (t > now) return { d, m, y, note: "That date is in the future, so the age is taken as 0 until then." };
     // a very old date is most likely a typo (1890 for 1990): still used, with a note
     if (now.getFullYear() - y > 110) return { d, m, y, note: "That makes the person over 110. Check the year." };
     return { d, m, y };
@@ -10422,7 +10424,6 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     }, true);
   });
   // the calendar fills the date box (DD-MM-YYYY)
-  $("dobPick").max = new Date().toISOString().slice(0, 10);
   $("dobPick").addEventListener("focus", () => { const q = parseDob(dobIn.value); if (q.d) $("dobPick").value = q.y + "-" + p2(q.m) + "-" + p2(q.d); });
   $("dobPick").addEventListener("change", () => { const v = $("dobPick").value; if (!v) return; const [y, m, d] = v.split("-"); dobIn.value = d + "-" + m + "-" + y; dobIn.dispatchEvent(new Event("input", { bubbles: true })); dobIn.dispatchEvent(new Event("change", { bubbles: true })); });
   $("sFrontAll").addEventListener("click", () => showTab("saved"));

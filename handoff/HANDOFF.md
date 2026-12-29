@@ -39,7 +39,7 @@ First letters, Notes checks, Notes library (the course notes, searchable), Saved
 |---|---|---|
 | `C:\Users\cediv\Downloads\Numerology\` | The owner's local git repo (Windows). Main file `naam-ank-studio.html`. | edit, test locally |
 | GitHub `deivyanshuu/number-selector` (public) | Same repo pushed to `main`. Served by GitHub Pages at `https://deivyanshuu.github.io/number-selector/`. Its `index.html` is a deliberate decoy "Number selector" grid; clicking **11, 22, 33 … 99 in order** opens `naam-ank-studio.html`. The owner wants the repo/site name NOT to resemble the studio (hidden by obscurity, free Pages). | commit + push to `main` |
-| claude.ai artifact **"Naam Ank Studio"** | slug `99191f52-8942-4167-9cd9-f901b7638715`, URL https://claude.ai/artifact/KuW8PmT6ZeCTi6CN16TtkC . Files: `index.html` (= naam-ank-studio.html) + `data/directory.json`, `data/surnames.json`, `data/brands.json`, `data/creator.json`. Has an artifact database (db) where the owner's pair ratings live (doc `chart/ratings`) and saved people. | republish index.html |
+| claude.ai artifact **"Naam Ank Studio"** | slug `99191f52-8942-4167-9cd9-f901b7638715`, URL https://claude.ai/artifact/KuW8PmT6ZeCTi6CN16TtkC . Files: `index.html` (= naam-ank-studio.html) + `data/directory.json`, `data/surnames.json`, `data/brands.json`, `data/creator.json`, `data/names-more.json`, `data/creative-learned.json` (all six on both live pages: the app falls back silently to a shorter name list when the last two are missing). Has an artifact database (db) where the owner's pair ratings live (doc `chart/ratings`) and saved people. | republish index.html |
 | claude.ai artifact **"Naam Ank Review"** | slug `81eccba4-8bb0-491e-b13a-00f2cedde2a6`, URL https://claude.ai/artifact/H3XyarStZZtHrcV5JqTU69 . Same app built with `window.NAAM_REVIEW = 1` (opens on the Review tab, review header). The owner's votes/comments are stored in its db as docs `review/c<case number>`. | rebuild `review/index.html` from the studio, republish |
 
 Both artifacts were last published 2026-12-14 and match the GitHub `main` exactly (checked by SHA-256 of the
@@ -196,13 +196,9 @@ course notes where they conflict.
   closest → other good compounds, each middle letter tried separately); similar names to 10 (real before
   invented, own community first, loose last). Results are cached per case with a version number (`v: 5`): bump
   it when the list logic changes or old cached lists will show.
-- **Life reading (beta tab)** (`lifeReading` → `renderLife`, asked 2026-12-14): a reading of the person in the
-  person card, in sections (nature, career, money, relationships, health tendencies, challenges, periods,
-  combinations, what to work on, supports). It only re-arranges what the notes library (`#kbSrc`), the app's tables
-  (C2, LINES3, PAIRING, RUN, CP) and the pairing combination slides (`PSL`) already say; every line shows its slide
-  and opens those notes. `lrFromKb` cuts notes bullets into items and routes each by its label and by keyword
-  (`LR_RE`, `LR_LABEL`); `LR_SKIP` drops class remarks and name-giving advice. Where nothing applies it says so
-  under "Not covered yet". Not on the live site yet.
+- **Life reading: test page only, never on main or the two live pages** (owner's rule, repeated 2026-12-29). It came back
+  to main by mistake on 12-19 (7f660f8) and was taken out again on 12-29, with its Report section. The code is on the page
+  "Naam Ank Studio (test)" (slug `1dd4f5b9-64bc-442b-a0f1-a251e006bf69`) and in git history (`66feef0`, `lifeReading`/`renderLife`).
 
 ## 6. Data and sources
 
@@ -246,6 +242,11 @@ filters. That is the main reason the owner finds the name list too small.
 
 ## 9. History (from git, newest first)
 
+- 12-29 Placement checked against the 12 class slides (`class-slides-missing/2026-12-13 Placement Theory`, this computer only):
+  what each place is checked with matches. The 1st place now keeps its own rules (`placeRel1`; owner: "from the letter at that
+  position primarily, except 1 which has other rules"): Moolank and Zodiac in that number's own row, as in First letters; Name
+  Number both ways, as in Rajyog 1. Places 2-12 are read from the letter. Open question for the owner: on the whiteboard SWATI's
+  1st and 2nd letters (3 and 6) are crossed with a two-way arrow, but read from the letter alone 6 sees 3 as neutral.
 - 12-28 Placement theory is read from the letter only (owner, Dec 28: "placement has to be checked from the letter ... Not the other way around"; "Only Placement").
   `placeRel(n, t)` = how the letter's number n sees t in the letter's own row of NAMECH (same, friend, ok = neutral, enemy, unknown).
   Used by `placementList` (Placement tab, Checks, Report, every name feature via `candidateChecks`), `placeStartOk`, and the
@@ -339,8 +340,7 @@ divine-name source texts), the old unused data files, the saved people list (pri
 - Summary cards in reading order with a Name score card (`nameScoreNow()`); "Notes flags" → "Issues in the name";
   tab "Notes checks" → "All checks"; grid legend uses 0, not 5.
 - Finder: "Rules that must hold" step (`mustRules`, `mustBreak`, ids `fm*`), saved with the finder settings.
-- Life reading tab (brought back from commit 61704cb, `lifeReading`/`renderLife`) with a section for the name's score
-  and Raj Yogas; the Report now has the name score, Raj Yogas formed, only major (✕) name issues, and the full reading.
+- The Report has the name score, Raj Yogas formed and only major (✕) name issues. (The Life reading added here was taken out on 12-29.)
 - Correction: "Possible surnames" (`cxSurs`), spelling options folded.
 - Saved charts as chips under the person card (`renderSavedFront`, `openSaved`); digits-only dates (05041990,
   0504 1990) and a Calendar picker (`dobPick`).

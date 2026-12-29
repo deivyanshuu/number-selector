@@ -182,8 +182,6 @@ button.kc:hover { background: var(--surface); }
 .prep ul { margin: 4px 0; padding-left: 18px; font-size: 14px; } .prep h3 { margin: var(--s4) 0 var(--s1); font-size: 15px; }
 .prep h3.rsec { font: 500 22px var(--display); margin-top: var(--s5); padding-top: var(--s3); border-top: 2px solid var(--fg); }
 .prep h4 { margin: var(--s3) 0 2px; font-size: 14.5px; }
-.prep ul.rlife { list-style: none; padding-left: 0; } .prep ul.rlife li { padding: 3px 0 3px 10px; border-left: 3px solid transparent; line-height: 1.5; }
-.prep ul.rlife li.rg { border-left-color: var(--vp2); } .prep ul.rlife li.rb { border-left-color: var(--vn2); } .prep ul.rlife li.rw { border-left-color: var(--hl); }
 @media print { body.printing > *:not(.prep) { display: none !important; } .prep { position: static; padding: 0; } .prep .pbar { display: none; } .prep .kgrid > div { height: 62px; font-size: 26px; } }
 
 /* ---------- tabs: a contents line that stays with you ---------- */
@@ -566,13 +564,6 @@ details.kbd .kb { font-size: 13.5px; }
 .schip:hover { border-color: var(--fg); }
 .schip.cur { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .fmust { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2px var(--s4); margin: var(--s2) 0; }
-.lr #lrOut { display: grid; gap: var(--s5, 24px); max-width: 80ch; }
-.lrsec { display: grid; gap: var(--s2); }
-.lrsec > h3 { padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
-.lrl { margin: 0; font-size: 14px; line-height: 1.55; border-left: 3px solid transparent; padding-left: var(--s3, 10px); }
-.lrl.good { border-left-color: var(--vp2); } .lrl.bad { border-left-color: var(--vn2); } .lrl.warn { border-left-color: var(--hl); }
-.lrs { font: 12px var(--body); color: var(--faint); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--faint) 40%, transparent); text-underline-offset: 3px; text-align: left; }
-.lrs:hover:not(:disabled) { color: var(--accent); } .lrs:disabled { cursor: default; text-decoration: none; }
 
 .rylist { display: grid; gap: 0; border-top: 1px solid var(--line); margin: var(--s2) 0 var(--s4); }
 .ryrow { display: grid; grid-template-columns: 28px minmax(150px, 220px) 150px 1fr; gap: 4px var(--s3); align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -594,7 +585,7 @@ details.kbd .kb { font-size: 13.5px; }
   <header class="top">
     <div>
       <h1>Naam Ank Studio</h1>
-      <p class="sub">Chaldean name numerology: Raj Yogas, compounds, placement, Ank Kundali, name dasha and a life reading, from your class notes.</p>
+      <p class="sub">Chaldean name numerology: Raj Yogas, compounds, placement, Ank Kundali and name dasha, from your class notes.</p>
       <p class="note" id="privLine">The names, dates and phone numbers you type are not sent anywhere: they stay in this browser and, on claude.ai, in your own account.</p>
     </div>
     <div class="savebar">
@@ -641,8 +632,7 @@ details.kbd .kb { font-size: 13.5px; }
     <button class="mtab" role="tab" data-grp="find" data-tab="company" aria-selected="false">Company name</button>
     <button class="mtab" role="tab" data-grp="fix" data-tab="correct" aria-selected="false">Name correction</button>
     <button class="mtab" role="tab" data-grp="fix" data-tab="review" aria-selected="false">Review &amp; compare</button>
-    <button class="mtab" role="tab" data-grp="person" data-tab="life" aria-selected="true">Life reading</button>
-    <button class="mtab" role="tab" data-grp="person" data-tab="rajyog" aria-selected="false">Raj Yoga</button>
+    <button class="mtab" role="tab" data-grp="person" data-tab="rajyog" aria-selected="true">Raj Yoga</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="compound" aria-selected="false">Compound</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="place" aria-selected="false">Placement</button>
     <button class="mtab" role="tab" data-grp="person" data-tab="combos" aria-selected="false">Combinations</button>
@@ -1021,15 +1011,6 @@ details.kbd .kb { font-size: 13.5px; }
     </div>
   </section>
 
-  <!-- PLACEMENT -->
-  <!-- LIFE READING -->
-  <section class="pane" id="pane-life" role="tabpanel" hidden>
-    <div class="panel lr">
-      <div><h2>Life reading</h2><p class="note">Read from the name and date of birth above, using only your class notes and slides. Each line names its source; tap it to open those notes.</p></div>
-      <div id="lrOut"></div>
-    </div>
-  </section>
-
   <section class="pane" id="pane-rajyog" role="tabpanel" hidden>
     <div class="panel">
       <h2>Raj Yogas in this name</h2>
@@ -1053,7 +1034,7 @@ details.kbd .kb { font-size: 13.5px; }
       <div class="score"><span class="big" id="plScore">—</span><span class="of" id="plOf"></span></div>
       <div id="plOut"></div>
       <div id="plGraph"></div>
-      <p class="note">From class 33 (Placement Theory, 13 Dec 2026). Each of the first 12 letters of the full name, counted with the spaces left out, stands for one area of life and has to suit a number: the Birth Number (Moolank), the Name Number (full name, Chaldean, reduced), the Zodiac number or the first letter. Read from the letter: how the letter's number sees the other number, in the letter's own row of the Name Numerology compatibility chart (not the other way round). "Must" from the slide: an enemy is ✕. "Should": an enemy is !. Neutral or the same number is acceptable.</p>
+      <p class="note">From class 33 (Placement Theory, 13 Dec 2026). Each of the first 12 letters of the full name, counted with the spaces left out, stands for one area of life and has to suit a number: the Birth Number (Moolank), the Name Number (full name, Chaldean, reduced), the Zodiac number or the first letter. Read from the letter: how the letter's number sees the other number, in the letter's own row of the Name Numerology compatibility chart (not the other way round). The 1st letter has its own rules: with the Moolank and the Zodiac it is read in that number's row, as in First letters, and with the Name Number both ways, as in Rajyog 1. "Must" from the slide: an enemy is ✕. "Should": an enemy is !. Neutral or the same number is acceptable.</p>
     </div>
   </section>
 
@@ -4169,6 +4150,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
 - Each letter of the name has a placement: 1st, 2nd, 3rd … 12th letter, counted through the name with the spaces left out (the class wrote PUJA S RAJ as one row of letters). Each placement shows one area of life and has its own compatibility requirement. Letters use Chaldean numbers. Compatibility is read with the Name Numerology compatibility chart (see FIRST ALPHABET THEORY).
 - Whiteboard examples: SWATI = 3 6 1 4 1: the 1st and 2nd letters (3 and 6) are unfriendly (crossed), and letters 3 to 5 (1 4 1) are crossed too, written as "Health issues + relationships". ADITI = 1 4 1 4 1: the 1st and 2nd letters (1 and 4) are crossed (unfriendly).
 
+- My note (28 and 29 Dec): placement is read primarily from the letter in that place: how the letter's number sees the other number, in the letter's own row of the chart. The 1st place is the exception and has its own rules (First Alphabet Theory and Rajyog 1).
 - My note (17 Dec): a name shorter than 12 letters is counted round again. A 5-letter name: places 6-10 are letters 1-5 again, the 11th is letter 1 and the 12th is letter 2 (so the 9th place is the 4th letter, the 10th is the 5th).
 
 ### 1st alphabet — Personality, status, mindset (the engine of life)
@@ -4628,6 +4610,16 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (n === t) return "same";
     const r = relation(n, t);
     return r === "enemy" ? "enemy" : r === "friend" ? "friend" : r === "neutral" ? "ok" : "unknown";
+  }
+
+  // The 1st place has rules of its own (owner, Dec 29: "from the letter at that position primarily, except 1 which has
+  // other rules"), the same ones First letters and Rajyog 1 use, so the tabs never disagree: the Moolank and the Zodiac in
+  // that number's own row (First Alphabet Theory); the Name Number friendly to each other, both ways (Rajyog 1).
+  function placeRel1(w, n, t) {
+    if (n === t) return "same";
+    if (w === "N") return pairVerdict(n, t).v;
+    const r = relation(t, n);
+    return r === "neutral" ? "ok" : r === "none" ? "unknown" : r;
   }
 
   // ======================= person: DOB, age, kundali =======================
@@ -6115,7 +6107,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       const checks = need.map(([w, k]) => {
         const t = tgt[w];
         if (!t) return { w, k, miss: true, lab: w === "M" ? "Moolank" : w === "Z" ? "Zodiac" : "Name Number" };
-        const pv = { v: placeRel(n, t[1]) };
+        const pv = { v: i === 0 ? placeRel1(w, n, t[1]) : placeRel(n, t[1]) };
         const special = i === 0 && w === "M" && (L === "A" || L === "H");
         // 1st and 9th letters (owner, Dec 17): same number is best, friend is fine, neutral is average, enemy is a ✕
         const s = pv.v === "enemy" ? (k === "must" && !special ? "bad" : "warn") : pv.v === "friend" || (pv.v === "same" && i === 8 && w === "F") ? "good" : "ok";
@@ -6396,18 +6388,6 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
       pin.appendChild(ul);
       if (minor) pin.appendChild(el("p", "note", minor + " minor point" + (minor > 1 ? "s" : "") + " (!) are in All checks."));
     }
-    // the life reading, section by section, from the class notes
-    if (P.dob) {
-      const { L } = lifeReading();
-      pin.appendChild(el("h3", "rsec", "Life reading"));
-      LR_SECS.forEach(([key, title]) => {
-        const rows = L.filter((x) => x.sec === key); if (!rows.length) return;
-        pin.appendChild(el("h4", "", title));
-        const ul2 = el("ul", "rlife"); rows.forEach((r) => { const li = el("li", r.tone === "bad" ? "rb" : r.tone === "good" ? "rg" : r.tone === "warn" ? "rw" : "", r.txt); ul2.appendChild(li); });
-        pin.appendChild(ul2);
-      });
-      pin.appendChild(el("p", "note", "Health references are traditional tendencies, not medical diagnoses."));
-    }
     if (dobFlags.length) { pin.appendChild(el("h3", "", "Ank Kundali (date of birth): points to note")); const ud = el("ul"); dobFlags.forEach((f) => ud.appendChild(el("li", "", f))); pin.appendChild(ud); }
     document.body.appendChild(box); pr.focus();
   }
@@ -6431,9 +6411,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     "a first name to live with": "जीवन भर का पहला नाम", "actor, singer, dancer": "अभिनेता, गायक, नर्तक", "writer, poet, blogger": "लेखक, कवि, ब्लॉगर",
     "fierce, heroic, short": "दमदार, वीर, छोटा", "YouTube, shop, studio, trade": "YouTube, दुकान, स्टूडियो, कारोबार",
   };
-  Object.assign(HI, {"Chaldean name numerology: Raj Yogas, compounds, placement, Ank Kundali, name dasha and a life reading, from your class notes.": "कैल्डियन नाम अंक ज्योतिष: राजयोग, कम्पाउंड, स्थान, अंक कुंडली, नाम दशा और जीवन विश्लेषण, आपकी कक्षा के नोट्स से।", "Saved automatically when you finish typing.": "लिखना पूरा करते ही अपने-आप सहेजा जाता है।", "Spelling options": "वर्तनी के विकल्प", "How targets and “Balance for” work": "लक्ष्य और “किसके लिए संतुलन” कैसे काम करते हैं", "Uses the name, date of birth and master numbers above. Suggests respellings that keep the sound and names that keep part of it (Divyanshu → Anshue), ranked by the score out of 100.": "ऊपर दिए नाम, जन्म तिथि और मास्टर अंकों का उपयोग करता है। ध्वनि बनाए रखने वाली वर्तनी और ध्वनि का हिस्सा रखने वाले नाम (Divyanshu → Anshue) सुझाता है, 100 में से स्कोर के क्रम में।", "Read from the name and date of birth above, using only your class notes and slides. Each line names its source; tap it to open those notes.": "ऊपर दिए नाम और जन्म तिथि से, केवल आपकी कक्षा के नोट्स और स्लाइड के आधार पर। हर पंक्ति में उसका स्रोत है; नोट्स खोलने के लिए उसे दबाएँ।"}, {"Naam Ank Studio": "नाम अंक स्टूडियो", "Saved in this browser only": "केवल इस ब्राउज़र में सहेजा गया", "Saved to your account": "आपके खाते में सहेजा गया", "Name": "नाम", "Date of birth": "जन्म तिथि", "Calendar": "कैलेंडर", "Phone number": "फ़ोन नंबर", "Age today": "आज की उम्र", "Master numbers": "मास्टर अंक", "Save person": "व्यक्ति सहेजें", "Report": "रिपोर्ट", "Saved charts": "सहेजे गए चार्ट", "Manage": "प्रबंधन", "Digits are enough: 05041990": "केवल अंक काफ़ी हैं: 05041990", "People save automatically when you finish typing (Enter or click away).": "लिखना पूरा करते ही व्यक्ति अपने-आप सहेजा जाता है (Enter दबाएँ या बाहर क्लिक करें)।", "Age (no DOB): yrs, mths": "उम्र (जन्म तिथि नहीं): वर्ष, महीने", "Moolank (M)": "मूलांक (M)", "Bhagyank (B)": "भाग्यांक (B)", "Name score": "नाम स्कोर", "First name compound": "पहले नाम का कम्पाउंड", "Full name compound": "पूरे नाम का कम्पाउंड", "Raj Yogas": "राजयोग", "Placement": "स्थान", "Combinations": "संयोजन", "Sound score": "ध्वनि स्कोर", "Running dasha": "चल रही दशा", "Issues in the name": "नाम में दोष", "Phone compound": "फ़ोन कम्पाउंड", "optional": "वैकल्पिक", "none": "कोई नहीं", "none entered": "नहीं दिए गए", "two-letter pairs": "दो-अक्षर जोड़े", "all sounds": "सभी ध्वनियाँ", "Sound score (all sounds)": "ध्वनि स्कोर (सभी ध्वनियाँ)", "enemies in the letter places": "अक्षरों के स्थानों में शत्रु", "no enemies; neutral is fine": "कोई शत्रु नहीं; सम ठीक है", "All suit": "सब ठीक", "major issues · open checks": "बड़े दोष · जाँचें खोलें", "open all checks": "सभी जाँचें खोलें", "none formed": "कोई नहीं बना", "Rajyog 1 broken (enemies)": "राजयोग 1 टूटा (शत्रु)", "no shared counts": "कोई समान गिनती नहीं", "needs date of birth": "जन्म तिथि चाहिए", "Ank Kundali": "अंक कुंडली", "Hide": "छिपाएँ", "Show": "दिखाएँ", "Full analysis ↗": "पूरा विश्लेषण ↗", "Moolank": "मूलांक", "Bhagyank": "भाग्यांक", "Missing": "अनुपस्थित", "Repeated": "दोहराए गए", "Complete planes": "पूर्ण तल", "Sun sign": "सूर्य राशि", "Moolank–Bhagyank": "मूलांक–भाग्यांक", "friends": "मित्र", "enemies": "शत्रु", "Zodiac no.": "राशि अंक", "Backseater": "बैकसीटर", "Backseater no.": "बैकसीटर अंक", "Date digits": "तिथि के अंक", "Include the century in the Bhagyank sum": "भाग्यांक के योग में शताब्दी शामिल करें", "Date": "तिथि", "Digits": "अंक", "Empty planes": "खाली तल", "M–B (Graha chart)": "मू–भा (ग्रह चार्ट)", "Combinations in the grid": "ग्रिड में संयोजन", "Pair": "जोड़ा", "How": "कैसे", "Meaning": "अर्थ", "side by side": "साथ-साथ", "Three-number lines": "तीन-अंक रेखाएँ", "Strength of each number": "हर अंक की शक्ति", "Role": "भूमिका", "Overpowered": "अतिशक्त", "Powerful": "शक्तिशाली", "Supportive": "सहायक", "Balanced": "संतुलित", "Karmic numbers, zodiac": "कार्मिक अंक, राशि", "Number profiles from the notes": "नोट्स से अंक परिचय", "Two-number combination table": "दो-अंक संयोजन तालिका", "Positive": "सकारात्मक", "Negative": "नकारात्मक", "Highly negative": "अत्यधिक नकारात्मक", "Imbalanced": "असंतुलित", "Male-dominant": "पुरुष-प्रधान", "Female-dominant": "स्त्री-प्रधान", "male": "पुरुष", "female": "स्त्री", "Person": "व्यक्ति", "Find a name": "नाम खोजें", "Fix a name": "नाम सुधारें", "Notes": "नोट्स", "Name finder": "नाम खोजक", "Name correction": "नाम सुधार", "Review & compare": "समीक्षा और तुलना", "Life reading": "जीवन विश्लेषण", "Sounds": "ध्वनियाँ", "Raj Yoga": "राजयोग", "Compound": "कम्पाउंड", "Dasha": "दशा", "First letters": "पहले अक्षर", "All checks": "सभी जाँचें", "Notes library": "नोट्स संग्रह", "Saved": "सहेजे गए", "Ratings & notes": "रेटिंग और नोट्स", "Nature and personality": "स्वभाव और व्यक्तित्व", "Career and work": "करियर और काम", "Money": "धन", "Relationships and family": "संबंध और परिवार", "Health tendencies": "स्वास्थ्य प्रवृत्तियाँ", "Challenges": "चुनौतियाँ", "Periods of life": "जीवन के काल", "The name: score and Raj Yogas": "नाम: स्कोर और राजयोग", "What to work on": "किस पर काम करें", "Supports": "सहायक बातें", "Not covered yet": "अभी शामिल नहीं", "Raj Yogas in this name": "इस नाम के राजयोग", "Rajyog 1": "राजयोग 1", "Rajyog 2": "राजयोग 2", "Rajyog 3": "राजयोग 3", "Golden Rajyog 4": "स्वर्ण राजयोग 4", "Silver Rajyog 5": "रजत राजयोग 5", "Bronze Rajyog 6": "कांस्य राजयोग 6", "Lakshmi Lock Rajyog 7": "लक्ष्मी लॉक राजयोग 7", "Formed": "बना", "Not formed": "नहीं बना", "Weak · acceptable": "कमज़ोर · स्वीकार्य", "Problem": "समस्या", "Not counted": "गिना नहीं गया", "Your reading": "आपका आकलन", "Adjust: overpowered numbers, Lakshmi Ank": "समायोजन: अतिशक्त अंक, लक्ष्मी अंक", "Overpowered numbers (for Golden Rajyog 4)": "अतिशक्त अंक (स्वर्ण राजयोग 4 के लिए)", "Lakshmi Ank Number (for Rajyog 7)": "लक्ष्मी अंक (राजयोग 7 के लिए)", "The numbers and pyramids (BN, DN, IN, EN, FN, NN, PN, HN)": "अंक और पिरामिड (BN, DN, IN, EN, FN, NN, PN, HN)", "Full detail from the Rajyog class": "राजयोग कक्षा से पूरा विवरण", "Number": "अंक", "Value": "मान", "Bronze": "कांस्य", "Birth Number": "जन्मांक", "Destiny Number": "भाग्य अंक", "Lakshmi Ank (date pyramid)": "लक्ष्मी अंक (तिथि पिरामिड)", "Expression (consonants)": "अभिव्यक्ति (व्यंजन)", "Name Number (full name)": "नामांक (पूरा नाम)", "Pyramid (second-last row)": "पिरामिड (अंतिम से पहली पंक्ति)", "Habit (letters)": "आदत (अक्षर)", "Name pyramid": "नाम पिरामिड", "Lakshmi Ank pyramid (date of birth)": "लक्ष्मी अंक पिरामिड (जन्म तिथि)", "Detail": "विवरण", "First name": "पहला नाम", "Full name": "पूरा नाम", "Letter placement in this name": "इस नाम में अक्षरों का स्थान", "Place": "स्थान", "Letter": "अक्षर", "Shows": "दर्शाता है", "Checked with": "किससे जाँचा", "Result": "परिणाम", "same number": "समान अंक", "friend": "मित्र", "enemy": "शत्रु", "neutral": "सम", "neutral · acceptable": "सम · स्वीकार्य", "Placement theory (full notes)": "स्थान सिद्धांत (पूरे नोट्स)", "Personality, status, mindset, health (the engine of life)": "व्यक्तित्व, प्रतिष्ठा, सोच, स्वास्थ्य (जीवन का इंजन)", "Emotions, earnings, relationships": "भावनाएँ, कमाई, संबंध", "Communication, effort, stress, eating habits": "संवाद, प्रयास, तनाव, खान-पान", "Family, spouse, home, property, mental peace": "परिवार, जीवनसाथी, घर, संपत्ति, मानसिक शांति", "Social life, creativity, people management": "सामाजिक जीवन, रचनात्मकता, लोगों का प्रबंधन", "Daily struggles, colleagues, competitors, disputes": "रोज़ का संघर्ष, सहकर्मी, प्रतिस्पर्धी, विवाद", "Public life, marriage, business partners, foreign travel": "सार्वजनिक जीवन, विवाह, व्यापार साझेदार, विदेश यात्रा", "Disappointments, legal issues, losses, speculation, chronic illness": "निराशा, कानूनी मामले, हानि, सट्टा, पुरानी बीमारी", "Luck, higher education, intuition, life direction": "भाग्य, उच्च शिक्षा, अंतर्ज्ञान, जीवन की दिशा", "Lifestyle, name and fame, power, business success": "जीवनशैली, नाम और यश, शक्ति, व्यापार में सफलता", "Gains, support, fulfilment of desires": "लाभ, सहयोग, इच्छाओं की पूर्ति", "Subconscious mind, occult, health, sleep": "अवचेतन मन, गूढ़ विद्या, स्वास्थ्य, नींद", "Compound numbers": "कम्पाउंड अंक", "Chaldean": "कैल्डियन", "Pythagorean": "पाइथागोरियन", "Good": "अच्छा", "Caution": "सावधानी", "Avoid": "बचें", "Name dasha": "नाम दशा", "Yrs": "वर्ष", "To": "तक", "Notes say": "नोट्स कहते हैं", "Favourable": "अनुकूल", "Done": "पूरा", "Mixed": "मिला-जुला", "Challenging": "चुनौतीपूर्ण", "Now": "अभी", "Next": "आगे", "Years each letter runs": "हर अक्षर कितने वर्ष चलता है", "Sounds in this name": "इस नाम की ध्वनियाँ", "Count sounds across spaces (e.g. U M)": "शब्दों के बीच की ध्वनियाँ भी गिनें (जैसे U M)", "Your notes on these sounds": "इन ध्वनियों पर आपके नोट्स", "Number counts": "अंकों की गिनती", "No.": "अंक", "Times": "बार", "Letters": "अक्षर", "missing": "अनुपस्थित", "First letter theory": "पहले अक्षर का सिद्धांत", "First alphabet theory": "प्रथम अक्षर सिद्धांत", "With": "के साथ", "Letter sees it": "अक्षर इसे कैसे देखता है", "It sees letter": "यह अक्षर को कैसे देखता है", "Name Numerology compatibility chart": "नाम अंक ज्योतिष मित्रता चार्ट", "Planet": "ग्रह", "Attribute": "गुण", "Friend": "मित्र", "Enemy": "शत्रु", "Neutral": "सम", "Planet (Graha) friendship chart": "ग्रह मित्रता चार्ट", "Planet no.": "ग्रह अंक", "Sun": "सूर्य", "Moon": "चंद्र", "Jupiter": "गुरु", "Rahu": "राहु", "Mercury": "बुध", "Venus": "शुक्र", "Ketu": "केतु", "Saturn": "शनि", "Mars": "मंगल", "Checks from your notes": "आपके नोट्स से जाँचें", "All": "सभी", "Only ✕": "केवल ✕", "✕ and !": "✕ और !", "Details in First letters": "विवरण: पहले अक्षर", "Notes ↗": "नोट्स ↗", "First alphabet (first letter theory)": "प्रथम अक्षर (पहले अक्षर का सिद्धांत)", "Raj Yogas in the name": "नाम में राजयोग", "Letter placements (placement theory)": "अक्षरों के स्थान (स्थान सिद्धांत)", "Name compounds (Chaldean)": "नाम कम्पाउंड (कैल्डियन)", "Balancing on master numbers": "मास्टर अंकों पर संतुलन", "Sounds (your ratings)": "ध्वनियाँ (आपकी रेटिंग)", "Multiplication (same letter twice in a row)": "गुणन (एक ही अक्षर लगातार दो बार)", "Letter counts in the full name": "पूरे नाम में अक्षरों की गिनती", "Letter-number combinations (full name)": "अक्षर-अंक संयोजन (पूरा नाम)", "Date of birth (Ank Kundali)": "जन्म तिथि (अंक कुंडली)", "Date of birth and phone (not counted in the name's flags)": "जन्म तिथि और फ़ोन (नाम के दोषों में नहीं गिने गए)", "What is the name for?": "नाम किसलिए है?", "Baby / person": "बच्चा / व्यक्ति", "a first name to live with": "जीवन भर का पहला नाम", "Stage or screen name": "मंच या फ़िल्मी नाम", "actor, singer, dancer": "अभिनेता, गायक, नर्तक", "Pen name": "लेखक का नाम", "writer, poet, blogger": "लेखक, कवि, ब्लॉगर", "Gamer tag": "गेमर टैग", "fierce, heroic, short": "दमदार, वीर, छोटा", "YouTube / creator handle": "YouTube / क्रिएटर हैंडल", "Brand, channel or business": "ब्रांड, चैनल या व्यवसाय", "YouTube, shop, studio, trade": "YouTube, दुकान, स्टूडियो, कारोबार", "What kind of name": "कैसा नाम", "Gender": "लिंग", "Boy / man": "लड़का / पुरुष", "Girl / woman": "लड़की / महिला", "Unisex": "दोनों के लिए", "Either": "कोई भी", "Community": "समुदाय", "Any": "कोई भी", "Hindu": "हिंदू", "Muslim": "मुस्लिम", "Sikh": "सिख", "Christian": "ईसाई", "Jain": "जैन", "Buddhist": "बौद्ध", "Parsi": "पारसी", "Jewish": "यहूदी", "Other Indian": "अन्य भारतीय", "Western": "पश्चिमी", "More options": "और विकल्प", "Style (pick one or more)": "शैली (एक या अधिक चुनें)", "Modern": "आधुनिक", "Classic": "क्लासिक", "Traditional": "पारंपरिक", "Region of India": "भारत का क्षेत्र", "All of India": "पूरा भारत", "North": "उत्तर", "Central": "मध्य", "East": "पूर्व", "North East": "पूर्वोत्तर", "West": "पश्चिम", "South": "दक्षिण", "Length": "लंबाई", "Short (1–2 syllables)": "छोटा (1–2 अक्षर-ध्वनि)", "Up to 3 syllables": "3 अक्षर-ध्वनि तक", "Up to 4": "4 तक", "Any length": "कोई भी लंबाई", "Meaning (optional, pick any)": "अर्थ (वैकल्पिक)", "Any meaning": "कोई भी अर्थ", "Divine": "दैवी", "Power": "शक्ति", "Wisdom": "ज्ञान", "Prosperity": "समृद्धि", "Love": "प्रेम", "Beauty": "सौंदर्य", "Joy": "आनंद", "Light": "प्रकाश", "Nature": "प्रकृति", "Animals & birds": "पशु-पक्षी", "Flowers & trees": "फूल और पेड़", "Water": "जल", "Earth": "पृथ्वी", "Virtue": "सद्गुण", "Strength": "बल", "Music": "संगीत", "Family": "परिवार", "Time": "समय", "Starts with (optional)": "इससे शुरू (वैकल्पिक)", "Contains (optional)": "इसमें हो (वैकल्पिक)", "Leave out names containing": "ये अक्षर वाले नाम छोड़ें", "Use first letters that suit this date of birth": "इस जन्म तिथि के अनुकूल पहले अक्षर लें", "Family names": "परिवार के नाम", "Possible surnames (comma between them)": "संभावित उपनाम (बीच में कॉमा)", "Possible middle names (optional)": "संभावित मध्य नाम (वैकल्पिक)", "Also try without a middle name": "बिना मध्य नाम के भी आज़माएँ", "Keep as typed": "जैसा लिखा वैसा रखें", "Middle name": "मध्य नाम", "Surname": "उपनाम", "Numbers": "अंक", "Compound on a master number": "मास्टर अंक पर कम्पाउंड", "First name and full name": "पहला नाम और पूरा नाम", "First name or full name": "पहला नाम या पूरा नाम", "Not required (rank only)": "ज़रूरी नहीं (केवल क्रम)", "Masters for the first name": "पहले नाम के मास्टर अंक", "Masters for the full name": "पूरे नाम के मास्टर अंक", "More number options": "अंकों के और विकल्प", "Same master for first and full name": "पहले और पूरे नाम का एक ही मास्टर अंक", "Either way": "कोई भी", "Yes, the same master": "हाँ, एक ही मास्टर", "No, different masters": "नहीं, अलग मास्टर", "1st letter against M": "पहला अक्षर M के विरुद्ध", "1st letter against B": "पहला अक्षर B के विरुद्ध", "2nd letter against M": "दूसरा अक्षर M के विरुद्ध", "2nd letter against B": "दूसरा अक्षर B के विरुद्ध", "Rules that must hold": "ज़रूरी नियम", "1st and 2nd letters never enemies": "पहला और दूसरा अक्षर कभी शत्रु नहीं", "2nd letter not an enemy of the Name Number": "दूसरा अक्षर नामांक का शत्रु नहीं", "No negative combination at all": "कोई भी नकारात्मक संयोजन नहीं", "Combinations that must not be in the name": "ये संयोजन नाम में न हों", "Lowest score shown": "न्यूनतम स्कोर", "Any score": "कोई भी स्कोर", "50 and up": "50 और ऊपर", "60 and up": "60 और ऊपर", "70 and up": "70 और ऊपर", "80 and up": "80 और ऊपर", "1st letter friendly with the Name Number (Rajyog 1). Neutral is let through": "पहला अक्षर नामांक का मित्र (राजयोग 1)। सम भी चलेगा", "Rajyog 1 strong only: friend or the same number, not neutral": "केवल मज़बूत राजयोग 1: मित्र या समान अंक, सम नहीं", "9th letter not an enemy of the 1st (Rajyog 2)": "नौवाँ अक्षर पहले का शत्रु नहीं (राजयोग 2)", "Rajyog 2 formed: 1st and 9th letters friends or the same number": "राजयोग 2 बने: पहला और नौवाँ अक्षर मित्र या समान अंक", "No “neutral to negative” combination either": "“सम से नकारात्मक” संयोजन भी नहीं", "At least one more Raj Yoga (2, 3, Golden 4, Silver 5 or Lakshmi Lock 7)": "कम से कम एक और राजयोग (2, 3, स्वर्ण 4, रजत 5 या लक्ष्मी लॉक 7)", "Find names": "नाम खोजें", "Sort by": "क्रम", "Best overall: numbers and how well known": "सबसे अच्छा: अंक और प्रसिद्धि", "Highest score (out of 100)": "सबसे ऊँचा स्कोर (100 में)", "Most used today": "आज सबसे प्रचलित", "Shortest first": "सबसे छोटे पहले", "A to Z": "A से Z", "Hidden names": "छिपाए गए नाम", "How names are chosen and ranked": "नाम कैसे चुने और क्रम में रखे जाते हैं", "Show more": "और दिखाएँ", "Spelling changes": "वर्तनी में बदलाव", "Target and middle names": "लक्ष्य और मध्य नाम", "Target compound: first name": "लक्ष्य कम्पाउंड: पहला नाम", "Target compound: full name": "लक्ष्य कम्पाउंड: पूरा नाम", "Balance for": "किसके लिए संतुलन", "Overall": "समग्र", "Emotions (2nd letter)": "भावनाएँ (दूसरा अक्षर)", "Relationships": "संबंध", "Health": "स्वास्थ्य", "Career and money": "करियर और धन", "Possible middle names": "संभावित मध्य नाम", "Possible surnames": "संभावित उपनाम", "Also try the name without a middle name": "नाम को बिना मध्य नाम के भी आज़माएँ", "Only show spellings and names that reach the target": "केवल लक्ष्य तक पहुँचने वाली वर्तनी और नाम दिखाएँ", "Other surnames to suggest": "सुझाने के लिए अन्य उपनाम", "Ones that sound like it": "मिलती-जुलती ध्वनि वाले", "Any common Indian surname": "कोई भी आम भारतीय उपनाम", "From": "कहाँ से", "Similar names and name ideas": "मिलते-जुलते नाम और सुझाव", "From the name lists": "नाम सूचियों से", "Girl or woman": "लड़की या महिला", "Boy or man": "लड़का या पुरुष", "Correct the spelling": "वर्तनी सुधारें", "Suggest similar names": "मिलते-जुलते नाम सुझाएँ", "Suggest surnames": "उपनाम सुझाएँ", "Stage name, gamer tag and more": "मंच नाम, गेमर टैग और अधिक", "Compare two names": "दो नामों की तुलना", "First": "पहला", "Second": "दूसरा", "Compare": "तुलना करें", "How the correction works": "सुधार कैसे काम करता है", "Best names overall": "सबसे अच्छे नाम", "As it is spelt now": "अभी की वर्तनी", "Similar names": "मिलते-जुलते नाम", "Same sound, better spelling": "वही ध्वनि, बेहतर वर्तनी", "Open in studio": "स्टूडियो में खोलें", "Save person ": "व्यक्ति सहेजें", "Compare & calculate": "तुलना और गणना", "Names (one per line)": "नाम (हर पंक्ति में एक)", "Target: first name": "लक्ष्य: पहला नाम", "Target: full name": "लक्ष्य: पूरा नाम", "Calculate": "गणना करें", "‹ Previous": "‹ पिछला", "Next ›": "अगला ›", "Next not reviewed": "अगला बिना समीक्षा", "Export my reviews": "मेरी समीक्षाएँ निर्यात करें", "Download the list": "सूची डाउनलोड करें", "Add people from a file": "फ़ाइल से लोग जोड़ें", "Rating": "रेटिंग", "Very positive": "बहुत सकारात्मक", "Very negative": "बहुत नकारात्मक", "Clear": "हटाएँ", "Select only (for notes)": "केवल चुनें (नोट्स के लिए)", "Save & lock rated cells": "रेट किए खाने सहेजें और लॉक करें", "Print": "प्रिंट", "Close": "बंद करें", "Major issues in the name": "नाम के बड़े दोष", "Ank Kundali (date of birth): points to note": "अंक कुंडली (जन्म तिथि): ध्यान देने योग्य बातें", "Raj Yogas formed": "बने राजयोग", "Undo": "पूर्ववत करें"});
+  Object.assign(HI, {"Chaldean name numerology: Raj Yogas, compounds, placement, Ank Kundali and name dasha, from your class notes.": "कैल्डियन नाम अंक ज्योतिष: राजयोग, कम्पाउंड, स्थान, अंक कुंडली और नाम दशा, आपकी कक्षा के नोट्स से।", "Saved automatically when you finish typing.": "लिखना पूरा करते ही अपने-आप सहेजा जाता है।", "Spelling options": "वर्तनी के विकल्प", "How targets and “Balance for” work": "लक्ष्य और “किसके लिए संतुलन” कैसे काम करते हैं", "Uses the name, date of birth and master numbers above. Suggests respellings that keep the sound and names that keep part of it (Divyanshu → Anshue), ranked by the score out of 100.": "ऊपर दिए नाम, जन्म तिथि और मास्टर अंकों का उपयोग करता है। ध्वनि बनाए रखने वाली वर्तनी और ध्वनि का हिस्सा रखने वाले नाम (Divyanshu → Anshue) सुझाता है, 100 में से स्कोर के क्रम में।"}, {"Naam Ank Studio": "नाम अंक स्टूडियो", "Saved in this browser only": "केवल इस ब्राउज़र में सहेजा गया", "Saved to your account": "आपके खाते में सहेजा गया", "Name": "नाम", "Date of birth": "जन्म तिथि", "Calendar": "कैलेंडर", "Phone number": "फ़ोन नंबर", "Age today": "आज की उम्र", "Master numbers": "मास्टर अंक", "Save person": "व्यक्ति सहेजें", "Report": "रिपोर्ट", "Saved charts": "सहेजे गए चार्ट", "Manage": "प्रबंधन", "Digits are enough: 05041990": "केवल अंक काफ़ी हैं: 05041990", "People save automatically when you finish typing (Enter or click away).": "लिखना पूरा करते ही व्यक्ति अपने-आप सहेजा जाता है (Enter दबाएँ या बाहर क्लिक करें)।", "Age (no DOB): yrs, mths": "उम्र (जन्म तिथि नहीं): वर्ष, महीने", "Moolank (M)": "मूलांक (M)", "Bhagyank (B)": "भाग्यांक (B)", "Name score": "नाम स्कोर", "First name compound": "पहले नाम का कम्पाउंड", "Full name compound": "पूरे नाम का कम्पाउंड", "Raj Yogas": "राजयोग", "Placement": "स्थान", "Combinations": "संयोजन", "Sound score": "ध्वनि स्कोर", "Running dasha": "चल रही दशा", "Issues in the name": "नाम में दोष", "Phone compound": "फ़ोन कम्पाउंड", "optional": "वैकल्पिक", "none": "कोई नहीं", "none entered": "नहीं दिए गए", "two-letter pairs": "दो-अक्षर जोड़े", "all sounds": "सभी ध्वनियाँ", "Sound score (all sounds)": "ध्वनि स्कोर (सभी ध्वनियाँ)", "enemies in the letter places": "अक्षरों के स्थानों में शत्रु", "no enemies; neutral is fine": "कोई शत्रु नहीं; सम ठीक है", "All suit": "सब ठीक", "major issues · open checks": "बड़े दोष · जाँचें खोलें", "open all checks": "सभी जाँचें खोलें", "none formed": "कोई नहीं बना", "Rajyog 1 broken (enemies)": "राजयोग 1 टूटा (शत्रु)", "no shared counts": "कोई समान गिनती नहीं", "needs date of birth": "जन्म तिथि चाहिए", "Ank Kundali": "अंक कुंडली", "Hide": "छिपाएँ", "Show": "दिखाएँ", "Full analysis ↗": "पूरा विश्लेषण ↗", "Moolank": "मूलांक", "Bhagyank": "भाग्यांक", "Missing": "अनुपस्थित", "Repeated": "दोहराए गए", "Complete planes": "पूर्ण तल", "Sun sign": "सूर्य राशि", "Moolank–Bhagyank": "मूलांक–भाग्यांक", "friends": "मित्र", "enemies": "शत्रु", "Zodiac no.": "राशि अंक", "Backseater": "बैकसीटर", "Backseater no.": "बैकसीटर अंक", "Date digits": "तिथि के अंक", "Include the century in the Bhagyank sum": "भाग्यांक के योग में शताब्दी शामिल करें", "Date": "तिथि", "Digits": "अंक", "Empty planes": "खाली तल", "M–B (Graha chart)": "मू–भा (ग्रह चार्ट)", "Combinations in the grid": "ग्रिड में संयोजन", "Pair": "जोड़ा", "How": "कैसे", "Meaning": "अर्थ", "side by side": "साथ-साथ", "Three-number lines": "तीन-अंक रेखाएँ", "Strength of each number": "हर अंक की शक्ति", "Role": "भूमिका", "Overpowered": "अतिशक्त", "Powerful": "शक्तिशाली", "Supportive": "सहायक", "Balanced": "संतुलित", "Karmic numbers, zodiac": "कार्मिक अंक, राशि", "Number profiles from the notes": "नोट्स से अंक परिचय", "Two-number combination table": "दो-अंक संयोजन तालिका", "Positive": "सकारात्मक", "Negative": "नकारात्मक", "Highly negative": "अत्यधिक नकारात्मक", "Imbalanced": "असंतुलित", "Male-dominant": "पुरुष-प्रधान", "Female-dominant": "स्त्री-प्रधान", "male": "पुरुष", "female": "स्त्री", "Person": "व्यक्ति", "Find a name": "नाम खोजें", "Fix a name": "नाम सुधारें", "Notes": "नोट्स", "Name finder": "नाम खोजक", "Name correction": "नाम सुधार", "Review & compare": "समीक्षा और तुलना", "Sounds": "ध्वनियाँ", "Raj Yoga": "राजयोग", "Compound": "कम्पाउंड", "Dasha": "दशा", "First letters": "पहले अक्षर", "All checks": "सभी जाँचें", "Notes library": "नोट्स संग्रह", "Saved": "सहेजे गए", "Ratings & notes": "रेटिंग और नोट्स", "Nature and personality": "स्वभाव और व्यक्तित्व", "Career and work": "करियर और काम", "Money": "धन", "Relationships and family": "संबंध और परिवार", "Health tendencies": "स्वास्थ्य प्रवृत्तियाँ", "Challenges": "चुनौतियाँ", "Periods of life": "जीवन के काल", "The name: score and Raj Yogas": "नाम: स्कोर और राजयोग", "What to work on": "किस पर काम करें", "Supports": "सहायक बातें", "Not covered yet": "अभी शामिल नहीं", "Raj Yogas in this name": "इस नाम के राजयोग", "Rajyog 1": "राजयोग 1", "Rajyog 2": "राजयोग 2", "Rajyog 3": "राजयोग 3", "Golden Rajyog 4": "स्वर्ण राजयोग 4", "Silver Rajyog 5": "रजत राजयोग 5", "Bronze Rajyog 6": "कांस्य राजयोग 6", "Lakshmi Lock Rajyog 7": "लक्ष्मी लॉक राजयोग 7", "Formed": "बना", "Not formed": "नहीं बना", "Weak · acceptable": "कमज़ोर · स्वीकार्य", "Problem": "समस्या", "Not counted": "गिना नहीं गया", "Your reading": "आपका आकलन", "Adjust: overpowered numbers, Lakshmi Ank": "समायोजन: अतिशक्त अंक, लक्ष्मी अंक", "Overpowered numbers (for Golden Rajyog 4)": "अतिशक्त अंक (स्वर्ण राजयोग 4 के लिए)", "Lakshmi Ank Number (for Rajyog 7)": "लक्ष्मी अंक (राजयोग 7 के लिए)", "The numbers and pyramids (BN, DN, IN, EN, FN, NN, PN, HN)": "अंक और पिरामिड (BN, DN, IN, EN, FN, NN, PN, HN)", "Full detail from the Rajyog class": "राजयोग कक्षा से पूरा विवरण", "Number": "अंक", "Value": "मान", "Bronze": "कांस्य", "Birth Number": "जन्मांक", "Destiny Number": "भाग्य अंक", "Lakshmi Ank (date pyramid)": "लक्ष्मी अंक (तिथि पिरामिड)", "Expression (consonants)": "अभिव्यक्ति (व्यंजन)", "Name Number (full name)": "नामांक (पूरा नाम)", "Pyramid (second-last row)": "पिरामिड (अंतिम से पहली पंक्ति)", "Habit (letters)": "आदत (अक्षर)", "Name pyramid": "नाम पिरामिड", "Lakshmi Ank pyramid (date of birth)": "लक्ष्मी अंक पिरामिड (जन्म तिथि)", "Detail": "विवरण", "First name": "पहला नाम", "Full name": "पूरा नाम", "Letter placement in this name": "इस नाम में अक्षरों का स्थान", "Place": "स्थान", "Letter": "अक्षर", "Shows": "दर्शाता है", "Checked with": "किससे जाँचा", "Result": "परिणाम", "same number": "समान अंक", "friend": "मित्र", "enemy": "शत्रु", "neutral": "सम", "neutral · acceptable": "सम · स्वीकार्य", "Placement theory (full notes)": "स्थान सिद्धांत (पूरे नोट्स)", "Personality, status, mindset, health (the engine of life)": "व्यक्तित्व, प्रतिष्ठा, सोच, स्वास्थ्य (जीवन का इंजन)", "Emotions, earnings, relationships": "भावनाएँ, कमाई, संबंध", "Communication, effort, stress, eating habits": "संवाद, प्रयास, तनाव, खान-पान", "Family, spouse, home, property, mental peace": "परिवार, जीवनसाथी, घर, संपत्ति, मानसिक शांति", "Social life, creativity, people management": "सामाजिक जीवन, रचनात्मकता, लोगों का प्रबंधन", "Daily struggles, colleagues, competitors, disputes": "रोज़ का संघर्ष, सहकर्मी, प्रतिस्पर्धी, विवाद", "Public life, marriage, business partners, foreign travel": "सार्वजनिक जीवन, विवाह, व्यापार साझेदार, विदेश यात्रा", "Disappointments, legal issues, losses, speculation, chronic illness": "निराशा, कानूनी मामले, हानि, सट्टा, पुरानी बीमारी", "Luck, higher education, intuition, life direction": "भाग्य, उच्च शिक्षा, अंतर्ज्ञान, जीवन की दिशा", "Lifestyle, name and fame, power, business success": "जीवनशैली, नाम और यश, शक्ति, व्यापार में सफलता", "Gains, support, fulfilment of desires": "लाभ, सहयोग, इच्छाओं की पूर्ति", "Subconscious mind, occult, health, sleep": "अवचेतन मन, गूढ़ विद्या, स्वास्थ्य, नींद", "Compound numbers": "कम्पाउंड अंक", "Chaldean": "कैल्डियन", "Pythagorean": "पाइथागोरियन", "Good": "अच्छा", "Caution": "सावधानी", "Avoid": "बचें", "Name dasha": "नाम दशा", "Yrs": "वर्ष", "To": "तक", "Notes say": "नोट्स कहते हैं", "Favourable": "अनुकूल", "Done": "पूरा", "Mixed": "मिला-जुला", "Challenging": "चुनौतीपूर्ण", "Now": "अभी", "Next": "आगे", "Years each letter runs": "हर अक्षर कितने वर्ष चलता है", "Sounds in this name": "इस नाम की ध्वनियाँ", "Count sounds across spaces (e.g. U M)": "शब्दों के बीच की ध्वनियाँ भी गिनें (जैसे U M)", "Your notes on these sounds": "इन ध्वनियों पर आपके नोट्स", "Number counts": "अंकों की गिनती", "No.": "अंक", "Times": "बार", "Letters": "अक्षर", "missing": "अनुपस्थित", "First letter theory": "पहले अक्षर का सिद्धांत", "First alphabet theory": "प्रथम अक्षर सिद्धांत", "With": "के साथ", "Letter sees it": "अक्षर इसे कैसे देखता है", "It sees letter": "यह अक्षर को कैसे देखता है", "Name Numerology compatibility chart": "नाम अंक ज्योतिष मित्रता चार्ट", "Planet": "ग्रह", "Attribute": "गुण", "Friend": "मित्र", "Enemy": "शत्रु", "Neutral": "सम", "Planet (Graha) friendship chart": "ग्रह मित्रता चार्ट", "Planet no.": "ग्रह अंक", "Sun": "सूर्य", "Moon": "चंद्र", "Jupiter": "गुरु", "Rahu": "राहु", "Mercury": "बुध", "Venus": "शुक्र", "Ketu": "केतु", "Saturn": "शनि", "Mars": "मंगल", "Checks from your notes": "आपके नोट्स से जाँचें", "All": "सभी", "Only ✕": "केवल ✕", "✕ and !": "✕ और !", "Details in First letters": "विवरण: पहले अक्षर", "Notes ↗": "नोट्स ↗", "First alphabet (first letter theory)": "प्रथम अक्षर (पहले अक्षर का सिद्धांत)", "Raj Yogas in the name": "नाम में राजयोग", "Letter placements (placement theory)": "अक्षरों के स्थान (स्थान सिद्धांत)", "Name compounds (Chaldean)": "नाम कम्पाउंड (कैल्डियन)", "Balancing on master numbers": "मास्टर अंकों पर संतुलन", "Sounds (your ratings)": "ध्वनियाँ (आपकी रेटिंग)", "Multiplication (same letter twice in a row)": "गुणन (एक ही अक्षर लगातार दो बार)", "Letter counts in the full name": "पूरे नाम में अक्षरों की गिनती", "Letter-number combinations (full name)": "अक्षर-अंक संयोजन (पूरा नाम)", "Date of birth (Ank Kundali)": "जन्म तिथि (अंक कुंडली)", "Date of birth and phone (not counted in the name's flags)": "जन्म तिथि और फ़ोन (नाम के दोषों में नहीं गिने गए)", "What is the name for?": "नाम किसलिए है?", "Baby / person": "बच्चा / व्यक्ति", "a first name to live with": "जीवन भर का पहला नाम", "Stage or screen name": "मंच या फ़िल्मी नाम", "actor, singer, dancer": "अभिनेता, गायक, नर्तक", "Pen name": "लेखक का नाम", "writer, poet, blogger": "लेखक, कवि, ब्लॉगर", "Gamer tag": "गेमर टैग", "fierce, heroic, short": "दमदार, वीर, छोटा", "YouTube / creator handle": "YouTube / क्रिएटर हैंडल", "Brand, channel or business": "ब्रांड, चैनल या व्यवसाय", "YouTube, shop, studio, trade": "YouTube, दुकान, स्टूडियो, कारोबार", "What kind of name": "कैसा नाम", "Gender": "लिंग", "Boy / man": "लड़का / पुरुष", "Girl / woman": "लड़की / महिला", "Unisex": "दोनों के लिए", "Either": "कोई भी", "Community": "समुदाय", "Any": "कोई भी", "Hindu": "हिंदू", "Muslim": "मुस्लिम", "Sikh": "सिख", "Christian": "ईसाई", "Jain": "जैन", "Buddhist": "बौद्ध", "Parsi": "पारसी", "Jewish": "यहूदी", "Other Indian": "अन्य भारतीय", "Western": "पश्चिमी", "More options": "और विकल्प", "Style (pick one or more)": "शैली (एक या अधिक चुनें)", "Modern": "आधुनिक", "Classic": "क्लासिक", "Traditional": "पारंपरिक", "Region of India": "भारत का क्षेत्र", "All of India": "पूरा भारत", "North": "उत्तर", "Central": "मध्य", "East": "पूर्व", "North East": "पूर्वोत्तर", "West": "पश्चिम", "South": "दक्षिण", "Length": "लंबाई", "Short (1–2 syllables)": "छोटा (1–2 अक्षर-ध्वनि)", "Up to 3 syllables": "3 अक्षर-ध्वनि तक", "Up to 4": "4 तक", "Any length": "कोई भी लंबाई", "Meaning (optional, pick any)": "अर्थ (वैकल्पिक)", "Any meaning": "कोई भी अर्थ", "Divine": "दैवी", "Power": "शक्ति", "Wisdom": "ज्ञान", "Prosperity": "समृद्धि", "Love": "प्रेम", "Beauty": "सौंदर्य", "Joy": "आनंद", "Light": "प्रकाश", "Nature": "प्रकृति", "Animals & birds": "पशु-पक्षी", "Flowers & trees": "फूल और पेड़", "Water": "जल", "Earth": "पृथ्वी", "Virtue": "सद्गुण", "Strength": "बल", "Music": "संगीत", "Family": "परिवार", "Time": "समय", "Starts with (optional)": "इससे शुरू (वैकल्पिक)", "Contains (optional)": "इसमें हो (वैकल्पिक)", "Leave out names containing": "ये अक्षर वाले नाम छोड़ें", "Use first letters that suit this date of birth": "इस जन्म तिथि के अनुकूल पहले अक्षर लें", "Family names": "परिवार के नाम", "Possible surnames (comma between them)": "संभावित उपनाम (बीच में कॉमा)", "Possible middle names (optional)": "संभावित मध्य नाम (वैकल्पिक)", "Also try without a middle name": "बिना मध्य नाम के भी आज़माएँ", "Keep as typed": "जैसा लिखा वैसा रखें", "Middle name": "मध्य नाम", "Surname": "उपनाम", "Numbers": "अंक", "Compound on a master number": "मास्टर अंक पर कम्पाउंड", "First name and full name": "पहला नाम और पूरा नाम", "First name or full name": "पहला नाम या पूरा नाम", "Not required (rank only)": "ज़रूरी नहीं (केवल क्रम)", "Masters for the first name": "पहले नाम के मास्टर अंक", "Masters for the full name": "पूरे नाम के मास्टर अंक", "More number options": "अंकों के और विकल्प", "Same master for first and full name": "पहले और पूरे नाम का एक ही मास्टर अंक", "Either way": "कोई भी", "Yes, the same master": "हाँ, एक ही मास्टर", "No, different masters": "नहीं, अलग मास्टर", "1st letter against M": "पहला अक्षर M के विरुद्ध", "1st letter against B": "पहला अक्षर B के विरुद्ध", "2nd letter against M": "दूसरा अक्षर M के विरुद्ध", "2nd letter against B": "दूसरा अक्षर B के विरुद्ध", "Rules that must hold": "ज़रूरी नियम", "1st and 2nd letters never enemies": "पहला और दूसरा अक्षर कभी शत्रु नहीं", "2nd letter not an enemy of the Name Number": "दूसरा अक्षर नामांक का शत्रु नहीं", "No negative combination at all": "कोई भी नकारात्मक संयोजन नहीं", "Combinations that must not be in the name": "ये संयोजन नाम में न हों", "Lowest score shown": "न्यूनतम स्कोर", "Any score": "कोई भी स्कोर", "50 and up": "50 और ऊपर", "60 and up": "60 और ऊपर", "70 and up": "70 और ऊपर", "80 and up": "80 और ऊपर", "1st letter friendly with the Name Number (Rajyog 1). Neutral is let through": "पहला अक्षर नामांक का मित्र (राजयोग 1)। सम भी चलेगा", "Rajyog 1 strong only: friend or the same number, not neutral": "केवल मज़बूत राजयोग 1: मित्र या समान अंक, सम नहीं", "9th letter not an enemy of the 1st (Rajyog 2)": "नौवाँ अक्षर पहले का शत्रु नहीं (राजयोग 2)", "Rajyog 2 formed: 1st and 9th letters friends or the same number": "राजयोग 2 बने: पहला और नौवाँ अक्षर मित्र या समान अंक", "No “neutral to negative” combination either": "“सम से नकारात्मक” संयोजन भी नहीं", "At least one more Raj Yoga (2, 3, Golden 4, Silver 5 or Lakshmi Lock 7)": "कम से कम एक और राजयोग (2, 3, स्वर्ण 4, रजत 5 या लक्ष्मी लॉक 7)", "Find names": "नाम खोजें", "Sort by": "क्रम", "Best overall: numbers and how well known": "सबसे अच्छा: अंक और प्रसिद्धि", "Highest score (out of 100)": "सबसे ऊँचा स्कोर (100 में)", "Most used today": "आज सबसे प्रचलित", "Shortest first": "सबसे छोटे पहले", "A to Z": "A से Z", "Hidden names": "छिपाए गए नाम", "How names are chosen and ranked": "नाम कैसे चुने और क्रम में रखे जाते हैं", "Show more": "और दिखाएँ", "Spelling changes": "वर्तनी में बदलाव", "Target and middle names": "लक्ष्य और मध्य नाम", "Target compound: first name": "लक्ष्य कम्पाउंड: पहला नाम", "Target compound: full name": "लक्ष्य कम्पाउंड: पूरा नाम", "Balance for": "किसके लिए संतुलन", "Overall": "समग्र", "Emotions (2nd letter)": "भावनाएँ (दूसरा अक्षर)", "Relationships": "संबंध", "Health": "स्वास्थ्य", "Career and money": "करियर और धन", "Possible middle names": "संभावित मध्य नाम", "Possible surnames": "संभावित उपनाम", "Also try the name without a middle name": "नाम को बिना मध्य नाम के भी आज़माएँ", "Only show spellings and names that reach the target": "केवल लक्ष्य तक पहुँचने वाली वर्तनी और नाम दिखाएँ", "Other surnames to suggest": "सुझाने के लिए अन्य उपनाम", "Ones that sound like it": "मिलती-जुलती ध्वनि वाले", "Any common Indian surname": "कोई भी आम भारतीय उपनाम", "From": "कहाँ से", "Similar names and name ideas": "मिलते-जुलते नाम और सुझाव", "From the name lists": "नाम सूचियों से", "Girl or woman": "लड़की या महिला", "Boy or man": "लड़का या पुरुष", "Correct the spelling": "वर्तनी सुधारें", "Suggest similar names": "मिलते-जुलते नाम सुझाएँ", "Suggest surnames": "उपनाम सुझाएँ", "Stage name, gamer tag and more": "मंच नाम, गेमर टैग और अधिक", "Compare two names": "दो नामों की तुलना", "First": "पहला", "Second": "दूसरा", "Compare": "तुलना करें", "How the correction works": "सुधार कैसे काम करता है", "Best names overall": "सबसे अच्छे नाम", "As it is spelt now": "अभी की वर्तनी", "Similar names": "मिलते-जुलते नाम", "Same sound, better spelling": "वही ध्वनि, बेहतर वर्तनी", "Open in studio": "स्टूडियो में खोलें", "Save person ": "व्यक्ति सहेजें", "Compare & calculate": "तुलना और गणना", "Names (one per line)": "नाम (हर पंक्ति में एक)", "Target: first name": "लक्ष्य: पहला नाम", "Target: full name": "लक्ष्य: पूरा नाम", "Calculate": "गणना करें", "‹ Previous": "‹ पिछला", "Next ›": "अगला ›", "Next not reviewed": "अगला बिना समीक्षा", "Export my reviews": "मेरी समीक्षाएँ निर्यात करें", "Download the list": "सूची डाउनलोड करें", "Add people from a file": "फ़ाइल से लोग जोड़ें", "Rating": "रेटिंग", "Very positive": "बहुत सकारात्मक", "Very negative": "बहुत नकारात्मक", "Clear": "हटाएँ", "Select only (for notes)": "केवल चुनें (नोट्स के लिए)", "Save & lock rated cells": "रेट किए खाने सहेजें और लॉक करें", "Print": "प्रिंट", "Close": "बंद करें", "Major issues in the name": "नाम के बड़े दोष", "Ank Kundali (date of birth): points to note": "अंक कुंडली (जन्म तिथि): ध्यान देने योग्य बातें", "Raj Yogas formed": "बने राजयोग", "Undo": "पूर्ववत करें"});
   // terms that change inside any sentence (owner, Dec 19: "Ank Kundali, Master numbers ... should be in Hindi")
-  const HI_TERMS = [["are neutral", "सम हैं"], ["are friends", "मित्र हैं"], ["are enemies", "शत्रु हैं"], ["the same number", "समान अंक"], ["1st letter", "पहला अक्षर"], ["2nd letter", "दूसरा अक्षर"], ["9th letter", "नौवाँ अक्षर"], ["see why", "कारण देखें"], ["see how", "विवरण देखें"], ["not recommended", "अनुशंसित नहीं"], ["Aries", "मेष"], ["Taurus", "वृषभ"], ["Gemini", "मिथुन"], ["Cancer", "कर्क"], ["Leo", "सिंह"], ["Virgo", "कन्या"], ["Libra", "तुला"], ["Scorpio", "वृश्चिक"], ["Sagittarius", "धनु"], ["Capricorn", "मकर"], ["Aquarius", "कुंभ"], ["Pisces", "मीन"], ["International", "अंतरराष्ट्रीय"], ["Sun", "सूर्य"], ["Moon", "चंद्र"], ["Jupiter", "गुरु"], ["Mercury", "बुध"], ["Venus", "शुक्र"], ["Saturn", "शनि"], ["Mars", "मंगल"], ["Rahu", "राहु"], ["Ketu", "केतु"], ["full name", "पूरा नाम"], ["first name", "पहला नाम"], ["Name Mulank", "नाम मूलांक"], ["Name Bhagyank", "नाम भाग्यांक"], ["Ank Kundali", "अंक कुंडली"], ["Master numbers", "मास्टर अंक"], ["master numbers", "मास्टर अंक"], ["Master number", "मास्टर अंक"], ["master number", "मास्टर अंक"], ["Moolank", "मूलांक"], ["Mulank", "मूलांक"], ["Bhagyank", "भाग्यांक"], ["Lakshmi Lock", "लक्ष्मी लॉक"], ["Lakshmi Ank", "लक्ष्मी अंक"], ["Golden Rajyog", "स्वर्ण राजयोग"], ["Silver Rajyog", "रजत राजयोग"], ["Bronze Rajyog", "कांस्य राजयोग"], ["Super Rajyog", "सुपर राजयोग"], ["Raj Yogas", "राजयोग"], ["Raj Yoga", "राजयोग"], ["Raj Yog", "राजयोग"], ["Rajyog", "राजयोग"], ["Name Number", "नामांक"], ["Name score", "नाम स्कोर"], ["Zodiac", "राशि"], ["Dasha", "दशा"], ["dasha", "दशा"], ["Compound", "कम्पाउंड"], ["compound", "कम्पाउंड"], ["Birth Number", "जन्मांक"], ["Destiny Number", "भाग्य अंक"], ["Karmic", "कार्मिक"], ["karmic", "कार्मिक"], ["Backseater", "बैकसीटर"], ["Placement", "स्थान"], ["Life reading", "जीवन विश्लेषण"], ["Score", "स्कोर"], ["score", "स्कोर"], ["not recommended", "अनुशंसित नहीं"], ["Not recommended", "अनुशंसित नहीं"], ["birth day", "जन्म दिन"], ["formed", "बना"], ["Formed", "बना"]];
+  const HI_TERMS = [["are neutral", "सम हैं"], ["are friends", "मित्र हैं"], ["are enemies", "शत्रु हैं"], ["the same number", "समान अंक"], ["1st letter", "पहला अक्षर"], ["2nd letter", "दूसरा अक्षर"], ["9th letter", "नौवाँ अक्षर"], ["see why", "कारण देखें"], ["see how", "विवरण देखें"], ["not recommended", "अनुशंसित नहीं"], ["Aries", "मेष"], ["Taurus", "वृषभ"], ["Gemini", "मिथुन"], ["Cancer", "कर्क"], ["Leo", "सिंह"], ["Virgo", "कन्या"], ["Libra", "तुला"], ["Scorpio", "वृश्चिक"], ["Sagittarius", "धनु"], ["Capricorn", "मकर"], ["Aquarius", "कुंभ"], ["Pisces", "मीन"], ["International", "अंतरराष्ट्रीय"], ["Sun", "सूर्य"], ["Moon", "चंद्र"], ["Jupiter", "गुरु"], ["Mercury", "बुध"], ["Venus", "शुक्र"], ["Saturn", "शनि"], ["Mars", "मंगल"], ["Rahu", "राहु"], ["Ketu", "केतु"], ["full name", "पूरा नाम"], ["first name", "पहला नाम"], ["Name Mulank", "नाम मूलांक"], ["Name Bhagyank", "नाम भाग्यांक"], ["Ank Kundali", "अंक कुंडली"], ["Master numbers", "मास्टर अंक"], ["master numbers", "मास्टर अंक"], ["Master number", "मास्टर अंक"], ["master number", "मास्टर अंक"], ["Moolank", "मूलांक"], ["Mulank", "मूलांक"], ["Bhagyank", "भाग्यांक"], ["Lakshmi Lock", "लक्ष्मी लॉक"], ["Lakshmi Ank", "लक्ष्मी अंक"], ["Golden Rajyog", "स्वर्ण राजयोग"], ["Silver Rajyog", "रजत राजयोग"], ["Bronze Rajyog", "कांस्य राजयोग"], ["Super Rajyog", "सुपर राजयोग"], ["Raj Yogas", "राजयोग"], ["Raj Yoga", "राजयोग"], ["Raj Yog", "राजयोग"], ["Rajyog", "राजयोग"], ["Name Number", "नामांक"], ["Name score", "नाम स्कोर"], ["Zodiac", "राशि"], ["Dasha", "दशा"], ["dasha", "दशा"], ["Compound", "कम्पाउंड"], ["compound", "कम्पाउंड"], ["Birth Number", "जन्मांक"], ["Destiny Number", "भाग्य अंक"], ["Karmic", "कार्मिक"], ["karmic", "कार्मिक"], ["Backseater", "बैकसीटर"], ["Placement", "स्थान"], ["Score", "स्कोर"], ["score", "स्कोर"], ["not recommended", "अनुशंसित नहीं"], ["Not recommended", "अनुशंसित नहीं"], ["birth day", "जन्म दिन"], ["formed", "बना"], ["Formed", "बना"]];
   const HI_RE = new RegExp("(^|[^A-Za-z])(" + HI_TERMS.map((t) => t[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![A-Za-z])", "g"), HI_MAP = new Map(HI_TERMS);
   const hiOrig = new WeakMap(), hiDone = new WeakMap(); let LANG = lsGet("lpv-lang") === "hi" ? "hi" : "en", hiBusy = false;
   const HI_PAT = [[/^(\d+) of (\d+)$/, "$2 में से $1"], [/^age (.+?) · (.+) left$/, "उम्र $1 · $2 शेष"], [/^age (.+)$/, "उम्र $1"], [/\(day (\d+)\)/, "(दिन $1)"],
@@ -6486,282 +6466,9 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     if (P.dob) { $("ageBox").hidden = false; $("ageIn").hidden = true; $("ageLab").textContent = "Age today"; $("ageBox").textContent = P.ageObj.y + "y " + P.ageObj.m + "m"; }
     else { $("ageBox").hidden = true; $("ageIn").hidden = false; $("ageLab").textContent = "Age (no DOB): yrs, mths"; }
   }
-  // ======================= life reading (from the Dec 14 beta, brought back Dec 19) =======================
-  // A reading of the person's life, built only from what the course notes (notes library, #kbSrc), the app's own
-  // tables (C2, PAIRING, RUN, LINES3, CP) and the pairing-combination slides (data/pairing-combinations.json) say.
-  // Every line carries its source. Where nothing applies, the reading says so instead of filling the gap.
-  const LR_SECS = [
-    ["nature", "Nature and personality"], ["career", "Career and work"], ["money", "Money"],
-    ["rel", "Relationships and family"], ["health", "Health tendencies"], ["chal", "Challenges"],
-    ["periods", "Periods of life"], ["name", "The name: score and Raj Yogas"], ["combos", "Combinations"], ["tasks", "What to work on"], ["supports", "Supports"],
-  ];
-  const LR_RE = {
-    health: /\bhealth\b|eyesight|(?<!evil[ -])\beyes?\b|baldness|migraine|addict|sleep|insomnia|stomach|digest|liver|weight|\bbones?\b|joints?\b|ankle|\bfeet\b|\bblood\b|blood pressure|nerves|nervous[ -]system|throat|teeth|skin|surger|stitch|accident|injur|hospital|thyroid|immun|cold|cough|spine|backbone|stamina|fatigue|medical|disease|gastric|headache|\bpain\b|abdominal|physically|childbirth|brain|muscles|lower body|forehead|private-part/i,
-    money: /money|financ|wealth|spend|saving|\bsave\b|income|debt|abundance|prosperit|cash|luxur|expen|\bearn|bankrupt|\bloans?\b|property|assets?\b|\brich\b|monetar|speculat|share-market|\bgains?\b/i,
-    rel: /marri|spouse|partner|relationship|\blove\b|romant|affair|father|mother|parent|famil|\bchild(ren)?\b|sibling|brother|sister|friend|domestic|divorce|intimacy|possessive|jealous|grandparent|daughter|\bson\b|elders\b/i,
-    career: /career|\bjobs?\b|profession|\bwork|business|employ|government|politic|leader|authority|bosses|\bboss\b|success|\bfame\b|recognition|position|promotion|administr|management|entrepreneur|research|education|studies|\bstudy\b|skills?\b|teach|consult|occult|media|office|competition|implementation|superiors/i,
-  };
-  // notes for the consultant (which name to give), not about the person
-  const LR_SKIP = /\b(give|given|giving|recommended for|avoided)\b|consultant|\bteacher\b|\bcourse\b|Gurudev|subtle way|we would|missing number will|^Example|as first name|name compound|in a name|^IF NAME|^Ro\b|\('Ro'\)/i;
-  // what a "Label:" at the start of a sentence means for the reading
-  const LR_LABEL = [
-    [/^(My notes?|Homework|Lucky wallpaper|Punchline|Company|Name application|Name guidance|IMPORTANT NAME RULE|NAME RULE|NAME SOUND RULE|Important|Important exception|Special significance|Sounds?|Sound rules|Special sounds|Placement|PLACEMENT|Writing & language|Vastu|Which name|Major compounds|Special rule|Suitable|Spiritual symbolism|Significance|Overall|Example)\b/i, null],
-    [/^Money/i, "money", true], [/^Relationship/i, "rel", true], [/^Compatibility/i, "rel", false],
-    [/^(Health|Physical|Traditional health|Traditional Mars)/i, "health", false],
-    [/^(Profession|Professional|Career|Education)/i, "career", true],
-    [/^(Challenges?|Shadow|Caution|Key challenges|Key characteristics|Emotional earthquake)/i, "chal", true],
-    [/^(Must develop|Precautions|Guidance|Karmic lesson|Correct progression)/i, "tasks", false],
-    [/^(Lucky)/i, "supports", false],
-  ];
-  // which reading section a notes heading feeds by default, and whether its lines may move to a more specific section
-  function lrHeadSec(title) {
-    const t = title.toLowerCase();
-    if (/karmic task/.test(t)) return ["tasks", false];
-    if (/profile/.test(t)) return ["profile", false];
-    if (/significator/.test(t)) return ["signif", false];
-    if (/challenge|delays|excess/.test(t)) return ["chal", true];
-    if (/money|financ/.test(t)) return ["money", true];
-    if (/relationship|family|father/.test(t)) return ["rel", true];
-    if (/career|leadership|education|network|success|ambition|talent|knowledge/.test(t)) return ["career", true];
-    return ["nature", true];
-  }
-  const lrSlides = (title) => { const m = String(title).match(/\[([^\]]+)\]/); return m ? m[1] : ""; };
-  const lrClean = (t) => t.replace(/\*\*/g, "").replace(/\s+/g, " ").replace(/^[\s,;.–-]+|[\s,;.]+$/g, "").trim();
-  const lrOrd = (n) => n + ([11, 12, 13].includes(n % 100) ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
-  const lrCap = (t) => t ? t[0].toUpperCase() + t.slice(1) : t;
-  // split a notes bullet into sentences, read each sentence's label, then cut it into items so each item can go
-  // to the section it is about (a health item inside a list of challenges goes to Health)
-  function lrItems(bullet, def, open, ctx) {
-    const out = [];
-    const sentences = bullet.replace(/\be\.g\./g, "eg").split(/(?<=\.)\s+(?=[A-Z0-9"(])/);
-    sentences.forEach((s) => {
-      let sec = def, op = open, body = s.trim();
-      if (/^\(/.test(body) || /^If (\d) is (ODD|EVEN)/i.test(body) && !ctx.cond(body)) return;
-      const lm = body.match(/^([A-Z+][A-Za-z0-9 &/()+'’-]{0,40}):\s+(.*)$/);
-      if (lm) {
-        const hit = LR_LABEL.find((x) => x[0].test(lm[1]));
-        if (hit) { if (hit[1] === null) return; sec = hit[1]; op = hit[2]; body = lm[2]; }
-        else if (/^\+$/.test(lm[1])) body = lm[2];
-      }
-      if (sec === "profile") { if (/^Ruled by/i.test(body)) out.push({ sec: "nature", t: lrClean(body), b: ctx.b }); return; }
-      if (sec === "supports") { out.push({ sec, t: lrClean(lm ? lm[1] + ": " + body : body), b: ctx.b + "." + out.length }); return; }
-      body.split(/;\s+|\s+•\s+/).forEach((part) => {
-        const parts = (part.match(/,/g) || []).length >= 2 ? part.split(/,\s+/) : [part];
-        parts.forEach((p) => {
-          const t = lrClean(p); if (!t || t.length < 3 || LR_SKIP.test(t)) return;
-          let s2 = sec;
-          if (sec === "signif") s2 = LR_RE.health.test(t) ? "body" : "rules";
-          else if (sec !== "tasks" && LR_RE.health.test(t)) s2 = "health";
-          else if (op) s2 = ["rel", "money", "career"].find((k) => LR_RE[k].test(t)) || sec;
-          out.push({ sec: s2, t, b: ctx.b });
-        });
-      });
-    });
-    return out;
-  }
-  // read one notes section (and its sub-sections) into grouped reading lines with their source
-  function lrFromKb(sec, label, opts) {
-    opts = opts || {};
-    const lines = [];
-    if (!sec) return lines;
-    kbBlock(sec).forEach((s) => {
-      if (opts.skip && opts.skip.test(s.title)) return;
-      if (opts.subOnly && s === sec) return; // the chapter's own loose lines are class remarks; its parts carry the slides
-      const [def, open] = opts.def ? [opts.def, opts.open !== false] : lrHeadSec(s.title);
-      const items = []; let b = 0;
-      s.lines.forEach((ln) => {
-        const m = ln.match(/^- (.*)$/); if (!m) return;
-        b++; items.push(...lrItems(m[1], def, open, { b, cond: opts.cond || (() => true) }));
-      });
-      const slides = lrSlides(s.title) || lrSlides(sec.title);
-      const head = s === sec || !s.title ? "" : s.title.replace(/\s*\[[^\]]*\]\s*/g, " ").replace(/\s*\(.*?\)\s*$/, "").trim();
-      const groups = {};
-      items.forEach((it) => { const k = it.sec; (groups[k] = groups[k] || []).push(it); });
-      Object.keys(groups).forEach((k) => {
-        let txt = "", lastB = 0;
-        groups[k].forEach((it) => { txt += (txt ? (it.b === lastB ? ", " : "; ") : "") + it.t; lastB = it.b; });
-        let secK = k, pre = "";
-        if (k === "body") { secK = "health"; pre = "Body areas it rules: "; }
-        if (k === "rules") { secK = "nature"; pre = "Signifies: "; }
-        lines.push({ sec: secK, txt: pre + lrCap(txt) + ".", src: label + (head && !opts.noHead ? " · " + head : "") + (slides ? " · slide " + slides : ""), kbsec: s.i, tone: opts.tone || (secK === "chal" ? "warn" : "") });
-      });
-    });
-    return lines;
-  }
-  // pairing-combination slides (classes 25 onward, word for word, in PSL) for the name's letter-number combinations;
-  // the older pairing concept (PAIRING, slides 630-657) for two numbers of the date of birth
-  function lrPairText(key, forName) { // key = sorted digits "125"
-    const v = forName && PSL["#" + key];
-    if (v && v.p && v.p.length) {
-      const sec = KB.find((s) => s.lv === 4 && s.h2 && /^PAIRING COMBINATIONS/.test(s.h2.title) && s.title.split(" ")[0] === key.split("").join("-"));
-      return { lines: v.p.map((x) => x.replace(/\.$/, "")), score: v.sc, src: "Pairing combination slide " + key.split("").join("-") + " · class " + v.cl, kbsec: sec ? sec.i : undefined };
-    }
-    if (key.length === 2) { const t = PAIRING[key[0] + "-" + key[1]]; if (t) return { lines: t.replace(/\.$/, "").split(/;\s+/), src: "Pairing concept · slides 630-657" }; }
-    return null;
-  }
-
-  function lifeReading() {
-    const L = [], gaps = [], add = (sec, txt, src, o) => L.push(Object.assign({ sec, txt, src, tone: "" }, o || {}));
-    const nums = (a) => [...new Set(a)];
-    if (!P.dob) { gaps.push("A date of birth is needed: every part of the reading starts from the Mulank and Bhagyank."); return { L, gaps }; }
-    const k = P.k, A = dobAnalysis(k), M = A.M, B = A.B, d = P.dob.d, cnt = A.cnt;
-    const cond = (body) => { const m = body.match(/^If (\d) is (ODD|EVEN)/i); if (!m) return true; const n = +m[1]; return m[2].toUpperCase() === "ODD" ? cnt[n] % 2 === 1 : cnt[n] && cnt[n] % 2 === 0; };
-    const take = (arr) => { arr.forEach((x) => L.push(x)); return arr.length; };
-
-    // ---- Mulank and Bhagyank: number detailing
-    add("nature", "Mulank " + M + " is who you are: core personality, personal life and opportunities, active from birth. Bhagyank " + B + " is what you are here to do: life purpose, profession and destiny." + (M === B ? " Both are " + M + ", so its traits act on both sides of life." : ""), "Moolank and Bhagyank · slides 6-9", { kbsec: (kbFind(/^Technical/, /two most powerful/) || {}).i });
-    const numSkip = /^(Moolank vs Bhagyank|Multiple \d|Special combination)/;
-    if (!take(lrFromKb(kbNumber(M), M === B ? "Mulank & Bhagyank " + M : "Mulank " + M, { skip: numSkip, cond, subOnly: true }))) gaps.push("No number detailing found for " + M + ".");
-    if (B !== M && !take(lrFromKb(kbNumber(B), "Bhagyank " + B, { skip: numSkip, cond, subOnly: true }))) gaps.push("No number detailing found for " + B + ".");
-    // how strongly they act: once = powerful, more = overpowered (slides 19-20)
-    [...new Set([M, B])].forEach((n) => {
-      const role = n === M && n === B ? "Mulank and Bhagyank" : n === M ? "Mulank" : "Bhagyank";
-      if (n === 4 || n === 8) add(cnt[n] % 2 ? "chal" : "nature", role + " " + n + " comes " + cnt[n] + " time" + (cnt[n] > 1 ? "s" : "") + " in the grid: " + (cnt[n] % 2 ? "an odd count, so its energy is imbalanced." : "an even count, so its energy is balanced."), "Rahu ji and Shani Dev · slide 18", { tone: cnt[n] % 2 ? "warn" : "good" });
-      else if (cnt[n] > 1) add("chal", role + " " + n + " comes " + cnt[n] + " times in the grid (overpowered): its positive and negative sides both grow, the energy is excessive and hard to balance, and results can be delayed.", "Powerful, overpowered, weak & balanced · slides 19-20", { tone: "warn" });
-      else add("nature", role + " " + n + " comes once in the grid (powerful): its positive side grows and its negative side shrinks.", "Powerful, overpowered, weak & balanced · slides 19-20", { tone: "good" });
-    });
-    // supportive numbers that repeat are weak (slide 19); repeated 3 and 7 have their own slides
-    A.strength.filter((x) => x.n !== M && x.n !== B && x.n !== 4 && x.n !== 8 && x.c > 1).forEach((x) => add("chal", "Supportive number " + x.n + " comes " + x.c + " times (weak): its positive side shrinks and its negative side grows.", "Powerful, overpowered, weak & balanced · slide 19", { tone: "warn" }));
-    [4, 8].filter((n) => n !== M && n !== B && cnt[n]).forEach((n) => add(cnt[n] % 2 ? "chal" : "nature", "Number " + n + " comes " + cnt[n] + " time" + (cnt[n] > 1 ? "s" : "") + " in the grid: " + (cnt[n] % 2 ? "odd, so imbalanced." : "even, so balanced."), "Rahu ji and Shani Dev · slide 18", { tone: cnt[n] % 2 ? "warn" : "good" }));
-    [3, 7].forEach((n) => { if (cnt[n] > 1) take(lrFromKb(kbFind(/^Number Detailing/, new RegExp("^Multiple " + n + "s")), "Repeated " + n + " in the grid (×" + cnt[n] + ")", { def: "chal", noHead: true, tone: "warn" })); });
-    if (cnt[9] && cnt[4]) take(lrFromKb(kbFind(/^Number Detailing/, /^Special combination & relationships/), "9 and 4 both in the grid", { def: "chal", noHead: true, tone: "warn" }));
-    const dist = A.present.length;
-    add("nature", "The grid holds " + dist + " different numbers: " + (dist >= 5 ? "5 balanced numbers is the ideal." : dist === 4 ? "4 is fine." : "3 or fewer definitely needs help."), "Ank Kundali · my note on slide 16", { tone: dist >= 5 ? "good" : dist === 4 ? "" : "bad" });
-    // male / female dominance (slides 21-23)
-    if (A.dom !== "Even") {
-      const male = A.dom === "Male";
-      add("nature", "The grid is " + A.dom.toLowerCase() + "-dominant (male numbers " + A.male + ", female " + A.female + "): " + (male ? "aggressive, short-tempered, good management skills, independent from a very early age, head rules heart, quick decisions, powerful, highly energetic, business-oriented, confident, stable, egoistic, inflexible." : "artistic, creative, flexible and adjusting, heart rules head, emotional decisions, family-oriented, can't say no, people pleasers, unnecessary fears and overthinking, nurturers who bring everyone together."), "Male & female numbers · slide 21");
-    } else add("nature", "Male and female numbers are even in the grid (" + A.male + " each), so neither side dominates.", "Male & female numbers · slide 21");
-
-    // ---- compounds the person carries: birth day, Bhagyank compound, karmic numbers
-    const cpLines = (n, label) => {
-      const hit = KB.find((s) => s.lv === 4 && s.h2 && /^Compound Numbers/.test(s.h2.title) && /^C\d/.test(s.title) && new RegExp("^C" + n + "\\b|/ " + n + "\\b").test(s.title.split(" — ")[0]));
-      if (hit) return take(lrFromKb(hit, label + " " + n + " (" + hit.title.split(" — ")[1].replace(/\s*\[.*$/, "").replace(/\s*\(.*\)\s*$/, "") + ")", { def: "nature", noHead: true }));
-      const ci = cpInfo(n);
-      if (ci && ci.name !== "Not in your notes") { add(ci.v === "bad" || ci.v === "warn" ? "chal" : "nature", label + " " + n + " is " + ci.name + ": " + ci.txt, "Compound table in the app", { tone: ci.v === "bad" ? "bad" : ci.v === "warn" ? "warn" : ci.v === "good" ? "good" : "" }); return 1; }
-      gaps.push(label + " " + n + " is not covered in the notes."); return 0;
-    };
-    if (d >= 10) cpLines(d, "Born on the " + lrOrd(d) + ": compound");
-    if (k.bsum >= 10) cpLines(k.bsum, "Bhagyank compound");
-    nums([d, k.bsum]).forEach((n) => { const ks = kbKarmic(n); if (ks) take(lrFromKb(ks, (n === d ? "Born on the " + lrOrd(d) : "Bhagyank compound " + n) + ": " + ks.title.replace(/\s*\[.*$/, ""), { def: "nature", noHead: true })); });
-
-    // ---- zodiac (slides 406-496): traits and relationships count even when the number is missing from the grid
-    const zs = kbSign(k.sign), zIn = k.tokens.some((t) => t[1] === "Z") || cnt[k.z] > 0;
-    if (zs) take(lrFromKb(zs, "Sun sign " + k.sign + " (zodiac number " + k.z + (zIn ? ", in the grid" : ", not in the grid: profession only partly active") + ")", { def: "nature", noHead: true }));
-    else gaps.push("No zodiac notes found for " + k.sign + ".");
-
-    // ---- Mulank–Bhagyank combination and Raj Yoga (slides 497-529, 630-657)
-    const mb = pk(M, B), c2 = C2[mb], ry = A.ry;
-    if (M !== B) {
-      add("combos", "Mulank–Bhagyank " + mb + ": " + (c2 ? c2[1] + ". " + c2[3] : "not in the combination table."), "Combination theory · slides 508-520", { tone: c2 ? c2[2] : "", kbsec: (kbFind(/^COMBINATION/, /Two-number/) || {}).i });
-      add("combos", ry.yes ? "Raj Yoga in the date of birth: Mulank and Bhagyank are both " + FAMILY(M) + " numbers, which brings greater ease in growth, recognition and success." : ry.exc ? "No Raj Yoga: " + mb + " are the same family but one of the exceptions (7-8, 5-4, 8-4)." : "No Raj Yoga: " + FAMILY(M) + " and " + FAMILY(B) + " are different families, so the Devta number (" + (FAMILY(M) === "Devta" ? M : B) + ") becomes comparatively weaker and certain areas need greater effort and conscious support.", "Raj Yoga · slides 24-29", { tone: ry.yes ? "good" : "warn" });
-      if (ry.yes && ry.weak) add("combos", "Mulank or Bhagyank repeats in the grid, which tends to weaken this Raj Yoga.", "Raj Yoga · slide 26", { tone: "warn" });
-      const pt = lrPairText(String(Math.min(M, B)) + Math.max(M, B));
-      if (pt) take(lrPairLines(pt, "Mulank–Bhagyank pair " + mb, ""));
-    } else add("combos", "Mulank and Bhagyank are the same number (" + M + "): their strength is judged through the compound " + k.bsum + ".", "Raj Yoga · slide 26");
-    // other pairs and lines in the grid
-    A.pairs.filter((p) => !p.mb).forEach((p) => {
-      const key = p.a + "-" + p.b;
-      if (!p.c2) return;
-      const tr = p.a !== p.b ? PAIRING[key] : "";
-      add("combos", "Grid pair " + key + " (" + p.path + "): " + p.c2[1] + ". " + p.c2[3] + (tr ? " Pairing traits: " + tr : ""), "Combination theory · slides 508-520" + (tr ? "; pairing concept · slides 630-657" : ""), { tone: p.c2[2] });
-    });
-    A.lines.forEach((l) => add("combos", "Line " + l.slice(0, 3).join("-") + " (" + l[3].toLowerCase() + "): " + l[5] + ".", "Three-number combinations · slides 505, 521-522", { tone: l[4] }));
-
-    // ---- the name
-    if (!P.words.length) gaps.push("No name typed: the name parts of the reading are left out.");
-    else {
-      const f = P.words[0][0];
-      const ls = kbLetter(f);
-      if (ls) take(lrFromKb(ls, "First letter " + f + " (the Mulank of the name)", { def: "nature", noHead: true }));
-      else gaps.push("No alphabet notes found for " + f + ".");
-      if (P.first && (P.first.verdict === "bad" || P.first.verdict === "very")) {
-        const why = P.first.verdict === "very" ? "the first two letters (" + P.first.l1 + P.first.l2 + ") are enemies" : "the start of the name is against the Mulank";
-        add("chal", "The name's start does not suit the date of birth (" + why + "). An incompatible DOB and name Mulank affects health (lack of stability), career (insecurity) and relationships (challenges), because the Mulank is the foundation.", "First alphabet theory · slides 545-555", { tone: "bad" });
-      }
-      const fc = P.firstCh, uc = P.fullCh;
-      if (fc >= 10) cpLines(fc, "First-name compound"); else if (fc) gaps.push("First-name compound " + fc + " is a single number, so no compound slide applies.");
-      if (P.words.length > 1) { if (uc >= 10 && uc !== fc) cpLines(uc, "Full-name compound"); else if (uc === fc) add("nature", "The full-name compound is the same as the first-name compound (" + uc + ").", "Name compounds"); }
-      // letter counts in the full name (D/M/T, N, E, H, T, Z)
-      countRows().filter((r) => r.s !== "ok").forEach((r) => add(/surgery|anxiety|stomach|spine|backbone|sleep/i.test(r.d) ? "health" : r.s === "good" ? "money" : "nature", r.t + ": " + r.d, "Letter counts in the full name · alphabet detailing", { tone: r.s }));
-      // letter-number combinations of the name: numbers that come the same number of times (pairing combination slides)
-      const nc = nameCombos();
-      if (!nc.combos.length) add("combos", "No letter-number combination in the name: no two numbers come the same number of times.", "Letter-number combinations");
-      nc.combos.forEach((c) => {
-        const key = c.k.slice(1), dash = key.split("").join("-"), tag = "Name combination " + dash + " (each ×" + c.f + ")";
-        const rv = ratings[c.k];
-        if (rv !== undefined || notes[c.k]) add("combos", tag + ": " + (rv !== undefined ? "you rated it " + NAMES[String(rv)].toLowerCase() + " (" + (rv > 0 ? "+" : "") + rv + ")." : "") + (notes[c.k] ? " Your note: " + notes[c.k].trim() : ""), "Your own rating · Ratings & notes", { tone: rv > 0 ? "good" : rv < 0 ? "bad" : "" });
-        const pt = lrPairText(key, true);
-        if (pt) {
-          add("combos", tag + (typeof pt.score === "number" ? ": course score " + (pt.score > 0 ? "+" : pt.score < 0 ? "−" : "") + Math.abs(pt.score) + " of ±2." : ".") + " Its slide points are placed under the sections they speak to.", pt.src, { kbsec: pt.kbsec, tone: typeof pt.score === "number" ? (pt.score >= 1 ? "good" : pt.score <= -1 ? "bad" : "") : "" });
-          take(lrPairLines(pt, tag, "").map((x) => Object.assign(x, { tone: "" })));
-        }
-        else gaps.push(tag + ": no course slide for this combination has been captured yet.");
-      });
-    }
-
-    // ---- the name's score and Raj Yogas (Rajyog class)
-    if (P.words.length) {
-      const ns = nameScoreNow();
-      if (ns) add("name", "Name score " + ns.total + " of 100: " + ns.why + "." + (ns.fails.length ? " To improve: " + ns.fails.join("; ") + "." : ""), "Score out of 100 · your rules", { tone: ns.total >= 70 ? "good" : ns.total >= 50 ? "" : "warn" });
-      rajyogRows().forEach((r) => { if (/^Bronze/.test(r.t) || r.s === "good" || r.s === "bad" || /weak/.test(r.t)) add("name", r.t + (r.d ? ". " + r.d : ""), "Rajyog class · Advanced Name Numerology", { tone: r.s === "good" ? "good" : r.s === "bad" ? "bad" : "" }); });
-    }
-    // ---- periods: Bhagyank activation and the name dasha (full name)
-    const at30 = P.dob.y + 30;
-    add("periods", "Bhagyank " + B + " becomes strongly active in the transformational age: the earliest of marriage, earning independently, or turning 30 (" + p2(d) + "-" + p2(P.dob.m) + "-" + at30 + (P.ageObj.age >= 30 ? ", already crossed" : "") + ").", "Transformational age · slide 10");
-    if (P.words.length) {
-      const age = P.ageObj.age, res = dashaPeriods(P.name, age, false);
-      if (res) {
-        const cur = res.periods.find((p) => age >= p.start && age < p.end), i0 = res.periods.indexOf(cur);
-        res.periods.slice(Math.max(0, i0), i0 + 4).forEach((p, j) => {
-          const rv = RUN[p.l];
-          add("periods", (j === 0 ? "Now, " : "Then ") + p.l + " dasha, age " + fmtAge(p.start) + " to " + fmtAge(p.end) + ": " + (rv ? rv[1] : "not described in the notes."), "Running alphabet " + p.l + " · slides 556-629", { tone: rv ? rv[0] : "", kbsec: (kbRunning(p.l) || {}).i });
-        });
-        if (cur) take(lrFromKb(kbRunning(cur.l), "Now running: " + cur.l + " dasha", { def: "periods", open: false, noHead: true }).map((x) => Object.assign(x, { sec: x.sec === "tasks" ? "tasks" : "periods" })));
-      }
-    }
-    // keep only one "Overall:" summary per dasha (the RUN line already gives it)
-    return { L: L.filter((x) => !(x.sec === "periods" && /^Overall/i.test(x.txt))), gaps };
-  }
-  function lrPairLines(pt, label, extra) {
-    const items = [];
-    pt.lines.forEach((ln, i) => lrItems(ln.replace(/\.$/, "") + ".", "nature", true, { b: i + 1, cond: () => true }).forEach((it) => items.push(it)));
-    const groups = {}; items.forEach((it) => { const s = it.sec === "chal" ? "nature" : it.sec; (groups[s] = groups[s] || []).push(it.t); });
-    const sc = typeof pt.score === "number" ? " · course score " + (pt.score > 0 ? "+" : pt.score < 0 ? "−" : "") + Math.abs(pt.score) + " of ±2" : "";
-    return Object.keys(groups).map((s) => ({ sec: s, txt: lrCap(groups[s].join("; ")) + ".", src: label + " · " + pt.src + sc + extra, kbsec: pt.kbsec, tone: typeof pt.score === "number" && s === "combos" ? (pt.score >= 1 ? "good" : pt.score <= -1 ? "bad" : "") : "" }));
-  }
-  function renderLife() {
-    const out = $("lrOut"); out.textContent = "";
-    const { L, gaps } = lifeReading();
-    const head = el("p", "note");
-    if (P.dob) head.textContent = (P.name.trim() || "No name") + " · born " + p2(P.dob.d) + "-" + p2(P.dob.m) + "-" + P.dob.y + " · Mulank " + P.M + ", Bhagyank " + P.B + ", " + P.k.sign + (P.words.length ? " · first-name compound " + P.firstCh + (P.words.length > 1 ? ", full-name compound " + P.fullCh : "") : "") + ".";
-    if (!P.dob) { head.textContent = "Type a date of birth in the person card above to see the reading. Every part of it starts from the Mulank and Bhagyank."; out.appendChild(head); return; }
-    out.appendChild(head);
-    LR_SECS.forEach(([key, title]) => {
-      const rows = L.filter((x) => x.sec === key);
-      const box = el("div", "lrsec"); box.appendChild(el("h3", "", title));
-      if (key === "name" && !P.words.length) return;
-      if (key === "health" && rows.length) box.appendChild(el("p", "note", "Health references are traditional tendencies, not medical diagnoses (alphabet detailing, slides 321-325)."));
-      if (!rows.length) box.appendChild(el("p", "note", "Nothing in the notes applies here for this name and date."));
-      rows.forEach((r) => {
-        const p = el("p", "lrl" + (r.tone ? " " + ({ good: "good", ok: "", warn: "warn", bad: "bad" }[r.tone] || "") : ""));
-        p.appendChild(el("span", "", r.txt + " "));
-        const s = el("button", "lrs", r.src); s.type = "button";
-        if (r.kbsec !== undefined && r.kbsec !== null) { s.dataset.kbsec = r.kbsec; s.title = "Open these notes"; } else s.disabled = true;
-        p.appendChild(s); box.appendChild(p);
-      });
-      out.appendChild(box);
-    });
-    const g = el("div", "lrsec"); g.appendChild(el("h3", "", "Not covered yet"));
-    if (!gaps.length) g.appendChild(el("p", "note", "Every part of this person's numbers has a matching slide."));
-    gaps.forEach((t) => g.appendChild(el("p", "note", t)));
-    out.appendChild(g);
-  }
-
   function renderPerson() {
     computePerson();
     ckTotals = renderChecks();
-    if ($("pane-life") && !$("pane-life").hidden) renderLife();
     renderAgeBox(); renderKeys(); renderSounds(); renderCombosTab(); renderCompound(); renderDasha(); renderKundali(); renderKFront(); renderFirst(); renderFirstAlpha(); renderPlacement(); renderPlGraph(); renderRajyog(); renderCompany();
     if (savedReady) renderSaved();
   }
@@ -6790,7 +6497,6 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     document.querySelectorAll(".mtab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
     document.querySelectorAll(".pane").forEach((p) => { p.hidden = p.id !== "pane-" + name; });
     lsSet("lpv-tab2", name);
-    if (name === "life" && P.words) renderLife();
     if (name === "finder") setTimeout(() => { try { loadFinder().then(fGenderAuto).catch(() => {}); } catch (e) {} }, 0);
   }
   document.querySelectorAll(".mtab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
@@ -7182,7 +6888,7 @@ Not captured yet: 1-2-5-7-8, 3-4-5-6-8, 1-3-4-5-7-8, 1-2-3-4-5-6-7, 1-2-3-4-5-6-
     return [0, 1].every((i) => {
       const ch = L[i], n = ch && CHALDEAN[ch];
       if (!n || !PL_HARD[plMode()].includes(i) || !PLACE[i][1].some(([w, k]) => w === "N" && k === "must")) return true;
-      return nums.some((t) => placeRel(n, t) !== "enemy");
+      return nums.some((t) => (i === 0 ? placeRel1("N", n, t) : placeRel(n, t)) !== "enemy");
     });
   }
   function startClean(h, c) {
